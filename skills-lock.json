@@ -62,6 +62,48 @@
       "skillPath": "plugins/dotnet-test/skills/test-authoring/SKILL.md",
       "source": "dotnet/skills",
       "sourceType": "github"
+    },
+    "winui-code-review": {
+      "commit": "c2d35f7cbd5b470f79fb958fba1e86353a8c1212",
+      "computedHash": "740d8ea5f01a243325bba77d3aeb1fd3c8fd87e6ab793c65491599fed6d7ec59",
+      "skillPath": "plugins/winui/agent-plugin/skills/winui-code-review/SKILL.md",
+      "source": "microsoft/winappCli",
+      "sourceType": "github"
+    },
+    "winui-design": {
+      "commit": "c2d35f7cbd5b470f79fb958fba1e86353a8c1212",
+      "computedHash": "ba94fcb78c1c8a991d64e13f91e63ebc7f440513281e2221cf7833e26f8b0583",
+      "skillPath": "plugins/winui/agent-plugin/skills/winui-design/SKILL.md",
+      "source": "microsoft/winappCli",
+      "sourceType": "github"
+    },
+    "winui-dev-workflow": {
+      "commit": "c2d35f7cbd5b470f79fb958fba1e86353a8c1212",
+      "computedHash": "e25a8c6340cd51e510612bf076f328406a704e4f14543306c9e802b4481e4318",
+      "skillPath": "plugins/winui/agent-plugin/skills/winui-dev-workflow/SKILL.md",
+      "source": "microsoft/winappCli",
+      "sourceType": "github"
+    },
+    "winui-packaging": {
+      "commit": "c2d35f7cbd5b470f79fb958fba1e86353a8c1212",
+      "computedHash": "a80597e101af36e859629be7ef777b7b0a61c1576c5d29f774c3d4d0f954a8e2",
+      "skillPath": "plugins/winui/agent-plugin/skills/winui-packaging/SKILL.md",
+      "source": "microsoft/winappCli",
+      "sourceType": "github"
+    },
+    "winui-setup": {
+      "commit": "c2d35f7cbd5b470f79fb958fba1e86353a8c1212",
+      "computedHash": "aca2cf1948c28788d478aa27974e231f974ba8735d06f72804bfce5dd83796f7",
+      "skillPath": "plugins/winui/agent-plugin/skills/winui-setup/SKILL.md",
+      "source": "microsoft/winappCli",
+      "sourceType": "github"
+    },
+    "winui-ui-testing": {
+      "commit": "c2d35f7cbd5b470f79fb958fba1e86353a8c1212",
+      "computedHash": "a95d468e3ef819ac74e45fc6a103be136b9a105becc989c36ea1b83d418a8dc9",
+      "skillPath": "plugins/winui/agent-plugin/skills/winui-ui-testing/SKILL.md",
+      "source": "microsoft/winappCli",
+      "sourceType": "github"
     }
   },
   "version": 2

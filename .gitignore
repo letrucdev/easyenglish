@@ -492,3 +492,5 @@ $RECYCLE.BIN/
 # Claude Code skill links; they point to .agents/skills (restore with: npx skills install)
 .claude/skills/
 
+# Template publish profiles hold no secrets and are referenced by the app project
+!src/EasyEnglish.App/Properties/PublishProfiles/win-*.pubxml
