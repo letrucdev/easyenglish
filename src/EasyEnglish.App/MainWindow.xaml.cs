@@ -1,27 +1,63 @@
-using Microsoft.UI.Xaml;
+using EasyEnglish.App.Infrastructure;
+using EasyEnglish.App.Pages;
 
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+
+using Windows.Graphics;
 
 namespace EasyEnglish.App;
 
-/// <summary>
-/// The application window. This hosts a Frame that displays pages. Add your
-/// UI and logic to MainPage.xaml / MainPage.xaml.cs instead of here so you
-/// can use Page features such as navigation events and the Loaded lifecycle.
-/// </summary>
 public sealed partial class MainWindow : Window
 {
+    // Navigation pane plus a settings-style content column (winui-design window sizing rubric).
+    private const double WidthDip = 1100;
+    private const double HeightDip = 760;
+
     public MainWindow()
     {
         InitializeComponent();
-
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
-
         AppWindow.SetIcon("Assets/AppIcon.ico");
 
-        // Navigate the root frame to the main page on startup.
-        RootFrame.Navigate(typeof(MainPage));
+        double scale = WindowStyling.Scale(this);
+        AppWindow.Resize(new SizeInt32((int)(WidthDip * scale), (int)(HeightDip * scale)));
+
+        // Closing only hides the window; EasyEnglish keeps running in the notification area.
+        AppWindow.Closing += (sender, args) =>
+        {
+            args.Cancel = true;
+            AppWindow.Hide();
+        };
+    }
+
+    public void ShowOnboarding()
+    {
+        Navigation.IsPaneVisible = false;
+        ContentFrame.Navigate(typeof(OnboardingPage));
+    }
+
+    public void Navigate(Type page)
+    {
+        Navigation.IsPaneVisible = true;
+        NavigationViewItem item = page == typeof(SettingsPage) ? SettingsItem : HomeItem;
+        if (!ReferenceEquals(Navigation.SelectedItem, item))
+        {
+            Navigation.SelectedItem = item;
+        }
+        else if (ContentFrame.CurrentSourcePageType != page)
+        {
+            ContentFrame.Navigate(page);
+        }
+    }
+
+    private void OnNavigationSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    {
+        Type page = (args.SelectedItem as NavigationViewItem)?.Tag as string == "Settings" ? typeof(SettingsPage) : typeof(HomePage);
+        if (ContentFrame.CurrentSourcePageType != page)
+        {
+            ContentFrame.Navigate(page);
+        }
     }
 }

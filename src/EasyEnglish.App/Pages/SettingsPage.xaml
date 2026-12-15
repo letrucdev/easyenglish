@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="EasyEnglish.App.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:DefaultBindMode="OneWay"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+    xmlns:infra="using:EasyEnglish.App.Infrastructure"
+    xmlns:vm="using:EasyEnglish.App.ViewModels">
+
+    <Page.Resources>
+        <Style x:Key="GroupHeaderStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+            <Setter Property="Margin" Value="0,20,0,4" />
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer>
+        <StackPanel MaxWidth="880" Padding="40,28,40,28" Spacing="4" HorizontalAlignment="Stretch">
+            <TextBlock x:Uid="SettingsTitle" Style="{StaticResource TitleTextBlockStyle}" Margin="0,0,0,8" />
+
+            <TextBlock x:Uid="GroupCapture" Style="{StaticResource GroupHeaderStyle}" Margin="0,0,0,4" />
+            <toolkit:SettingsExpander x:Uid="TriggerCard" IsExpanded="True">
+                <toolkit:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE8A7;" />
+                </toolkit:SettingsExpander.HeaderIcon>
+                <toolkit:SettingsExpander.Items>
+                    <toolkit:SettingsCard ContentAlignment="Left">
+                        <RadioButtons SelectedIndex="{x:Bind ViewModel.TriggerIndex, Mode=TwoWay}">
+                            <RadioButton x:Uid="TriggerButton" />
+                            <RadioButton x:Uid="TriggerAuto" />
+                            <RadioButton x:Uid="TriggerHotkey" />
+                        </RadioButtons>
+                    </toolkit:SettingsCard>
+                </toolkit:SettingsExpander.Items>
+            </toolkit:SettingsExpander>
+            <toolkit:SettingsCard x:Uid="AutoPronounceCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE767;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch IsOn="{x:Bind ViewModel.AutoPronounce, Mode=TwoWay}" />
+            </toolkit:SettingsCard>
+
+            <TextBlock x:Uid="GroupLevel" Style="{StaticResource GroupHeaderStyle}" />
+            <toolkit:SettingsCard x:Uid="LevelCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE7BE;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ComboBox MinWidth="200" ItemsSource="{x:Bind vm:SettingsViewModel.Levels}" DisplayMemberPath="Label" SelectedIndex="{x:Bind ViewModel.LevelIndex, Mode=TwoWay}" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsExpander x:Uid="GoalsCard">
+                <toolkit:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE734;" />
+                </toolkit:SettingsExpander.HeaderIcon>
+                <toolkit:SettingsExpander.Items>
+                    <toolkit:SettingsCard ContentAlignment="Left">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <CheckBox x:Uid="GoalConversation" IsChecked="{x:Bind ViewModel.Conversation, Mode=TwoWay}" />
+                            <CheckBox x:Uid="GoalWorkReading" IsChecked="{x:Bind ViewModel.WorkReading, Mode=TwoWay}" />
+                            <CheckBox x:Uid="GoalExams" IsChecked="{x:Bind ViewModel.Exams, Mode=TwoWay}" />
+                            <CheckBox x:Uid="GoalBasics" IsChecked="{x:Bind ViewModel.Basics, Mode=TwoWay}" />
+                        </StackPanel>
+                    </toolkit:SettingsCard>
+                </toolkit:SettingsExpander.Items>
+            </toolkit:SettingsExpander>
+            <toolkit:SettingsCard x:Uid="AccentCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE774;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <RadioButtons SelectedIndex="{x:Bind ViewModel.AccentIndex, Mode=TwoWay}" MaxColumns="2">
+                    <RadioButton x:Uid="AccentUs" />
+                    <RadioButton x:Uid="AccentUk" />
+                </RadioButtons>
+            </toolkit:SettingsCard>
+
+            <TextBlock x:Uid="GroupAi" Style="{StaticResource GroupHeaderStyle}" />
+            <toolkit:SettingsExpander x:Uid="ProvidersCard" IsExpanded="True">
+                <toolkit:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE950;" />
+                </toolkit:SettingsExpander.HeaderIcon>
+                <Button x:Uid="AddProviderButton" Command="{x:Bind ViewModel.AddProviderCommand}" />
+                <toolkit:SettingsExpander.ItemsFooter>
+                    <StackPanel Padding="58,12,16,12" Spacing="12">
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.Providers}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ProviderRowViewModel">
+                                    <Grid ColumnSpacing="8" RowSpacing="8" Margin="0,0,0,16">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <ComboBox x:Uid="ProviderBox" HorizontalAlignment="Stretch" ItemsSource="{x:Bind vm:ProviderRowViewModel.Options}" DisplayMemberPath="Label" SelectedIndex="{x:Bind ProviderIndex, Mode=TwoWay}" />
+                                        <TextBox x:Uid="ModelBox" Grid.Column="1" Text="{x:Bind Model, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button x:Uid="MoveUpButton" Grid.Column="2" VerticalAlignment="Bottom" Click="OnMoveUpClick">
+                                            <FontIcon Glyph="&#xE70E;" FontSize="14" />
+                                        </Button>
+                                        <Button x:Uid="RemoveProviderButton" Grid.Column="3" VerticalAlignment="Bottom" Click="OnRemoveProviderClick">
+                                            <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                                        </Button>
+                                        <PasswordBox x:Uid="ApiKeyBox" Grid.Row="1" Password="{x:Bind NewKey, Mode=TwoWay}" Visibility="{x:Bind infra:Ui.Show(NeedsKey), Mode=OneWay}" />
+                                        <TextBox x:Uid="EndpointBox" Grid.Row="1" Grid.Column="1" Text="{x:Bind Endpoint, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Visibility="{x:Bind infra:Ui.Show(AcceptsEndpoint), Mode=OneWay}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Button x:Uid="SaveProvidersButton" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.SaveProvidersCommand}" />
+                            <TextBlock Text="{x:Bind ViewModel.ProvidersStatus, Mode=OneWay}" VerticalAlignment="Center" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
+                        </StackPanel>
+                        <InfoBar x:Uid="GeminiPrivacyInfo" Severity="Informational" IsClosable="False" IsOpen="{x:Bind ViewModel.UsesGemini, Mode=OneWay}" />
+                    </StackPanel>
+                </toolkit:SettingsExpander.ItemsFooter>
+            </toolkit:SettingsExpander>
+            <toolkit:SettingsCard x:Uid="LimitCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE8C7;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <StackPanel Spacing="4" HorizontalAlignment="Right">
+                    <NumberBox Value="{x:Bind ViewModel.MonthlyLimitUsd, Mode=TwoWay}" Minimum="0" SmallChange="1" SpinButtonPlacementMode="Compact" Width="140" />
+                    <TextBlock Text="{x:Bind ViewModel.SpendText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="ClearCacheCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE74D;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <Button x:Uid="ClearCacheButton" Command="{x:Bind ViewModel.ClearCacheCommand}" />
+            </toolkit:SettingsCard>
+
+            <TextBlock x:Uid="GroupPrivacy" Style="{StaticResource GroupHeaderStyle}" />
+            <toolkit:SettingsExpander x:Uid="PrivateAppsCard">
+                <toolkit:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE72E;" />
+                </toolkit:SettingsExpander.HeaderIcon>
+                <toolkit:SettingsExpander.ItemsFooter>
+                    <StackPanel Padding="58,12,16,12" Spacing="8">
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.PrivateApps}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String" x:DefaultBindMode="OneTime">
+                                    <Grid ColumnSpacing="8" Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{x:Bind}" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Tag="{x:Bind}" Click="OnRemovePrivateAppClick" AutomationProperties.Name="{x:Bind}">
+                                            <FontIcon Glyph="&#xE711;" FontSize="12" />
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBox x:Uid="AppNameBox" Width="240" Text="{x:Bind ViewModel.NewPrivateApp, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <Button x:Uid="AddAppButton" Command="{x:Bind ViewModel.AddPrivateAppCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </toolkit:SettingsExpander.ItemsFooter>
+            </toolkit:SettingsExpander>
+            <toolkit:SettingsExpander x:Uid="ExcludedAppsCard">
+                <toolkit:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE8D8;" />
+                </toolkit:SettingsExpander.HeaderIcon>
+                <toolkit:SettingsExpander.ItemsFooter>
+                    <StackPanel Padding="58,12,16,12" Spacing="8">
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.ExcludedApps}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String" x:DefaultBindMode="OneTime">
+                                    <Grid ColumnSpacing="8" Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{x:Bind}" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Tag="{x:Bind}" Click="OnRemoveExcludedAppClick" AutomationProperties.Name="{x:Bind}">
+                                            <FontIcon Glyph="&#xE711;" FontSize="12" />
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBox x:Uid="AppNameBox" Width="240" Text="{x:Bind ViewModel.NewExcludedApp, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <Button x:Uid="AddAppButton" Command="{x:Bind ViewModel.AddExcludedAppCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </toolkit:SettingsExpander.ItemsFooter>
+            </toolkit:SettingsExpander>
+
+            <TextBlock x:Uid="GroupGeneral" Style="{StaticResource GroupHeaderStyle}" />
+            <toolkit:SettingsCard x:Uid="StartupCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE7E8;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch IsOn="{x:Bind ViewModel.StartWithWindows, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.StartupAvailable, Mode=OneWay}" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="ThemeCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE790;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ComboBox MinWidth="200" ItemsSource="{x:Bind vm:SettingsViewModel.Themes}" SelectedIndex="{x:Bind ViewModel.ThemeIndex, Mode=TwoWay}" />
+            </toolkit:SettingsCard>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

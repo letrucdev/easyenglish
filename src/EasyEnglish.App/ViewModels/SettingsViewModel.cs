@@ -1,0 +1,253 @@
+using System.Collections.ObjectModel;
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+using EasyEnglish.App.Infrastructure;
+using EasyEnglish.App.Settings;
+using EasyEnglish.Core.Ai;
+
+using Windows.ApplicationModel;
+
+namespace EasyEnglish.App.ViewModels;
+
+public sealed partial class SettingsViewModel : ObservableObject
+{
+    public const string StartupTaskId = "EasyEnglishStartup";
+
+    private readonly SettingsStore settings;
+    private readonly AnalysisService analysis;
+    private readonly IChatClientFactory clients;
+    private bool loading;
+
+    public SettingsViewModel(SettingsStore settings, AnalysisService analysis, IChatClientFactory clients)
+    {
+        this.settings = settings;
+        this.analysis = analysis;
+        this.clients = clients;
+        loading = true;
+        AppSettings current = settings.Current;
+        TriggerIndex = (int)current.Trigger;
+        AutoPronounce = current.AutoPronounce;
+        LevelIndex = (int)current.Level;
+        Conversation = current.Goals.HasFlag(LearningGoals.Conversation);
+        WorkReading = current.Goals.HasFlag(LearningGoals.WorkReading);
+        Exams = current.Goals.HasFlag(LearningGoals.Exams);
+        Basics = current.Goals.HasFlag(LearningGoals.Basics);
+        AccentIndex = (int)current.DefaultAccent;
+        ThemeIndex = (int)current.Theme;
+        MonthlyLimitUsd = current.MonthlyLimitMicroUsd is long limit ? limit / (double)Pricing.MicroUsdPerUsd : double.NaN;
+        foreach (ProviderSetting provider in current.Providers)
+        {
+            Providers.Add(new ProviderRowViewModel(provider));
+        }
+
+        foreach (string app in current.PrivateApps)
+        {
+            PrivateApps.Add(app);
+        }
+
+        foreach (string app in current.ExcludedApps)
+        {
+            ExcludedApps.Add(app);
+        }
+
+        loading = false;
+    }
+
+    public static IReadOnlyList<LevelOption> Levels => OnboardingViewModel.Levels;
+
+    public static IReadOnlyList<string> Themes { get; } = [Texts.Get("ThemeSystem"), Texts.Get("ThemeLight"), Texts.Get("ThemeDark")];
+
+    public ObservableCollection<ProviderRowViewModel> Providers { get; } = [];
+
+    public ObservableCollection<string> PrivateApps { get; } = [];
+
+    public ObservableCollection<string> ExcludedApps { get; } = [];
+
+    [ObservableProperty]
+    public partial int TriggerIndex { get; set; }
+
+    [ObservableProperty]
+    public partial bool AutoPronounce { get; set; }
+
+    [ObservableProperty]
+    public partial int LevelIndex { get; set; }
+
+    [ObservableProperty]
+    public partial bool Conversation { get; set; }
+
+    [ObservableProperty]
+    public partial bool WorkReading { get; set; }
+
+    [ObservableProperty]
+    public partial bool Exams { get; set; }
+
+    [ObservableProperty]
+    public partial bool Basics { get; set; }
+
+    [ObservableProperty]
+    public partial int AccentIndex { get; set; }
+
+    [ObservableProperty]
+    public partial int ThemeIndex { get; set; }
+
+    [ObservableProperty]
+    public partial double MonthlyLimitUsd { get; set; }
+
+    [ObservableProperty]
+    public partial string SpendText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ProvidersStatus { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool StartWithWindows { get; set; }
+
+    [ObservableProperty]
+    public partial bool StartupAvailable { get; set; }
+
+    [ObservableProperty]
+    public partial string NewPrivateApp { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string NewExcludedApp { get; set; } = string.Empty;
+
+    public bool UsesGemini => Providers.Any(p => p.Provider == AiProvider.Gemini);
+
+    public async Task LoadAsync()
+    {
+        long spent = await analysis.GetMonthlySpendMicroUsdAsync();
+        SpendText = settings.Current.MonthlyLimitMicroUsd is long limit ? Texts.SpendWithLimit(spent, limit) : Texts.SpendValue(spent);
+        StartupTask task = await StartupTask.GetAsync(StartupTaskId);
+        loading = true;
+        StartWithWindows = task.State is StartupTaskState.Enabled or StartupTaskState.EnabledByPolicy;
+        StartupAvailable = task.State is not (StartupTaskState.DisabledByUser or StartupTaskState.DisabledByPolicy or StartupTaskState.EnabledByPolicy);
+        loading = false;
+    }
+
+    [RelayCommand]
+    private void AddProvider() => Providers.Add(new ProviderRowViewModel(new ProviderSetting { Provider = AiProvider.Anthropic, Model = ProviderRowViewModel.DefaultClaudeModel }));
+
+    [RelayCommand]
+    private void RemoveProvider(ProviderRowViewModel row) => Providers.Remove(row);
+
+    [RelayCommand]
+    private void MoveProviderUp(ProviderRowViewModel row)
+    {
+        int index = Providers.IndexOf(row);
+        if (index > 0)
+        {
+            Providers.Move(index, index - 1);
+        }
+    }
+
+    [RelayCommand]
+    private void SaveProviders()
+    {
+        foreach (ProviderRowViewModel row in Providers)
+        {
+            row.SaveKey();
+        }
+
+        List<ProviderSetting> saved = Providers.Where(p => !string.IsNullOrWhiteSpace(p.Model)).Select(p => p.ToSetting()).ToList();
+        settings.Update(s => s.Providers = saved);
+        clients.Reset();
+        ProvidersStatus = Texts.Get("SavedStatus");
+        OnPropertyChanged(nameof(UsesGemini));
+    }
+
+    [RelayCommand]
+    private void AddPrivateApp() => AddApp(PrivateApps, NewPrivateApp, s => s.PrivateApps, () => NewPrivateApp = string.Empty);
+
+    [RelayCommand]
+    private void RemovePrivateApp(string app) => RemoveApp(PrivateApps, app, s => s.PrivateApps);
+
+    [RelayCommand]
+    private void AddExcludedApp() => AddApp(ExcludedApps, NewExcludedApp, s => s.ExcludedApps, () => NewExcludedApp = string.Empty);
+
+    [RelayCommand]
+    private void RemoveExcludedApp(string app) => RemoveApp(ExcludedApps, app, s => s.ExcludedApps);
+
+    [RelayCommand]
+    private Task ClearCacheAsync() => analysis.ClearCacheAsync();
+
+    partial void OnTriggerIndexChanged(int value) => Save(s => s.Trigger = (TriggerMode)value);
+
+    partial void OnAutoPronounceChanged(bool value) => Save(s => s.AutoPronounce = value);
+
+    partial void OnLevelIndexChanged(int value) => Save(s => s.Level = (CefrLevel)value);
+
+    partial void OnConversationChanged(bool value) => SaveGoals();
+
+    partial void OnWorkReadingChanged(bool value) => SaveGoals();
+
+    partial void OnExamsChanged(bool value) => SaveGoals();
+
+    partial void OnBasicsChanged(bool value) => SaveGoals();
+
+    partial void OnAccentIndexChanged(int value) => Save(s => s.DefaultAccent = (Accent)value);
+
+    partial void OnThemeIndexChanged(int value) => Save(s => s.Theme = (AppTheme)value);
+
+    partial void OnMonthlyLimitUsdChanged(double value) =>
+        Save(s => s.MonthlyLimitMicroUsd = double.IsNaN(value) || value < 0 ? null : (long)Math.Round(value * Pricing.MicroUsdPerUsd));
+
+    partial void OnStartWithWindowsChanged(bool value)
+    {
+        if (!loading)
+        {
+            _ = ApplyStartupAsync(value);
+        }
+    }
+
+    private static async Task ApplyStartupAsync(bool enable)
+    {
+        StartupTask task = await StartupTask.GetAsync(StartupTaskId);
+        if (enable)
+        {
+            await task.RequestEnableAsync();
+        }
+        else
+        {
+            task.Disable();
+        }
+    }
+
+    private void SaveGoals()
+    {
+        LearningGoals goals = LearningGoals.None;
+        goals |= Conversation ? LearningGoals.Conversation : LearningGoals.None;
+        goals |= WorkReading ? LearningGoals.WorkReading : LearningGoals.None;
+        goals |= Exams ? LearningGoals.Exams : LearningGoals.None;
+        goals |= Basics ? LearningGoals.Basics : LearningGoals.None;
+        Save(s => s.Goals = goals);
+    }
+
+    private void Save(Action<AppSettings> change)
+    {
+        if (!loading)
+        {
+            settings.Update(change);
+        }
+    }
+
+    private void AddApp(ObservableCollection<string> list, string name, Func<AppSettings, List<string>> target, Action clearInput)
+    {
+        string app = AppRules.Normalize(name.Trim());
+        if (app.Length == 0 || list.Contains(app, StringComparer.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        list.Add(app);
+        settings.Update(s => target(s).Add(app));
+        clearInput();
+    }
+
+    private void RemoveApp(ObservableCollection<string> list, string app, Func<AppSettings, List<string>> target)
+    {
+        list.Remove(app);
+        settings.Update(s => target(s).RemoveAll(a => string.Equals(a, app, StringComparison.OrdinalIgnoreCase)));
+    }
+}

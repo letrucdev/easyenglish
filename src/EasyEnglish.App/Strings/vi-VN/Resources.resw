@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- Shell -->
+  <data name="AppDisplayName"><value>EasyEnglish</value></data>
+  <data name="NavHome.Content"><value>Trang chủ</value></data>
+  <data name="NavSettings.Content"><value>Cài đặt</value></data>
+
+  <!-- Home -->
+  <data name="HomeTitle.Text"><value>Trang chủ</value></data>
+  <data name="HowToTitle.Text"><value>Cách dùng</value></data>
+  <data name="HowToStep1.Text"><value>Bôi đen một từ hoặc một câu tiếng Anh ở bất kỳ ứng dụng nào.</value></data>
+  <data name="HowToStep2.Text"><value>Bấm nút dịch hiện cạnh con trỏ, hoặc nhấn Ctrl + Alt + E.</value></data>
+  <data name="HowToStep3.Text"><value>Tích vào mục muốn nhớ để lưu vào sổ tay. Sổ tay và ôn tập có ở bản tiếp theo.</value></data>
+  <data name="SavedCountLabel.Text"><value>Mục đã lưu</value></data>
+  <data name="MonthSpendLabel.Text"><value>Chi phí AI tháng này</value></data>
+  <data name="NoProviderInfo.Title"><value>Chưa kết nối dịch vụ AI</value></data>
+  <data name="NoProviderInfo.Message"><value>Thêm khóa API trong Cài đặt để dịch câu và phân tích ngữ pháp.</value></data>
+  <data name="OpenSettingsButton.Content"><value>Mở cài đặt</value></data>
+  <data name="HotkeyInfo.Title"><value>Không đăng ký được phím tắt Ctrl + Alt + E</value></data>
+  <data name="HotkeyInfo.Message"><value>Có thể một ứng dụng khác đang dùng tổ hợp phím này. Bạn vẫn dùng được nút dịch cạnh con trỏ.</value></data>
+  <data name="PausedInfo.Title"><value>Đang tạm dừng bắt văn bản</value></data>
+  <data name="ResumeButton.Content"><value>Tiếp tục</value></data>
+
+  <!-- Selection button -->
+  <data name="TranslateButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Dịch</value></data>
+  <data name="TranslateButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Dịch (Ctrl + Alt + E)</value></data>
+  <data name="QuickSaveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Lưu nhanh vào sổ tay</value></data>
+  <data name="QuickSaveButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Lưu nhanh vào sổ tay</value></data>
+  <data name="SpeakButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Phát âm</value></data>
+  <data name="SpeakButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Phát âm</value></data>
+
+  <!-- Popup chrome -->
+  <data name="PinButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Ghim popup</value></data>
+  <data name="PinButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Ghim popup</value></data>
+  <data name="CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Sao chép</value></data>
+  <data name="CopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Sao chép bản dịch</value></data>
+  <data name="CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Đóng</value></data>
+  <data name="CloseButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Đóng (Esc)</value></data>
+  <data name="SpeakUsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Phát âm giọng Mỹ</value></data>
+  <data name="SpeakUkButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Phát âm giọng Anh</value></data>
+  <data name="SpeakSentenceButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Đọc câu</value></data>
+  <data name="SpeakSentenceButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Đọc câu</value></data>
+  <data name="LoadingText.Text"><value>AI đang phân tích…</value></data>
+  <data name="RetryButton.Content"><value>Thử lại</value></data>
+  <data name="SimplerButton.Content"><value>Đơn giản hơn</value></data>
+  <data name="MoreDetailButton.Content"><value>Chi tiết hơn</value></data>
+  <data name="BackButton.Content"><value>Quay lại</value></data>
+
+  <!-- Word popup -->
+  <data name="MeaningsLabel.Text"><value>NGHĨA</value></data>
+  <data name="ContextLabel.Text"><value>TRONG CÂU BẠN ĐANG ĐỌC</value></data>
+  <data name="HookLabel.Text"><value>MẸO NHỚ</value></data>
+  <data name="SaveItemCheck.Content"><value>Lưu vào sổ tay để ôn</value></data>
+  <data name="SaveContextCheck.Content"><value>Lưu kèm câu đang đọc làm ví dụ</value></data>
+
+  <!-- Sentence popup -->
+  <data name="SentenceTitle.Text"><value>Phân tích câu</value></data>
+  <data name="TranslationLabel.Text"><value>BẢN DỊCH</value></data>
+  <data name="SaveSentenceCheck.Content"><value>Lưu câu</value></data>
+  <data name="WordsLabel.Text"><value>NGHĨA TỪNG TỪ · tích để lưu từng từ</value></data>
+  <data name="StructureLabel.Text"><value>CẤU TRÚC CÂU</value></data>
+  <data name="SaveStructureCheck.Content"><value>Lưu cấu trúc</value></data>
+  <data name="GrammarLabel.Text"><value>NGỮ PHÁP</value></data>
+  <data name="SaveGrammarCheck.Content"><value>Lưu ngữ pháp</value></data>
+  <data name="AlternativeLabel.Text"><value>CÁCH NÓI KHÁC</value></data>
+  <data name="TensesLabel.Text"><value>THÌ ĐƯỢC DÙNG</value></data>
+  <data name="SaveTensesCheck.Content"><value>Lưu thì</value></data>
+
+  <!-- Paragraph popup -->
+  <data name="ParagraphTranslationLabel.Text"><value>BẢN DỊCH CẢ ĐOẠN</value></data>
+  <data name="ParagraphInstruction.Text"><value>BẤM VÀO MỘT CÂU ĐỂ XEM CẤU TRÚC, NGỮ PHÁP, THÌ VÀ LƯU</value></data>
+  <data name="ParagraphCostNote.Text"><value>Chỉ gọi AI phân tích khi bạn bấm vào câu. Câu đã phân tích được lưu lại, mở lại không tốn phí.</value></data>
+
+  <!-- Code texts -->
+  <data name="LevelNote"><value>Giải thích theo trình độ {0}</value></data>
+  <data name="ProviderNote"><value>Phân tích bởi {0}</value></data>
+  <data name="FromCacheNote"><value>Kết quả đã lưu từ lần trước</value></data>
+  <data name="ExistingNotice"><value>Đã có trong sổ tay từ {0}. Lưu lần nữa sẽ thêm câu này làm ví dụ và đưa vào ôn sớm.</value></data>
+  <data name="SavedStatus"><value>Đã lưu vào sổ tay.</value></data>
+  <data name="MergedStatus"><value>Đã thêm câu này vào mục có sẵn.</value></data>
+  <data name="SavedCountStatus"><value>Đã lưu {0} mục vào sổ tay. Bỏ tích để xóa.</value></data>
+  <data name="SelectedFormNote"><value>Bạn bôi đen "{0}"</value></data>
+  <data name="ParagraphTitle"><value>Dịch đoạn văn · {0} câu</value></data>
+  <data name="SelectionUnreadable"><value>Không đọc được đoạn văn bản đang chọn trong ứng dụng này.</value></data>
+  <data name="ErrorNoProvider"><value>Chưa có dịch vụ AI. Thêm khóa API trong Cài đặt.</value></data>
+  <data name="ErrorPrivateNeedsOllama"><value>Ứng dụng này được đánh dấu riêng tư. Cần Ollama chạy trên máy để phân tích.</value></data>
+  <data name="ErrorBudgetExceeded"><value>Đã chạm hạn mức chi tiêu AI tháng này. Tăng hạn mức trong Cài đặt hoặc dùng Ollama.</value></data>
+  <data name="ErrorUnreachable"><value>Không kết nối được dịch vụ AI. Kiểm tra Ollama hoặc kết nối mạng.</value></data>
+  <data name="ErrorFailed"><value>Dịch vụ AI chưa trả lời được. Thử lại sau giây lát.</value></data>
+  <data name="MissingVoice"><value>Máy chưa có giọng đọc tiếng Anh này. Thêm giọng trong Settings › Time &amp; language › Speech.</value></data>
+  <data name="SpendValue"><value>{0} USD</value></data>
+  <data name="SpendWithLimit"><value>Tháng này đã dùng {0} / {1} USD</value></data>
+  <data name="RoleSubject"><value>Chủ ngữ</value></data>
+  <data name="RoleVerb"><value>Động từ</value></data>
+  <data name="RoleObject"><value>Tân ngữ</value></data>
+  <data name="RoleComplement"><value>Bổ ngữ</value></data>
+  <data name="RoleAdverbial"><value>Trạng ngữ</value></data>
+  <data name="RoleConjunction"><value>Liên từ</value></data>
+  <data name="RoleOther"><value>Khác</value></data>
+  <data name="ProviderAnthropic"><value>Claude (Anthropic)</value></data>
+  <data name="ProviderOpenAiCompatible"><value>OpenAI và dịch vụ tương thích</value></data>
+  <data name="ProviderGemini"><value>Google Gemini</value></data>
+  <data name="ProviderOllama"><value>Ollama trên máy này</value></data>
+  <data name="LevelA1"><value>A1 · Mới bắt đầu</value></data>
+  <data name="LevelA2"><value>A2 · Sơ cấp</value></data>
+  <data name="LevelB1"><value>B1 · Trung cấp</value></data>
+  <data name="LevelB2"><value>B2 · Trung cao cấp</value></data>
+  <data name="LevelC1"><value>C1 · Nâng cao</value></data>
+  <data name="ConnectionOk"><value>Kết nối thành công.</value></data>
+  <data name="ConnectionTestSample"><value>Hello, how are you?</value></data>
+
+  <!-- Tray -->
+  <data name="TrayToolTip"><value>EasyEnglish</value></data>
+  <data name="TrayPause"><value>Tạm dừng bắt văn bản</value></data>
+  <data name="TrayPause30"><value>30 phút</value></data>
+  <data name="TrayPause60"><value>1 giờ</value></data>
+  <data name="TrayPauseUntilResume"><value>Đến khi bật lại</value></data>
+  <data name="TrayResume"><value>Tiếp tục bắt văn bản</value></data>
+  <data name="TrayOpen"><value>Mở EasyEnglish</value></data>
+  <data name="TraySettings"><value>Cài đặt</value></data>
+  <data name="TrayExit"><value>Thoát</value></data>
+
+  <!-- Onboarding -->
+  <data name="OnboardingLevelTitle.Text"><value>Trình độ tiếng Anh hiện tại của bạn</value></data>
+  <data name="OnboardingLevelHint.Text"><value>Phần giải thích nghĩa và ngữ pháp sẽ được viết vừa với trình độ này. Bạn có thể đổi lại bất cứ lúc nào trong Cài đặt.</value></data>
+  <data name="OnboardingGoalsTitle.Text"><value>Bạn học tiếng Anh để làm gì? (chọn nhiều)</value></data>
+  <data name="GoalConversation.Content"><value>Giao tiếp hằng ngày</value></data>
+  <data name="GoalWorkReading.Content"><value>Đọc tài liệu, công việc</value></data>
+  <data name="GoalExams.Content"><value>Luyện thi IELTS / TOEIC</value></data>
+  <data name="GoalBasics.Content"><value>Học lại từ đầu</value></data>
+  <data name="OnboardingAiTitle.Text"><value>Kết nối dịch vụ AI</value></data>
+  <data name="OnboardingAiHint.Text"><value>AI dùng để dịch câu và phân tích cấu trúc, ngữ pháp, thì. Khóa API được mã hóa và chỉ lưu trên máy này.</value></data>
+  <data name="ProviderBox.Header"><value>Dịch vụ</value></data>
+  <data name="ModelBox.Header"><value>Model</value></data>
+  <data name="EndpointBox.Header"><value>Địa chỉ máy chủ (không bắt buộc)</value></data>
+  <data name="ApiKeyBox.Header"><value>Khóa API</value></data>
+  <data name="TestConnectionButton.Content"><value>Kiểm tra kết nối</value></data>
+  <data name="OnboardingDoneTitle.Text"><value>Xong rồi. Thử ngay nhé</value></data>
+  <data name="OnboardingDoneHint.Text"><value>Mở một trang tiếng Anh bất kỳ, bôi đen một từ rồi bấm nút dịch hiện cạnh con trỏ. EasyEnglish chạy ẩn ở khay hệ thống, góc dưới bên phải màn hình.</value></data>
+  <data name="OnboardingBack.Content"><value>Quay lại</value></data>
+  <data name="OnboardingNext.Content"><value>Tiếp tục</value></data>
+  <data name="OnboardingSkipAi.Content"><value>Để sau</value></data>
+  <data name="OnboardingFinish.Content"><value>Bắt đầu dùng</value></data>
+
+  <!-- Settings -->
+  <data name="SettingsTitle.Text"><value>Cài đặt</value></data>
+  <data name="GroupCapture.Text"><value>Dịch khi bôi đen</value></data>
+  <data name="TriggerCard.Header"><value>Cách mở popup dịch</value></data>
+  <data name="TriggerCard.Description"><value>Chọn điều gì xảy ra sau khi bạn bôi đen văn bản ở ứng dụng khác</value></data>
+  <data name="TriggerButton.Content"><value>Hiện nút dịch nhỏ cạnh con trỏ, bấm để xem (khuyến nghị)</value></data>
+  <data name="TriggerAuto.Content"><value>Tự động hiện popup ngay sau khi bôi đen</value></data>
+  <data name="TriggerHotkey.Content"><value>Chỉ mở khi nhấn phím tắt Ctrl + Alt + E</value></data>
+  <data name="AutoPronounceCard.Header"><value>Tự động phát âm khi tra từ</value></data>
+  <data name="AutoPronounceCard.Description"><value>Đọc to từ vừa tra bằng giọng mặc định</value></data>
+  <data name="GroupLevel.Text"><value>Trình độ và phát âm</value></data>
+  <data name="LevelCard.Header"><value>Trình độ của bạn</value></data>
+  <data name="LevelCard.Description"><value>AI viết giải thích vừa với trình độ này. Mỗi popup vẫn có nút "Đơn giản hơn" và "Chi tiết hơn"</value></data>
+  <data name="GoalsCard.Header"><value>Mục tiêu học</value></data>
+  <data name="GoalsCard.Description"><value>Giúp AI chọn ví dụ sát với bạn</value></data>
+  <data name="AccentCard.Header"><value>Giọng mặc định</value></data>
+  <data name="AccentCard.Description"><value>Dùng khi tự phát âm. Popup luôn có cả hai nút US và UK</value></data>
+  <data name="AccentUs.Content"><value>Mỹ (US)</value></data>
+  <data name="AccentUk.Content"><value>Anh (UK)</value></data>
+  <data name="GroupAi.Text"><value>Nhà cung cấp AI</value></data>
+  <data name="ProvidersCard.Header"><value>Dịch vụ dùng để dịch câu và phân tích ngữ pháp</value></data>
+  <data name="ProvidersCard.Description"><value>Thử theo thứ tự từ trên xuống; dịch vụ đầu tiên là mặc định. Khóa API được mã hóa bằng DPAPI và chỉ lưu trên máy này</value></data>
+  <data name="AddProviderButton.Content"><value>Thêm dịch vụ</value></data>
+  <data name="MoveUpButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Đưa lên trên</value></data>
+  <data name="RemoveProviderButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Xóa dịch vụ</value></data>
+  <data name="SaveProvidersButton.Content"><value>Lưu</value></data>
+  <data name="LimitCard.Header"><value>Hạn mức chi tiêu mỗi tháng (USD)</value></data>
+  <data name="LimitCard.Description"><value>Vượt hạn mức thì tạm dừng các dịch vụ tính phí (vẫn tra được từ điển và Ollama)</value></data>
+  <data name="GeminiPrivacyInfo.Message"><value>Gói miễn phí của Gemini dùng nội dung bạn gửi để cải thiện sản phẩm của Google.</value></data>
+  <data name="GroupPrivacy.Text"><value>Quyền riêng tư</value></data>
+  <data name="PrivateAppsCard.Header"><value>Ứng dụng riêng tư</value></data>
+  <data name="PrivateAppsCard.Description"><value>Văn bản từ các ứng dụng này chỉ được xử lý bằng Ollama trên máy. Nhập tên tiến trình, ví dụ OUTLOOK</value></data>
+  <data name="ExcludedAppsCard.Header"><value>Không đọc văn bản trong</value></data>
+  <data name="ExcludedAppsCard.Description"><value>Trình quản lý mật khẩu và ô mật khẩu luôn được bỏ qua. Thêm ứng dụng khác bằng tên tiến trình</value></data>
+  <data name="AddAppButton.Content"><value>Thêm</value></data>
+  <data name="AppNameBox.PlaceholderText"><value>Tên tiến trình</value></data>
+  <data name="GroupGeneral.Text"><value>Chung</value></data>
+  <data name="StartupCard.Header"><value>Khởi động cùng Windows</value></data>
+  <data name="StartupCard.Description"><value>Chạy ẩn ở khay hệ thống để luôn sẵn sàng dịch</value></data>
+  <data name="ThemeCard.Header"><value>Giao diện</value></data>
+  <data name="ThemeCard.Description"><value>Sáng, tối hoặc theo cài đặt của Windows (áp dụng khi mở lại ứng dụng)</value></data>
+  <data name="ThemeSystem"><value>Theo Windows</value></data>
+  <data name="ThemeLight"><value>Sáng</value></data>
+  <data name="ThemeDark"><value>Tối</value></data>
+  <data name="ClearCacheCard.Header"><value>Kết quả AI đã lưu</value></data>
+  <data name="ClearCacheCard.Description"><value>Xóa để AI phân tích lại từ đầu</value></data>
+  <data name="ClearCacheButton.Content"><value>Xóa kết quả đã lưu</value></data>
+</root>

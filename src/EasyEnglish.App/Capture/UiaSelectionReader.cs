@@ -6,6 +6,9 @@ using Windows.Win32.UI.Accessibility;
 
 namespace EasyEnglish.App.Capture;
 
+// Paragraph is the text around the selection, used to find the sentence a word was selected in.
+public sealed record SelectionRead(string Text, string? Paragraph);
+
 // Reads the current text selection through UI Automation on a thread-pool (MTA) thread, one call at a time.
 public sealed partial class UiaSelectionReader(ILogger<UiaSelectionReader> logger) : IDisposable
 {
@@ -14,20 +17,21 @@ public sealed partial class UiaSelectionReader(ILogger<UiaSelectionReader> logge
     // Focus often sits on a child of the element that exposes TextPattern (for example in web pages).
     private const int MaxAncestorsToCheck = 5;
     private const int WholeRange = -1;
+    private const int MaxParagraphLength = 2000;
 
     private readonly SemaphoreSlim oneAtATime = new(1, 1);
     private IUIAutomation? automation;
 
     public void Dispose() => oneAtATime.Dispose();
 
-    public async Task<string?> ReadAsync(CancellationToken cancellationToken)
+    public async Task<SelectionRead?> ReadAsync(CancellationToken cancellationToken)
     {
         if (!await oneAtATime.WaitAsync(0, cancellationToken))
         {
             return null;
         }
 
-        Task<string?> read = Task.Run(ReadSelection, cancellationToken);
+        Task<SelectionRead?> read = Task.Run(ReadSelection, cancellationToken);
         try
         {
             Task finished = await Task.WhenAny(read, Task.Delay(Timeout, cancellationToken));
@@ -40,7 +44,7 @@ public sealed partial class UiaSelectionReader(ILogger<UiaSelectionReader> logge
         }
     }
 
-    private string? ReadSelection()
+    private SelectionRead? ReadSelection()
     {
         try
         {
@@ -56,8 +60,7 @@ public sealed partial class UiaSelectionReader(ILogger<UiaSelectionReader> logge
 
                 if (element.GetCurrentPattern(UIA_PATTERN_ID.UIA_TextPatternId) is IUIAutomationTextPattern pattern)
                 {
-                    string text = SelectedText(pattern);
-                    return string.IsNullOrWhiteSpace(text) ? null : text;
+                    return Read(pattern);
                 }
 
                 element = walker.GetParentElement(element);
@@ -71,24 +74,41 @@ public sealed partial class UiaSelectionReader(ILogger<UiaSelectionReader> logge
         return null;
     }
 
-    private static unsafe string SelectedText(IUIAutomationTextPattern pattern)
+    private static SelectionRead? Read(IUIAutomationTextPattern pattern)
     {
         IUIAutomationTextRangeArray ranges = pattern.GetSelection();
+        if (ranges.Length == 0)
+        {
+            return null;
+        }
+
         List<string> parts = [];
         for (int i = 0; i < ranges.Length; i++)
         {
-            Windows.Win32.Foundation.BSTR text = ranges.GetElement(i).GetText(WholeRange);
-            try
-            {
-                parts.Add(text.ToString() ?? string.Empty);
-            }
-            finally
-            {
-                Marshal.FreeBSTR((nint)text.Value);
-            }
+            parts.Add(TakeString(ranges.GetElement(i).GetText(WholeRange)));
         }
 
-        return string.Join(' ', parts);
+        string text = string.Join(' ', parts);
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        IUIAutomationTextRange paragraph = ranges.GetElement(0).Clone();
+        paragraph.ExpandToEnclosingUnit(TextUnit.TextUnit_Paragraph);
+        return new SelectionRead(text, TakeString(paragraph.GetText(MaxParagraphLength)));
+    }
+
+    private static unsafe string TakeString(Windows.Win32.Foundation.BSTR value)
+    {
+        try
+        {
+            return value.ToString() ?? string.Empty;
+        }
+        finally
+        {
+            Marshal.FreeBSTR((nint)value.Value);
+        }
     }
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "UI Automation could not read the selection (HRESULT {HResult}).")]

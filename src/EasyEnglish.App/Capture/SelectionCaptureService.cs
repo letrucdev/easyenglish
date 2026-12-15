@@ -13,7 +13,7 @@ public enum CaptureOrigin
 }
 
 // Text is null when UI Automation could not read the selection; the clipboard fallback can still run on demand.
-public sealed record CapturedSelection(CaptureOrigin Origin, string? Text, ScreenPoint Point, string? ProcessName);
+public sealed record CapturedSelection(CaptureOrigin Origin, string? Text, string? Paragraph, ScreenPoint Point, string? ProcessName);
 
 public sealed partial class SelectionCaptureService(
     NativeInputThread input,
@@ -109,9 +109,9 @@ public sealed partial class SelectionCaptureService(
             return;
         }
 
-        string? text = await uia.ReadAsync(token);
+        SelectionRead? read = await uia.ReadAsync(token);
         token.ThrowIfCancellationRequested();
-        CapturedSelection selection = new(origin, text, item.Point, process);
+        CapturedSelection selection = new(origin, read?.Text, read?.Paragraph, item.Point, process);
         Post(() => SelectionCaptured?.Invoke(this, selection));
     }
 

@@ -41,3 +41,13 @@ IUIAutomationTextRange
 IUIAutomationTreeWalker
 UIA_PATTERN_ID
 UIA_PROPERTY_ID
+TextUnit
+DwmSetWindowAttribute
+DWMWINDOWATTRIBUTE
+DWM_WINDOW_CORNER_PREFERENCE
+WINDOW_EX_STYLE
+CreateEvent
+SetEvent
+CoWaitForMultipleObjects
+CWMO_FLAGS
+INFINITE

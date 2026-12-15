@@ -16,6 +16,12 @@ public sealed class NotebookService(IDbContextFactory<EasyEnglishDbContext> cont
             .SingleOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<int> CountAsync(CancellationToken cancellationToken = default)
+    {
+        await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        return await db.Items.CountAsync(cancellationToken);
+    }
+
     public async Task<SaveReceipt> SaveAsync(NotebookEntry entry, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(entry);

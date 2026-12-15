@@ -1,0 +1,105 @@
+using EasyEnglish.App.Capture;
+using EasyEnglish.App.Infrastructure;
+using EasyEnglish.App.Settings;
+using EasyEnglish.App.Speech;
+using EasyEnglish.App.ViewModels;
+using EasyEnglish.Core.Capture;
+using EasyEnglish.Core.Language;
+
+namespace EasyEnglish.App.Popup;
+
+// Turns captured selections into the floating button or the translation popup, following the trigger mode (D6).
+public sealed class PopupCoordinator(
+    SelectionCaptureService capture,
+    SettingsStore settings,
+    SpeechService speech,
+    IServiceProvider services)
+{
+    private SelectionButtonWindow? button;
+    private PopupWindow? popup;
+    private CapturedSelection? lastSelection;
+
+    public void Start()
+    {
+        button = new SelectionButtonWindow();
+        button.ActionInvoked += OnButtonAction;
+        popup = new PopupWindow(services);
+        capture.SelectionCaptured += OnSelectionCaptured;
+        capture.PointerPressed += OnPointerPressed;
+    }
+
+    private void OnPointerPressed(object? sender, ScreenPoint point)
+    {
+        if (button is { IsShown: true } && !button.Contains(point))
+        {
+            button.HideToolbar();
+        }
+    }
+
+    private void OnSelectionCaptured(object? sender, CapturedSelection selection)
+    {
+        lastSelection = selection;
+        if (selection.Origin == CaptureOrigin.Hotkey)
+        {
+            _ = OpenAsync(selection, autoSave: false);
+            return;
+        }
+
+        switch (settings.Current.Trigger)
+        {
+            case TriggerMode.ButtonFirst when selection.Text is null || SelectionClassifier.Classify(selection.Text).Kind != SelectionKind.Empty:
+                button?.ShowAt(selection.Point);
+                break;
+            case TriggerMode.AutoPopup when selection.Text is not null:
+                _ = OpenAsync(selection, autoSave: false);
+                break;
+        }
+    }
+
+    private void OnButtonAction(object? sender, SelectionAction action)
+    {
+        if (lastSelection is not CapturedSelection selection)
+        {
+            return;
+        }
+
+        _ = action switch
+        {
+            SelectionAction.Translate => OpenAsync(selection, autoSave: false),
+            SelectionAction.QuickSave => OpenAsync(selection, autoSave: true),
+            _ => SpeakAsync(selection),
+        };
+    }
+
+    private async Task OpenAsync(CapturedSelection selection, bool autoSave)
+    {
+        if (popup is null)
+        {
+            return;
+        }
+
+        string? text = selection.Text ?? await ClipboardSelectionReader.CopySelectionAsync(selection.ProcessName, CancellationToken.None);
+        ClassifiedSelection classified = SelectionClassifier.Classify(text);
+        if (classified.Kind == SelectionKind.Empty)
+        {
+            popup.ShowMessage(Texts.Get("SelectionUnreadable"), selection.Point);
+            return;
+        }
+
+        string? context = classified.Kind is SelectionKind.Word or SelectionKind.Phrase
+            ? ContextFinder.SentenceContaining(selection.Paragraph, classified.Text)
+            : null;
+        bool privateSource = selection.ProcessName is not null && AppRules.Matches(settings.Current.PrivateApps, selection.ProcessName);
+        PopupRequest request = new(classified.Text, context, selection.Point, selection.ProcessName, privateSource, autoSave);
+        await popup.ShowAsync(request, classified);
+    }
+
+    private async Task SpeakAsync(CapturedSelection selection)
+    {
+        string? text = selection.Text ?? await ClipboardSelectionReader.CopySelectionAsync(selection.ProcessName, CancellationToken.None);
+        if (text is not null)
+        {
+            await speech.SpeakAsync(text, settings.Current.DefaultAccent);
+        }
+    }
+}

@@ -1,57 +1,123 @@
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Data;
-using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Navigation;
+using EasyEnglish.App.Capture;
+using EasyEnglish.App.Infrastructure;
+using EasyEnglish.App.Pages;
+using EasyEnglish.App.Popup;
+using EasyEnglish.App.Settings;
+using EasyEnglish.App.Speech;
+using EasyEnglish.App.ViewModels;
+using EasyEnglish.Core.Ai;
+using EasyEnglish.Core.Data;
+using EasyEnglish.Core.Notebook;
 
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Microsoft.Windows.AppLifecycle;
 
 namespace EasyEnglish.App;
 
-/// <summary>
-/// Provides application-specific behavior to supplement the default Application class.
-/// </summary>
 public partial class App : Application
 {
-    /// <summary>
-    /// The main application window. Use <c>App.Window</c> from any class that needs
-    /// the window reference (for dialogs, pickers, interop, etc.).
-    /// </summary>
-    public static Window Window { get; private set; } = null!;
+    private static MainWindow? mainWindow;
 
-    /// <summary>
-    /// The UI thread dispatcher. Use <c>App.DispatcherQueue</c> to marshal calls
-    /// to the UI thread. Fully qualified to avoid CS0104 ambiguity with
-    /// <see cref="Windows.System.DispatcherQueue"/>.
-    /// </summary>
-    public static Microsoft.UI.Dispatching.DispatcherQueue DispatcherQueue { get; private set; } = null!;
-
-    /// <summary>
-    /// The native window handle (HWND). Use for file pickers,
-    /// <c>DataTransferManager</c>, and any WinRT interop that requires
-    /// <c>InitializeWithWindow</c>.
-    /// </summary>
-    public static nint WindowHandle =>
-        WinRT.Interop.WindowNative.GetWindowHandle(Window);
-
-    /// <summary>
-    /// Initializes the singleton application object.
-    /// </summary>
     public App()
     {
+        Services = ConfigureServices();
+        AppTheme theme = Services.GetRequiredService<SettingsStore>().Current.Theme;
+        if (theme != AppTheme.System)
+        {
+            RequestedTheme = theme == AppTheme.Dark ? ApplicationTheme.Dark : ApplicationTheme.Light;
+        }
+
         InitializeComponent();
+        UnhandledException += OnUnhandledException;
     }
 
-    /// <summary>
-    /// Invoked when the application is launched.
-    /// </summary>
-    /// <param name="args">Details about the launch request and process.</param>
-    protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
+    public static IServiceProvider Services { get; private set; } = null!;
+
+    public static void ShowMainWindow(Type page)
     {
-        Window = new MainWindow();
-        DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
-        Window.Activate();
+        mainWindow ??= new MainWindow();
+        mainWindow.Navigate(page);
+        mainWindow.AppWindow.Show();
+        mainWindow.Activate();
     }
+
+    public static void FinishOnboarding() => ShowMainWindow(typeof(HomePage));
+
+    public static void ExitApp()
+    {
+        Services.GetRequiredService<TrayIconHost>().Dispose();
+        Services.GetRequiredService<SelectionCaptureService>().Dispose();
+        Current.Exit();
+    }
+
+    protected override async void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        MigrateDatabase();
+        DispatcherQueue dispatcher = DispatcherQueue.GetForCurrentThread();
+        Services.GetRequiredService<TrayIconHost>().Create();
+        Services.GetRequiredService<PopupCoordinator>().Start();
+        await Services.GetRequiredService<SelectionCaptureService>().StartAsync(dispatcher);
+
+        AppInstance current = AppInstance.GetCurrent();
+        current.Activated += (_, _) => dispatcher.TryEnqueue(() => ShowMainWindow(typeof(HomePage)));
+
+        bool startedWithWindows = current.GetActivatedEventArgs().Kind == ExtendedActivationKind.StartupTask;
+        if (!Services.GetRequiredService<SettingsStore>().Current.OnboardingCompleted)
+        {
+            mainWindow ??= new MainWindow();
+            mainWindow.ShowOnboarding();
+            mainWindow.Activate();
+        }
+        else if (!startedWithWindows)
+        {
+            ShowMainWindow(typeof(HomePage));
+        }
+    }
+
+    private static ServiceProvider ConfigureServices()
+    {
+        ServiceCollection services = new();
+        services.AddLogging(logging => logging.AddProvider(new FileLoggerProvider(AppPaths.LogFile)));
+        services.AddSingleton(TimeProvider.System);
+        services.AddDbContextFactory<EasyEnglishDbContext>(options => options.UseSqlite($"Data Source={AppPaths.DatabaseFile}"));
+
+        services.AddSingleton<SettingsStore>();
+        services.AddSingleton<IApiKeyStore, DpapiKeyStore>();
+        services.AddSingleton<IAiConfigurationSource, AiConfigurationSource>();
+        services.AddSingleton<IChatClientFactory, SdkChatClientFactory>();
+        services.AddSingleton<AnalysisService>();
+        services.AddSingleton<NotebookService>();
+
+        services.AddSingleton<NativeInputThread>();
+        services.AddSingleton<UiaSelectionReader>();
+        services.AddSingleton<SelectionCaptureService>();
+        services.AddSingleton<SpeechService>();
+        services.AddSingleton<PopupCoordinator>();
+        services.AddSingleton<TrayIconHost>();
+
+        services.AddTransient<WordPopupViewModel>();
+        services.AddTransient<SentencePopupViewModel>();
+        services.AddTransient<ParagraphPopupViewModel>();
+        services.AddTransient<HomeViewModel>();
+        services.AddTransient<SettingsViewModel>();
+        services.AddTransient<OnboardingViewModel>();
+        return services.BuildServiceProvider();
+    }
+
+    private static void MigrateDatabase()
+    {
+        Directory.CreateDirectory(AppPaths.DataFolder);
+        using EasyEnglishDbContext db = Services.GetRequiredService<IDbContextFactory<EasyEnglishDbContext>>().CreateDbContext();
+        db.Database.Migrate();
+    }
+
+    private void OnUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e) =>
+        LogUnhandled(Services.GetRequiredService<ILogger<App>>(), e.Message, e.Exception);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Unhandled exception: {Message}")]
+    private static partial void LogUnhandled(ILogger logger, string message, Exception exception);
 }

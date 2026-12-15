@@ -61,6 +61,12 @@ public sealed partial class AnalysisService(
         return await db.AiUsage.Where(u => u.CreatedAt >= monthStart).SumAsync(u => u.CostMicroUsd, cancellationToken);
     }
 
+    public async Task ClearCacheAsync(CancellationToken cancellationToken = default)
+    {
+        await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        await db.AiResults.ExecuteDeleteAsync(cancellationToken);
+    }
+
     public static string CacheKey(AnalysisTask task, ProviderConfig provider, LearnerProfile profile, ExplanationDepth depth, string text, string? context)
     {
         ArgumentNullException.ThrowIfNull(provider);
