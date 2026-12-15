@@ -86,6 +86,10 @@ Answers to the open questions of `docs/assessment-phase-1.md`; the owner accepte
 | D39 | Agent skills | Install `dotnet/skills`: csharp-expert, dotnet-pinvoke, optimizing-ef-core-queries, test-authoring, dotnet-test-runner. WinUI: official docs only. | Official .NET team skills; no official WinUI skill is currently published. |
 | D40 | Commits | Initial commit on `main` (docs, skills, `.gitignore`), then `feat/phase-1-capture-popup` with commits as work progresses; no push. | Owner's choice. |
 
+| D39 (revised) | WinUI tooling | Microsoft's WinUI skills moved to `microsoft/WinAppCli` (`plugins/winui`); installed winui-design, winui-dev-workflow, winui-setup, winui-packaging, winui-code-review, winui-ui-testing, plus WinApp CLI 0.8.0 (winget). Approved by the owner on 2026-12-15. | Official Microsoft skills and tooling, pointed to by the WinUI template's `AGENTS.md`. |
+| D41 (pending approval) | CA1707 in tests | `.editorconfig` turns CA1707 off for `tests/**.cs` only. | Test names follow `MethodName_Scenario_ExpectedBehavior`, which CA1707 flags. |
+| D42 | Generated migrations | `.editorconfig` marks `Data/Migrations/**.cs` as generated code. | Files written by `dotnet ef` are not edited by hand. |
+
 ### Open items
 
 - FSRS library for phase 2: Fsrs.Sharp 2.0.0 (MIT) candidate, to confirm in the phase 2 assessment.
