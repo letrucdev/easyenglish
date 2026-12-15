@@ -88,6 +88,8 @@ Answers to the open questions of `docs/assessment-phase-1.md`; the owner accepte
 
 | D39 (revised) | WinUI tooling | Microsoft's WinUI skills moved to `microsoft/WinAppCli` (`plugins/winui`); installed winui-design, winui-dev-workflow, winui-setup, winui-packaging, winui-code-review, winui-ui-testing, plus WinApp CLI 0.8.0 (winget). Approved by the owner on 2026-12-15. | Official Microsoft skills and tooling, pointed to by the WinUI template's `AGENTS.md`. |
 | D41 (pending approval) | CA1707 in tests | `.editorconfig` turns CA1707 off for `tests/**.cs` only. | Test names follow `MethodName_Scenario_ExpectedBehavior`, which CA1707 flags. |
+| D43 | No trimming | `PublishTrimmed` is off for Release. | UI Automation is called through built-in COM interop, which trimming disables (`BuiltInComInteropSupport`); a larger package is acceptable for a personal app. |
+| D44 | Tray menu | No "translate current selection" item in the tray menu; Ctrl+Alt+E does that. | Clicking the tray moves focus to the taskbar, so the other app's selection can no longer be read. |
 | D42 | Generated migrations | `.editorconfig` marks `Data/Migrations/**.cs` as generated code. | Files written by `dotnet ef` are not edited by hand. |
 
 ### Open items

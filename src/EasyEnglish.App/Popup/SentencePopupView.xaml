@@ -23,7 +23,7 @@
             <Button x:Name="SpeakSentenceButton" x:Uid="SpeakSentenceButton" Grid.Column="2" Style="{StaticResource PopupIconButtonStyle}" Command="{x:Bind ViewModel.SpeakSentenceCommand}">
                 <FontIcon Glyph="&#xE767;" FontSize="16" />
             </Button>
-            <ToggleButton x:Name="PinButton" x:Uid="PinButton" Grid.Column="3" Width="32" Height="32" Padding="0" Click="OnPinClick">
+            <ToggleButton x:Name="PinButton" x:Uid="PinButton" Grid.Column="3" Style="{StaticResource PopupToggleButtonStyle}" Click="OnPinClick">
                 <FontIcon Glyph="&#xE718;" FontSize="14" />
             </ToggleButton>
             <Button x:Name="CopyButton" x:Uid="CopyButton" Grid.Column="4" Style="{StaticResource PopupIconButtonStyle}" Click="OnCopyClick">

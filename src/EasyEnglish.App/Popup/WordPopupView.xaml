@@ -20,7 +20,7 @@
                     <TextBlock Text="{x:Bind ViewModel.PartOfSpeech, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" />
                 </Border>
             </StackPanel>
-            <ToggleButton x:Name="PinButton" x:Uid="PinButton" Grid.Column="1" Width="32" Height="32" Padding="0" Click="OnPinClick">
+            <ToggleButton x:Name="PinButton" x:Uid="PinButton" Grid.Column="1" Style="{StaticResource PopupToggleButtonStyle}" Click="OnPinClick">
                 <FontIcon Glyph="&#xE718;" FontSize="14" />
             </ToggleButton>
             <Button x:Name="CopyButton" x:Uid="CopyButton" Grid.Column="2" Style="{StaticResource PopupIconButtonStyle}" Click="OnCopyClick">

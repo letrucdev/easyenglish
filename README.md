@@ -1,0 +1,52 @@
+# EasyEnglish
+
+A Windows 11 app (WinUI 3) for Vietnamese learners of English. Select English text in any app, open the
+translation popup next to the cursor, and tick what you want to keep in your notebook for spaced-repetition review.
+
+- Words and phrases: meaning in the sentence you are reading, US/UK pronunciation, memory hook.
+- Sentences: translation, word-by-word meanings, structure, grammar points and tenses.
+- Paragraphs: full translation, then analysis of any sentence on demand.
+- AI providers: Claude (Anthropic), OpenAI and OpenAI-compatible endpoints, Google Gemini, local Ollama.
+
+Product decisions are recorded in [docs/decisions.md](docs/decisions.md); the current phase plan is in
+[docs/assessment-phase-1.md](docs/assessment-phase-1.md).
+
+## Requirements
+
+- Windows 11 with **Developer Mode** on (Settings > System > Advanced > For developers).
+- .NET SDK 10.0.404 or a later 10.0 patch (pinned in `global.json`).
+- [WinApp CLI](https://github.com/microsoft/WinAppCli) 0.7 or later: `winget install Microsoft.WinAppCli`.
+
+## Build, run and test
+
+```powershell
+dotnet build EasyEnglish.slnx -p:Platform=x64      # never AnyCPU for the app
+winapp run src\EasyEnglish.App\EasyEnglish.App.csproj --detach   # packaged run with MSIX identity
+dotnet test tests\EasyEnglish.Core.Tests
+dotnet format EasyEnglish.slnx --verify-no-changes
+```
+
+EF Core migrations live in `src/EasyEnglish.Core/Data/Migrations` and are created with the local tool:
+
+```powershell
+dotnet tool restore
+dotnet ef migrations add <Name> --project src\EasyEnglish.Core --startup-project src\EasyEnglish.Core --output-dir Data/Migrations
+```
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/EasyEnglish.App` | WinUI 3 app: selection capture (mouse hook, hotkey, UI Automation, clipboard fallback), popups, tray icon, settings, onboarding. User-facing texts are in `Strings/vi-VN/Resources.resw`. |
+| `src/EasyEnglish.Core` | Notebook storage (EF Core + SQLite), AI analysis for all providers, selection classification. |
+| `tests/EasyEnglish.Core.Tests` | MSTest unit tests for Core. |
+| `docs/` | Decision log and phase assessments. |
+
+## Data and privacy
+
+Everything stays on this computer, in the app's package folder
+(`%LOCALAPPDATA%\Packages\<package>\LocalState`): `easyenglish.db` (notebook, AI cache, usage),
+`settings.json`, `keys\` (API keys encrypted with DPAPI for the current Windows user) and `logs\app.log`.
+
+Selected text is sent to an AI provider only when you open a popup. Password managers and password fields are never
+read; apps you mark as private are analysed only by a local Ollama.
