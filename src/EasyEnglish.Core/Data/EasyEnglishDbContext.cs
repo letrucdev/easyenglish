@@ -1,3 +1,4 @@
+using EasyEnglish.Core.Ai;
 using EasyEnglish.Core.Notebook;
 
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,10 @@ public sealed class EasyEnglishDbContext(DbContextOptions<EasyEnglishDbContext> 
 
     public DbSet<ItemContext> Contexts => Set<ItemContext>();
 
+    public DbSet<AiResult> AiResults => Set<AiResult>();
+
+    public DbSet<AiUsageRecord> AiUsage => Set<AiUsageRecord>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         configurationBuilder.Properties<DateTimeOffset>().HaveConversion<UnixMillisecondsConverter>();
@@ -23,6 +28,8 @@ public sealed class EasyEnglishDbContext(DbContextOptions<EasyEnglishDbContext> 
     {
         ConfigureItems(modelBuilder.Entity<NotebookItem>());
         ConfigureContexts(modelBuilder.Entity<ItemContext>());
+        ConfigureAiResults(modelBuilder.Entity<AiResult>());
+        ConfigureAiUsage(modelBuilder.Entity<AiUsageRecord>());
     }
 
     public static string EnumCheckSql<TEnum>(string column)
@@ -51,5 +58,25 @@ public sealed class EasyEnglishDbContext(DbContextOptions<EasyEnglishDbContext> 
         context.Property(c => c.SurfaceForm).HasMaxLength(NotebookLimits.SurfaceFormMaxLength);
         context.Property(c => c.SourceApp).HasMaxLength(NotebookLimits.SourceAppMaxLength);
         context.Property(c => c.CapturedAt).HasDefaultValueSql(UnixMillisecondsNowSql);
+    }
+
+    private static void ConfigureAiResults(EntityTypeBuilder<AiResult> result)
+    {
+        result.ToTable("AiResults", table => table.HasCheckConstraint("CK_AiResults_Provider", EnumCheckSql<AiProvider>(nameof(AiResult.Provider))));
+        result.HasKey(r => r.CacheKey);
+        result.Property(r => r.CacheKey).HasMaxLength(AiResult.CacheKeyLength).IsFixedLength();
+        result.Property(r => r.Provider).HasConversion<string>();
+        result.Property(r => r.Model).HasMaxLength(AiResult.ModelMaxLength);
+        result.Property(r => r.CreatedAt).HasDefaultValueSql(UnixMillisecondsNowSql);
+    }
+
+    private static void ConfigureAiUsage(EntityTypeBuilder<AiUsageRecord> usage)
+    {
+        usage.ToTable("AiUsage", table => table.HasCheckConstraint("CK_AiUsage_Provider", EnumCheckSql<AiProvider>(nameof(AiUsageRecord.Provider))));
+        usage.Property(u => u.Provider).HasConversion<string>();
+        usage.Property(u => u.Model).HasMaxLength(AiResult.ModelMaxLength);
+        usage.Property(u => u.CreatedAt).HasDefaultValueSql(UnixMillisecondsNowSql);
+        // Serves the monthly spending sum, which filters on CreatedAt.
+        usage.HasIndex(u => u.CreatedAt);
     }
 }

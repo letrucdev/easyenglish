@@ -16,6 +16,87 @@ namespace EasyEnglish.Core.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
+            modelBuilder.Entity("EasyEnglish.Core.Ai.AiResult", b =>
+                {
+                    b.Property<string>("CacheKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT")
+                        .IsFixedLength();
+
+                    b.Property<long>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValueSql("(CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("PromptVersion")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ResultJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("CacheKey");
+
+                    b.ToTable("AiResults", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AiResults_Provider", "\"Provider\" IN ('Anthropic', 'OpenAiCompatible', 'Gemini', 'Ollama')");
+                        });
+                });
+
+            modelBuilder.Entity("EasyEnglish.Core.Ai.AiUsageRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("CachedInputTokens")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("CostMicroUsd")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValueSql("(CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))");
+
+                    b.Property<long>("InputTokens")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("OutputTokens")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("PriceKnown")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.ToTable("AiUsage", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AiUsage_Provider", "\"Provider\" IN ('Anthropic', 'OpenAiCompatible', 'Gemini', 'Ollama')");
+                        });
+                });
+
             modelBuilder.Entity("EasyEnglish.Core.Notebook.ItemContext", b =>
                 {
                     b.Property<long>("Id")
