@@ -1,0 +1,91 @@
+# Decision log
+
+Decisions settled with the project owner. Newest entries at the bottom. Each entry states the decision and why.
+
+## 2026-12-15 Requirements interview (grilling session)
+
+### Product scope
+
+| # | Topic | Decision | Why |
+|---|---|---|---|
+| D1 | Audience | Personal use first; may be published later. | Keeps setup simple (user-supplied API keys, self-signed MSIX), while code stays publishable. |
+| D2 | Learning goals | All four: everyday conversation, restarting from basics, reading for work, IELTS/TOEIC. | Owner learns for several purposes; explanations and tags must cover each. |
+| D3 | Adapting to level | User picks a CEFR level (A1-C1) at first run; every popup has "Simpler" / "More detail" to re-explain. | One setting covers the default; the buttons handle exceptions without changing the setting. |
+| D4 | UI language | Vietnamese UI; texts kept in resource files so English can be added later. | Owner's language; WinUI resource files make a second language cheap. (Confirmed 2026-12-15.) |
+| D5 | Look and feel | Native WinUI 3 / Fluent, Segoe Fluent Icons, no emoji, follows Windows light/dark theme. | Owner's explicit requirement. |
+
+### Text capture and popup
+
+| # | Topic | Decision | Why |
+|---|---|---|---|
+| D6 | Trigger | Default: a small floating button next to the cursor after selection; click to translate. Alternatives in Settings: auto-popup, hotkey only (default Ctrl+Alt+E). | Does not interrupt plain copy selections and only calls the AI when wanted. |
+| D7 | Single words | Offline dictionary result shows instantly; the AI then adds the meaning in the current sentence (1-2 s). | Words are the most frequent lookup: instant and offline-capable, with context when online. |
+| D8 | Word forms | Save the lemma (run) and note the form met (running); phrasal verbs and idioms (take off, look forward to) are detected and saved whole. | Avoids duplicate cards for inflections; phrases carry meaning their words do not. |
+| D9 | Long selections | Translate the whole paragraph; sentences are listed and each is analysed on click. | Lower latency and AI cost than analysing every sentence up front. |
+| D10 | Saving | Checkbox per item (sentence, each word, structure, grammar, tense); ticking saves immediately, unticking removes. | Fewest clicks; matches the approved design direction. |
+| D11 | Duplicates | Saving an item already in the notebook merges it (adds the new context sentence) and counts as a lapse, so it comes back for review soon. | Needing to look it up again means it was forgotten. |
+| D12 | Pronunciation and IPA | Both US and UK: two IPA lines and two play buttons; default accent chosen in Settings. Uses Windows built-in voices. | IELTS uses both accents; built-in voices are free and offline. |
+
+### AI providers, privacy and cost
+
+| # | Topic | Decision | Why |
+|---|---|---|---|
+| D13 | Providers | Version 1 supports Claude (Anthropic), OpenAI and OpenAI-compatible endpoints (OpenRouter, Groq, LM Studio...), Google Gemini, and local Ollama, behind one provider interface. | Owner wants a free choice of provider. |
+| D14 | Privacy | Text is sent only when the user clicks Translate or presses the hotkey. Password managers and password fields are excluded by default; the user can add apps to an exclusion list. Apps marked "private" use local Ollama only. | Selected text can be sensitive (work email, credentials). |
+| D15 | Private app without Ollama | Use the offline dictionary only; sentence analysis shows "Ollama is needed for private analysis". Never send the text out. | A private app must never leak text, even by fallback. |
+| D16 | Cost control | Cache every AI result (same text = no second call), plus a monthly spending limit set by the user: warning near the limit, AI paused above it. | Prevents surprise bills with paid providers. |
+| D17 | API keys storage | Stored in Windows Credential Locker (`Windows.Security.Credentials.PasswordVault`), never in the database or settings file. | Keys are secrets; the OS store protects them per user. (Confirmed 2026-12-15.) |
+
+### Learning and review
+
+| # | Topic | Decision | Why |
+|---|---|---|---|
+| D18 | Scheduler | FSRS with a user-set desired retention (default 90%). | Anki documentation reports fewer reviews than SM-2 for the same retention: https://docs.ankiweb.net/faqs/what-spaced-repetition-algorithm |
+| D19 | Question types | Recall meaning, cloze (fill the blank), type the word, listen and write (dictation), say it aloud. Types are interleaved within a session. | Active recall and interleaving; covers reading, listening and speaking goals. |
+| D20 | Pronunciation check | Basic and free: Windows speech recognition checks the recognised text and confidence. No per-phoneme scoring in version 1. | No extra account or cost; detailed scoring (Azure Speech) can come later. |
+| D21 | AI mnemonics | AI suggests a memory hook (association, word roots) and example sentences tuned to the user's level and goals. | Elaboration helps retention; owner asked for it. |
+| D22 | Leeches | An item lapsed many times (threshold to be tuned, start at 6) is tagged "Often forgotten"; the AI generates a new mnemonic and new examples for it. | Re-learning the same way rarely works; a different angle does. |
+
+### Reminders and presence
+
+| # | Topic | Decision | Why |
+|---|---|---|---|
+| D23 | Reminders | Windows notifications at several user-set times on chosen weekdays, a repeat if ignored, and do-not-disturb during presentations, full-screen games and Focus. | As designed on the Reminders screen. |
+| D24 | Review inside notifications | Notification shows a question with a text box; after submitting, a second notification shows the answer and the four rating buttons. At most 3 items per reminder, then "Continue in app" if more are due. | Reviews without opening the app, short enough not to break work. |
+| D25 | Tray icon | Right-click menu: pause capture for 1 hour, quick review, count of items due. | App runs in the background; the user needs a fast way to pause it. |
+| D26 | Weekly report | End-of-week notification: items learned, retention, most-forgotten items. | Habit and motivation. |
+| D27 | Word of the day | An item due for review shown on the Windows 11 Widgets board. | Passive exposure between sessions. |
+
+### Data and engineering
+
+| # | Topic | Decision | Why |
+|---|---|---|---|
+| D28 | Storage | Local only, on this machine; manual Export/Import in Settings. No sync. | Owner's choice; simplest and private. |
+| D29 | Stack | C# on .NET 10 LTS, WinUI 3 (Windows App SDK), CommunityToolkit.Mvvm, SQLite. | Most samples and libraries, long-term support. Exact library versions are chosen during research before coding. |
+| D30 | Database naming | PascalCase table and column names (ReviewLogs, CreatedAt). | Matches EF Core and C# defaults, no extra package. |
+| D31 | Date-time storage | INTEGER Unix epoch milliseconds in UTC (SQLite has no native timestamp type; text storage is avoided). | Sortable, indexable, time-zone safe. (Confirmed 2026-12-15.) |
+| D32 | Delivery | In phases, each usable on its own: 1) selection capture, popup translation and saving, tray icon; 2) notebook and FSRS review, leech tagging; 3) reminders, review in notifications, weekly report; 4) listening, pronunciation, AI mnemonics, word-of-the-day widget. Owner tries each phase before the next starts. | Early feedback on the core loop. |
+| D33 | Workflow | Git repository on `main`, work on feature branches; skills research-first-workflow, research-first-review, grilling and find-skills installed in `.agents/skills`. | Owner's choice. |
+
+## 2026-12-15 UI design approved
+
+The design canvas (14 screens) was approved by the owner on 2026-12-15.
+
+## 2026-12-15 Phase 1 assessment approved
+
+Answers to the open questions of `docs/assessment-phase-1.md`; the owner accepted every recommendation.
+
+| # | Topic | Decision | Why |
+|---|---|---|---|
+| D17 (revised) | API key storage | DPAPI (`ProtectedData`, CurrentUser scope) encrypting a local file; replaces Windows Credential Locker. | `PasswordVault` does not isolate secrets between full-trust desktop apps and roams them to other devices: https://learn.microsoft.com/en-us/uwp/api/windows.security.credentials.passwordvault . No local scheme protects against malware running as the same user. |
+| D34 | Default Claude model | `claude-opus-5-5` at low effort for popups; Sonnet 5.5 and Haiku 5.5 selectable in Settings. | Best analysis quality by default; the owner can trade quality for speed and cost. |
+| D35 | Offline dictionary | Bundle Vietnamese Wiktionary (kaikki extract, CC BY-SA, attributed); let the user import StarDict files (e.g. Ho Ngoc Duc EN-VI) for personal use. | Redistributable primary source; GPL dictionaries stay a user import. |
+| D36 | Lemmas and phrases | ECDICT `exchange` lookup plus Wiktionary phrasal-verb and idiom lists; add Catalyst only if quality is insufficient. | Small footprint first. |
+| D37 | Solution layout | Three projects: `EasyEnglish.App` (WinUI 3, full MSIX, self-signed), `EasyEnglish.Core` (class library), `EasyEnglish.Core.Tests` (MSTest). Created with the official `dotnet new winui` template (0.0.8-alpha). | Sized to the app; the template is the framework's own generator. |
+| D38 | Lint and format | `.editorconfig`, .NET analyzers at `latest-recommended`, `EnforceCodeStyleInBuild`, `dotnet format`. | Ships with the .NET SDK; one config for every editor. |
+| D39 | Agent skills | Install `dotnet/skills`: csharp-expert, dotnet-pinvoke, optimizing-ef-core-queries, test-authoring, dotnet-test-runner. WinUI: official docs only. | Official .NET team skills; no official WinUI skill is currently published. |
+| D40 | Commits | Initial commit on `main` (docs, skills, `.gitignore`), then `feat/phase-1-capture-popup` with commits as work progresses; no push. | Owner's choice. |
+
+### Open items
+
+- FSRS library for phase 2: Fsrs.Sharp 2.0.0 (MIT) candidate, to confirm in the phase 2 assessment.
