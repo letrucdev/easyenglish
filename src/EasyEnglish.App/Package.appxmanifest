@@ -7,7 +7,9 @@
   xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
-  IgnorableNamespaces="uap uap5 uap10 rescap">
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  IgnorableNamespaces="uap uap5 uap10 rescap com desktop">
 
   <Identity
     Name="D8EED338-21F3-476D-859E-D15ED02E828C"
@@ -51,6 +53,17 @@
         <uap5:Extension Category="windows.startupTask">
           <uap5:StartupTask TaskId="EasyEnglishStartup" Enabled="false" DisplayName="EasyEnglish" />
         </uap5:Extension>
+        <!-- Notification clicks (D68): https://learn.microsoft.com/windows/apps/develop/notifications/app-notifications/app-notifications-quickstart -->
+        <desktop:Extension Category="windows.toastNotificationActivation">
+          <desktop:ToastNotificationActivation ToastActivatorCLSID="C30C20A0-659D-4499-A779-88323EB1141D" />
+        </desktop:Extension>
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:ExeServer Executable="EasyEnglish.App.exe" Arguments="----AppNotificationActivated:" DisplayName="EasyEnglish notifications">
+              <com:Class Id="C30C20A0-659D-4499-A779-88323EB1141D" />
+            </com:ExeServer>
+          </com:ComServer>
+        </com:Extension>
       </Extensions>
     </Application>
   </Applications>

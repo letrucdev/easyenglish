@@ -322,6 +322,88 @@
                            SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.NewItemsPerDay, Mode=TwoWay}" />
             </toolkit:SettingsCard>
 
+            <!-- Reminders (D62-D67) -->
+            <TextBlock x:Uid="GroupReminders" Style="{StaticResource GroupHeaderStyle}" />
+            <InfoBar x:Uid="NotificationsBlockedInfo" Severity="Warning" IsClosable="False" Margin="0,0,0,4"
+                     IsOpen="{x:Bind Reminders.NotificationsBlocked, Mode=OneWay}"
+                     Visibility="{x:Bind infra:Ui.Show(Reminders.NotificationsBlocked), Mode=OneWay}">
+                <InfoBar.ActionButton>
+                    <Button x:Uid="OpenNotificationSettingsButton" Command="{x:Bind Reminders.OpenNotificationSettingsCommand}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+            <InfoBar x:Uid="RemindersNeedStartupInfo" Severity="Informational" IsClosable="False" Margin="0,0,0,4"
+                     IsOpen="{x:Bind Reminders.Enabled, Mode=OneWay}"
+                     Visibility="{x:Bind infra:Ui.ShowUnless(Reminders.Enabled, ViewModel.StartWithWindows), Mode=OneWay}" />
+            <toolkit:SettingsCard x:Uid="RemindersCard" Description="{x:Bind Reminders.NextReminderText, Mode=OneWay}">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xEA8F;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch IsOn="{x:Bind Reminders.Enabled, Mode=TwoWay}" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsExpander x:Uid="ReminderTimesCard" ItemsSource="{x:Bind Reminders.Times}" IsExpanded="True"
+                                      IsEnabled="{x:Bind Reminders.Enabled, Mode=OneWay}">
+                <toolkit:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE823;" />
+                </toolkit:SettingsExpander.HeaderIcon>
+                <Button Command="{x:Bind Reminders.AddTimeCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE710;" FontSize="14" />
+                        <TextBlock x:Uid="AddReminderTimeText" />
+                    </StackPanel>
+                </Button>
+                <toolkit:SettingsExpander.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ReminderTimeRow">
+                        <toolkit:SettingsCard>
+                            <toolkit:SettingsCard.Header>
+                                <TimePicker x:Uid="ReminderTimePicker" ClockIdentifier="24HourClock" MinuteIncrement="5"
+                                            Time="{x:Bind Time, Mode=TwoWay}" />
+                            </toolkit:SettingsCard.Header>
+                            <Button x:Uid="RemoveReminderTimeButton" Style="{StaticResource PopupIconButtonStyle}" Tag="{x:Bind}" Click="OnRemoveReminderTimeClick">
+                                <FontIcon Glyph="&#xE74D;" FontSize="16" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                            </Button>
+                        </toolkit:SettingsCard>
+                    </DataTemplate>
+                </toolkit:SettingsExpander.ItemTemplate>
+                <toolkit:SettingsExpander.ItemsFooter>
+                    <TextBlock x:Uid="NoReminderTimesText" Padding="58,14,16,14" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Visibility="{x:Bind infra:Ui.Show(Reminders.HasNoTimes), Mode=OneWay}" />
+                </toolkit:SettingsExpander.ItemsFooter>
+            </toolkit:SettingsExpander>
+            <toolkit:SettingsCard x:Uid="ReminderDaysCard" IsEnabled="{x:Bind Reminders.Enabled, Mode=OneWay}">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE787;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ItemsControl ItemsSource="{x:Bind Reminders.Days}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="4" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:WeekdayToggle">
+                            <ToggleButton Width="40" Padding="0,5,0,6" Content="{x:Bind Label}" IsChecked="{x:Bind IsOn, Mode=TwoWay}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="WeeklyReportCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE9D2;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch IsOn="{x:Bind Reminders.WeeklyReport, Mode=TwoWay}" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="TestReminderCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE724;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <Button Command="{x:Bind Reminders.SendTestCommand}" IsEnabled="{x:Bind infra:Ui.Not(Reminders.IsSendingTest), Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE724;" FontSize="14" />
+                        <TextBlock x:Uid="TestReminderButtonText" />
+                    </StackPanel>
+                </Button>
+            </toolkit:SettingsCard>
+
             <TextBlock x:Uid="GroupGeneral" Style="{StaticResource GroupHeaderStyle}" />
             <toolkit:SettingsCard x:Uid="StartupCard">
                 <toolkit:SettingsCard.HeaderIcon>

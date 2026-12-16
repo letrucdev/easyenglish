@@ -10,6 +10,8 @@ public static class AppPaths
 
     public static string SettingsFile { get; } = Path.Combine(DataFolder, "settings.json");
 
+    public static string ReminderStateFile { get; } = Path.Combine(DataFolder, "reminder-state.json");
+
     public static string KeysFolder { get; } = Path.Combine(DataFolder, "keys");
 
     public static string LogFile { get; } = Path.Combine(DataFolder, "logs", "app.log");

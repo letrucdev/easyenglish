@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 
 using EasyEnglish.Core.Ai;
+using EasyEnglish.Core.Reminders;
 using EasyEnglish.Core.Review;
 
 namespace EasyEnglish.App.Settings;
@@ -69,6 +70,21 @@ public sealed class AppSettings
     public double DesiredRetention { get; set; } = ReviewOptions.Default.DesiredRetention;
 
     public int NewItemsPerDay { get; set; } = ReviewOptions.Default.NewItemsPerDay;
+
+    // Reminders (D62, D63, D67): local times on the ticked weekdays, and the Sunday report.
+    public bool RemindersEnabled { get; set; } = ReminderPlan.Default.Enabled;
+
+    public List<TimeOnly> ReminderTimes { get; set; } = [.. ReminderPlan.DefaultTimes];
+
+    public List<DayOfWeek> ReminderDays { get; set; } = [.. ReminderPlan.Default.Days];
+
+    public bool WeeklyReport { get; set; } = ReminderPlan.Default.WeeklyReport;
+
+    public ReminderPlan ToReminderPlan() => new(
+        RemindersEnabled,
+        ReminderTimes.Distinct().Order().Take(ReminderPlan.MaxTimes).ToList(),
+        ReminderDays.Distinct().ToList(),
+        WeeklyReport);
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true, UseStringEnumConverter = true)]

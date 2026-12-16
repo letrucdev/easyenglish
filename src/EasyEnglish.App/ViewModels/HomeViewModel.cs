@@ -15,6 +15,7 @@ namespace EasyEnglish.App.ViewModels;
 public sealed partial class HomeViewModel(
     NotebookService notebook,
     ReviewService review,
+    WeeklyReportService reports,
     AnalysisService analysis,
     SettingsStore settings,
     SelectionCaptureService capture) : ObservableObject
@@ -49,6 +50,22 @@ public sealed partial class HomeViewModel(
     [ObservableProperty]
     public partial bool IsPaused { get; set; }
 
+    // D67: the same numbers as the Sunday report, for the week so far.
+    [ObservableProperty]
+    public partial string WeekLearned { get; set; } = "0";
+
+    [ObservableProperty]
+    public partial string WeekReviews { get; set; } = "0";
+
+    [ObservableProperty]
+    public partial string WeekRetention { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string WeekDays { get; set; } = "0";
+
+    [ObservableProperty]
+    public partial string WeekForgotten { get; set; } = string.Empty;
+
     public async Task RefreshAsync()
     {
         NoProvider = settings.Current.Providers.Count == 0;
@@ -69,6 +86,13 @@ public sealed partial class HomeViewModel(
                 : await review.GetNextDueAsync() is DateTimeOffset next ? Texts.NextReviewAt(next)
                 : Texts.Get("DueNothing");
             MonthSpend = Texts.SpendValue(await analysis.GetMonthlySpendMicroUsdAsync());
+
+            WeeklyReport week = await reports.GetAsync(reports.CurrentWeekStart());
+            WeekLearned = week.ItemsLearned.ToString(CultureInfo.CurrentCulture);
+            WeekReviews = week.Reviews.ToString(CultureInfo.CurrentCulture);
+            WeekRetention = week.Retention is double share ? Texts.Percent(share) : Texts.Get("NoRetentionYet");
+            WeekDays = Texts.WeekDays(week.DaysStudied);
+            WeekForgotten = week.MostForgotten.Count > 0 ? Texts.NotifyWeeklyForgotten(week.MostForgotten) : string.Empty;
         }
         finally
         {

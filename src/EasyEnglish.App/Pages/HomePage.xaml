@@ -23,6 +23,15 @@
                         <Setter Target="SpendCard.(Grid.Column)" Value="0" />
                         <Setter Target="SavedCard.(Grid.ColumnSpan)" Value="2" />
                         <Setter Target="SpendCard.(Grid.ColumnSpan)" Value="2" />
+                        <Setter Target="WeekRetentionStat.(Grid.Row)" Value="1" />
+                        <Setter Target="WeekRetentionStat.(Grid.Column)" Value="0" />
+                        <Setter Target="WeekDaysStat.(Grid.Row)" Value="1" />
+                        <Setter Target="WeekLearnedStat.(Grid.ColumnSpan)" Value="2" />
+                        <Setter Target="WeekReviewsStat.(Grid.Column)" Value="2" />
+                        <Setter Target="WeekReviewsStat.(Grid.ColumnSpan)" Value="2" />
+                        <Setter Target="WeekRetentionStat.(Grid.ColumnSpan)" Value="2" />
+                        <Setter Target="WeekDaysStat.(Grid.Column)" Value="2" />
+                        <Setter Target="WeekDaysStat.(Grid.ColumnSpan)" Value="2" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
@@ -101,6 +110,46 @@
                             </StackPanel>
                         </Border>
                     </Grid>
+
+                    <!-- This week (D67): the numbers of the Sunday report, so far. -->
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="20,16">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE9D2;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <TextBlock x:Uid="ThisWeekTitle" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            </StackPanel>
+                            <Grid x:Name="WeekGrid" ColumnSpacing="12" RowSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <StackPanel x:Name="WeekLearnedStat" Spacing="2">
+                                    <TextBlock x:Uid="WeekLearnedLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.WeekLearned}" Style="{StaticResource SubtitleTextBlockStyle}" />
+                                </StackPanel>
+                                <StackPanel x:Name="WeekReviewsStat" Grid.Column="1" Spacing="2">
+                                    <TextBlock x:Uid="WeekReviewsLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.WeekReviews}" Style="{StaticResource SubtitleTextBlockStyle}" />
+                                </StackPanel>
+                                <StackPanel x:Name="WeekRetentionStat" Grid.Column="2" Spacing="2">
+                                    <TextBlock x:Uid="WeekRetentionLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.WeekRetention}" Style="{StaticResource SubtitleTextBlockStyle}" />
+                                </StackPanel>
+                                <StackPanel x:Name="WeekDaysStat" Grid.Column="3" Spacing="2">
+                                    <TextBlock x:Uid="WeekDaysLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.WeekDays}" Style="{StaticResource SubtitleTextBlockStyle}" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="{x:Bind ViewModel.WeekForgotten}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Visibility="{x:Bind infra:Ui.ShowText(ViewModel.WeekForgotten)}" />
+                        </StackPanel>
+                    </Border>
 
                     <Border Style="{StaticResource CardBorderStyle}" Padding="20,16">
                         <StackPanel Spacing="12">

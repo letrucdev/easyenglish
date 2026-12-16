@@ -110,6 +110,40 @@ public static class Texts
 
     public static string TrayToolTipDue(int count) => Format("TrayToolTipDue", count);
 
+    public static string NotifyReminderHeader(int due) => Format("NotifyReminderHeader", due);
+
+    public static string NotifyRepeatHeader(int due) => Format("NotifyRepeatHeader", due);
+
+    public static string NotifyProgressHeader(int number, int due) => Format("NotifyProgressHeader", number, due);
+
+    public static string NotifyYouTyped(string typed) =>
+        string.IsNullOrWhiteSpace(typed) ? Get("NotifyNothingTyped") : Format("NotifyYouTyped", typed);
+
+    public static string NotifyRate(ReviewRating rating, TimeSpan interval) => Format("NotifyRate", Get($"NotifyRate{rating}"), Interval(interval));
+
+    public static string NotifyDoneTitle(int count) => Format("NotifyDoneTitle", count);
+
+    public static string NotifyMoreDue(int count) => Format("NotifyMoreDue", count);
+
+    public static string NotifyWeeklyTitle(int learned, int reviews) => Format("NotifyWeeklyTitle", learned, reviews);
+
+    public static string NotifyWeeklyForgotten(IEnumerable<string> terms) => Format("NotifyWeeklyForgotten", string.Join(", ", terms));
+
+    // "Remembered 88% · studied 5 of 7 days"; no retention until a learned card was answered this week.
+    public static string WeeklyRetentionAndDays(double? retention, int days) => retention is double share
+        ? Format("WeeklyRetentionAndDays", Percent(share), days)
+        : Format("WeeklyDaysOnly", days);
+
+    public static string Percent(double share) => share.ToString("0%", Vietnamese);
+
+    public static string WeekDays(int days) => Format("WeekDaysValue", days);
+
+    public static string NextReminder(DateTimeOffset? time) => time is DateTimeOffset next ? Format("NextReminderAt", When(next)) : Get("NoNextReminder");
+
+    public static string TimeOfDay(TimeOnly time) => time.ToString("HH:mm", Vietnamese);
+
+    public static string RemoveReminderTimeTitle(TimeOnly time) => Format("RemoveReminderTimeTitle", TimeOfDay(time));
+
     public static string ContextSource(string? app, DateTimeOffset capturedAt) =>
         string.IsNullOrWhiteSpace(app) ? Date(capturedAt) : Format("ContextSourceApp", app, Date(capturedAt));
 

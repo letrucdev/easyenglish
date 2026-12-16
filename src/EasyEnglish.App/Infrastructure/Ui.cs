@@ -13,6 +13,8 @@ public static class Ui
 
     public static Visibility Hide(bool value) => value ? Visibility.Collapsed : Visibility.Visible;
 
+    public static Visibility ShowUnless(bool show, bool unless) => show && !unless ? Visibility.Visible : Visibility.Collapsed;
+
     public static Visibility ShowText(string? value) => string.IsNullOrWhiteSpace(value) ? Visibility.Collapsed : Visibility.Visible;
 
     public static Visibility HideText(string? value) => string.IsNullOrWhiteSpace(value) ? Visibility.Visible : Visibility.Collapsed;

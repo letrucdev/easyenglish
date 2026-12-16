@@ -1,5 +1,6 @@
 using EasyEnglish.App.Capture;
 using EasyEnglish.App.Infrastructure;
+using EasyEnglish.App.Notifications;
 using EasyEnglish.App.Pages;
 using EasyEnglish.App.Popup;
 using EasyEnglish.App.Settings;
@@ -62,6 +63,8 @@ public partial class App : Application
     {
         Services.GetRequiredService<TrayIconHost>().Dispose();
         Services.GetRequiredService<SelectionCaptureService>().Dispose();
+        Services.GetRequiredService<ReminderHost>().Dispose();
+        NotificationActivation.Unregister();
         Current.Exit();
     }
 
@@ -74,6 +77,10 @@ public partial class App : Application
         Services.GetRequiredService<PopupCoordinator>().Start();
         await Services.GetRequiredService<SelectionCaptureService>().StartAsync(dispatcher);
 
+        ReviewNotifications notifications = Services.GetRequiredService<ReviewNotifications>();
+        NotificationActivation.Connect(click => dispatcher.TryEnqueue(async () => await notifications.HandleAsync(click)));
+        Services.GetRequiredService<ReminderHost>().Start(dispatcher);
+
         AppInstance current = AppInstance.GetCurrent();
         current.Activated += (_, _) => dispatcher.TryEnqueue(() => ShowMainWindow(typeof(HomePage)));
 
@@ -84,7 +91,7 @@ public partial class App : Application
             mainWindow.ShowOnboarding();
             mainWindow.Activate();
         }
-        else if (!startedWithWindows)
+        else if (!startedWithWindows && !NotificationActivation.StartedByNotification)
         {
             ShowMainWindow(typeof(HomePage));
         }
@@ -106,6 +113,7 @@ public partial class App : Application
         services.AddSingleton<NotebookService>();
         services.AddSingleton<ReviewService>();
         services.AddSingleton<NotebookTransfer>();
+        services.AddSingleton<WeeklyReportService>();
         services.AddSingleton(new DictionaryService(AppPaths.DictionaryFile));
         services.AddSingleton<IModelCatalog, ModelCatalog>();
 
@@ -115,6 +123,9 @@ public partial class App : Application
         services.AddSingleton<SpeechService>();
         services.AddSingleton<PopupCoordinator>();
         services.AddSingleton<TrayIconHost>();
+        services.AddSingleton<ReminderStateStore>();
+        services.AddSingleton<ReviewNotifications>();
+        services.AddSingleton<ReminderHost>();
 
         services.AddTransient<WordPopupViewModel>();
         services.AddTransient<SentencePopupViewModel>();
@@ -123,6 +134,7 @@ public partial class App : Application
         services.AddTransient<NotebookViewModel>();
         services.AddTransient<ReviewViewModel>();
         services.AddTransient<SettingsViewModel>();
+        services.AddTransient<RemindersViewModel>();
         services.AddTransient<OnboardingViewModel>();
         return services.BuildServiceProvider();
     }

@@ -19,15 +19,28 @@ public sealed partial class SettingsPage : ResponsivePage
     public SettingsPage()
     {
         ViewModel = App.Services.GetRequiredService<SettingsViewModel>();
+        Reminders = App.Services.GetRequiredService<RemindersViewModel>();
         InitializeComponent();
     }
 
     public SettingsViewModel ViewModel { get; }
 
+    public RemindersViewModel Reminders { get; }
+
     protected override async void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        Reminders.Load();
         await ViewModel.LoadAsync();
+    }
+
+    private async void OnRemoveReminderTimeClick(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).Tag is ReminderTimeRow row
+            && await Confirmation.AskAsync(XamlRoot, Texts.RemoveReminderTimeTitle(row.Value), Texts.Get("RemoveReminderTimeQuestion"), Texts.Get("RemoveConfirm")))
+        {
+            Reminders.RemoveTime(row);
+        }
     }
 
     // Menu items inside item templates carry their provider row in Tag (flyouts do not inherit DataContext).

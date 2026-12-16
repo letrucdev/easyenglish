@@ -1,3 +1,5 @@
+using EasyEnglish.App.Notifications;
+
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppLifecycle;
@@ -37,6 +39,9 @@ public static class Program
         AppInstance keyInstance = AppInstance.FindOrRegisterForKey(InstanceKey);
         if (keyInstance.IsCurrent)
         {
+            // Before anything reads the activation (D68): a notification click may have started this process.
+            NotificationActivation.Register();
+            NotificationActivation.ReadLaunchActivation();
             return false;
         }
 
