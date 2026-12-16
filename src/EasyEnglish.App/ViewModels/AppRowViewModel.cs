@@ -30,8 +30,12 @@ public sealed partial class AppRowViewModel : ObservableObject
     [ObservableProperty]
     public partial ImageSource? Icon { get; set; }
 
+    public bool HasIcon => Icon is not null;
+
     // List items are announced by screen readers through ToString.
     public override string ToString() => DisplayName;
+
+    partial void OnIconChanged(ImageSource? value) => OnPropertyChanged(nameof(HasIcon));
 
     private async Task LoadIconAsync() => Icon = await AppIcons.LoadAsync(App.ExePath);
 }

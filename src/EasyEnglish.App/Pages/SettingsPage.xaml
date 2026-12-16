@@ -191,7 +191,23 @@
                 </DropDownButton>
                 <toolkit:SettingsExpander.ItemTemplate>
                     <DataTemplate x:DataType="vm:AppRowViewModel">
-                        <toolkit:SettingsCard Header="{x:Bind DisplayName, Mode=OneTime}" Description="{x:Bind FileName, Mode=OneTime}" HeaderIcon="{x:Bind infra:Ui.AppIcon(Icon), Mode=OneWay}">
+                        <toolkit:SettingsCard>
+                            <!-- The app icon, with a generic glyph until it is loaded (or when the .exe is gone). -->
+                            <toolkit:SettingsCard.Header>
+                                <Grid ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="24" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE7C4;" FontSize="20" Visibility="{x:Bind infra:Ui.Hide(HasIcon), Mode=OneWay}" />
+                                    <Image Width="24" Height="24" Source="{x:Bind Icon, Mode=OneWay}" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{x:Bind DisplayName, Mode=OneTime}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{x:Bind FileName, Mode=OneTime}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                </Grid>
+                            </toolkit:SettingsCard.Header>
+
                             <Button x:Uid="RemoveAppButton" Style="{StaticResource PopupIconButtonStyle}" Tag="{x:Bind}" Click="OnRemovePrivateAppClick">
                                 <FontIcon Glyph="&#xE74D;" FontSize="14" />
                             </Button>
@@ -229,7 +245,23 @@
                 </DropDownButton>
                 <toolkit:SettingsExpander.ItemTemplate>
                     <DataTemplate x:DataType="vm:AppRowViewModel">
-                        <toolkit:SettingsCard Header="{x:Bind DisplayName, Mode=OneTime}" Description="{x:Bind FileName, Mode=OneTime}" HeaderIcon="{x:Bind infra:Ui.AppIcon(Icon), Mode=OneWay}">
+                        <toolkit:SettingsCard>
+                            <!-- The app icon, with a generic glyph until it is loaded (or when the .exe is gone). -->
+                            <toolkit:SettingsCard.Header>
+                                <Grid ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="24" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE7C4;" FontSize="20" Visibility="{x:Bind infra:Ui.Hide(HasIcon), Mode=OneWay}" />
+                                    <Image Width="24" Height="24" Source="{x:Bind Icon, Mode=OneWay}" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{x:Bind DisplayName, Mode=OneTime}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{x:Bind FileName, Mode=OneTime}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                </Grid>
+                            </toolkit:SettingsCard.Header>
+
                             <Button x:Uid="RemoveAppButton" Style="{StaticResource PopupIconButtonStyle}" Tag="{x:Bind}" Click="OnRemoveExcludedAppClick">
                                 <FontIcon Glyph="&#xE74D;" FontSize="14" />
                             </Button>

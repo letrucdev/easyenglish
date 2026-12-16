@@ -9,14 +9,9 @@ namespace EasyEnglish.App.Infrastructure;
 // Static helpers for x:Bind function bindings (preferred over IValueConverter in WinUI 3).
 public static class Ui
 {
-    private const string GenericAppGlyph = "\uE7C4";
-
     public static Visibility Show(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
 
     public static Visibility Hide(bool value) => value ? Visibility.Collapsed : Visibility.Visible;
-
-    // The app's own icon when it could be read, otherwise a generic app glyph.
-    public static IconElement AppIcon(ImageSource? icon) => icon is null ? new FontIcon { Glyph = GenericAppGlyph } : new ImageIcon { Source = icon };
 
     public static Visibility ShowText(string? value) => string.IsNullOrWhiteSpace(value) ? Visibility.Collapsed : Visibility.Visible;
 

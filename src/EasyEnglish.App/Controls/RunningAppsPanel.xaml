@@ -21,7 +21,8 @@
                             <ColumnDefinition Width="24" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <ContentPresenter Width="24" Height="24" VerticalAlignment="Center" Content="{x:Bind infra:Ui.AppIcon(Icon), Mode=OneWay}" />
+                        <FontIcon Glyph="&#xE7C4;" FontSize="20" Visibility="{x:Bind infra:Ui.Hide(HasIcon), Mode=OneWay}" />
+                        <Image Width="24" Height="24" VerticalAlignment="Center" Source="{x:Bind Icon, Mode=OneWay}" />
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock Text="{x:Bind DisplayName, Mode=OneTime}" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{x:Bind FileName, Mode=OneTime}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

@@ -38,7 +38,9 @@ public static class AppIcons
 
             // Decoded fully before the stream closes: a BitmapImage decodes lazily and fails once its stream is gone.
             BitmapDecoder decoder = await BitmapDecoder.CreateAsync(thumbnail);
-            using SoftwareBitmap bitmap = await decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied);
+            // Not disposed: SoftwareBitmapSource reads the bitmap when the image is first drawn, which can be much later
+            // (a collapsed list), and drawing a disposed bitmap crashes XAML.
+            SoftwareBitmap bitmap = await decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied);
             SoftwareBitmapSource image = new();
             await image.SetBitmapAsync(bitmap);
             Cache[exePath] = image;
