@@ -1,6 +1,6 @@
 # Assessment: phase 3 (reminders, review inside notifications, weekly report)
 
-Status: draft, written 2026-12-16 before any code; waiting for the owner's answers to the open questions.
+Status: approved 2026-12-16; the owner accepted every recommendation (decisions D62-D68). Written 2026-12-16 before any code.
 
 ## Problem
 
@@ -105,3 +105,14 @@ busy) and D24 (a question built from the current queue).
 7. **Weekly report**: Sunday at 20:00 (recommended) or another day and time; content: items learned, reviews done,
    retention, days studied, the 3 most forgotten items (recommended). Also show the same numbers as a "This week"
    card on the Home page (recommended), or only the notification?
+
+## Answers (2026-12-16)
+
+1. A "Reminders" section in Settings (D62).
+2. 12:30 and 21:00 every day by default; up to 6 times; removing one asks first (D63).
+3. Repeated once, 30 minutes later, when ignored (D64).
+4. A reminder missed within the last hour is sent when the computer is back (D64).
+5. Held back while busy, at most until the next reminder time (D65).
+6. Due reviews only, at most 3 per reminder (D66).
+7. Sunday 20:00, with items learned, reviews, retention, days studied and the 3 most forgotten items; also a "This
+   week" card on the Home page (D67).
