@@ -57,6 +57,10 @@ public sealed partial class ReviewViewModel(
     [ObservableProperty]
     public partial double ProgressValue { get; set; }
 
+    // The progress bar counts questions: its maximum is the length of the queue, which grows when a card comes back.
+    [ObservableProperty]
+    public partial double ProgressMaximum { get; set; } = 1;
+
     [ObservableProperty]
     public partial string KindText { get; set; } = string.Empty;
 
@@ -273,13 +277,14 @@ public sealed partial class ReviewViewModel(
         current = queue[position];
         int remaining = queue.Count - position;
         ProgressText = Texts.ReviewRemaining(remaining);
-        ProgressValue = 100.0 * position / queue.Count;
+        ProgressMaximum = queue.Count;
+        ProgressValue = position;
 
         KindText = Texts.Kind(current.Kind);
         QuestionTypeText = Texts.QuestionType(current.Type);
         Instruction = Texts.Instruction(current.Type, current.Kind);
         Prompt = current.Prompt;
-        IsLargePrompt = current.Type == QuestionType.Meaning && current.Kind is ItemKind.Word or ItemKind.Phrase;
+        IsLargePrompt = current.Type == QuestionType.Meaning && current.Kind.HasSingleAnswer();
         QuestionSentence = current.Type == QuestionType.Meaning ? current.Sentence ?? string.Empty : string.Empty;
         NeedsTypedAnswer = current.NeedsTypedAnswer;
         RevealText = current.NeedsTypedAnswer ? Texts.CheckAnswerText : Texts.ShowAnswerText;
@@ -291,7 +296,7 @@ public sealed partial class ReviewViewModel(
         AnswerMeaning = current.Meaning;
         AnswerSentence = current.Type == QuestionType.Meaning ? string.Empty : current.Sentence ?? string.Empty;
         MemoryHook = current.MemoryHook ?? string.Empty;
-        CanSpeak = current.Kind is ItemKind.Word or ItemKind.Phrase or ItemKind.Sentence;
+        CanSpeak = current.Kind.CanBeReadAloud();
         Verdict = string.Empty;
         DiffSegments = [];
         ExpectedAnswer = string.Empty;
@@ -318,7 +323,7 @@ public sealed partial class ReviewViewModel(
         EasyCount = ratings[ReviewRating.Easy].ToString(System.Globalization.CultureInfo.CurrentCulture);
         HasMoreToReview = (await review.GetCountsAsync()).Total > 0;
         NextReviewText = await NextReviewTextAsync();
-        ProgressValue = 100;
+        ProgressValue = ProgressMaximum;
         Mode = ReviewMode.Done;
     }
 

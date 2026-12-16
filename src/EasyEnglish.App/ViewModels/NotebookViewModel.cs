@@ -45,9 +45,12 @@ public sealed partial class NotebookViewModel(
     private NotebookDetail? detail;
     private int loadVersion;
 
-    // "All kinds" first, then the kinds in their enum order.
-    public static IReadOnlyList<string> KindFilters { get; } =
-        [Texts.KindAll, .. Enum.GetValues<ItemKind>().Select(Texts.Kind)];
+    // "All kinds" (no filter) first, then each kind.
+    public static IReadOnlyList<ChoiceItem> KindFilters { get; } =
+        [new Choice<ItemKind?>(null, Texts.KindAll), .. Enum.GetValues<ItemKind>().Select(k => new Choice<ItemKind?>(k, Texts.Kind(k)))];
+
+    // The meaning box stops at the column size; NotebookService checks it again as the one rule (NotebookLimits).
+    public static int MeaningMaxLength => NotebookLimits.MeaningMaxLength;
 
     public ObservableCollection<NotebookRowViewModel> Rows { get; } = [];
 
@@ -132,7 +135,7 @@ public sealed partial class NotebookViewModel(
     public bool HasContexts => Contexts.Count > 0;
 
     public bool CanSaveMeaning =>
-        HasDetail && EditableMeaning.Trim().Length > 0 && EditableMeaning.Trim().Length <= NotebookLimits.MeaningMaxLength
+        HasDetail && EditableMeaning.Trim().Length > 0
         && !string.Equals(EditableMeaning.Trim(), SavedMeaning, StringComparison.Ordinal);
 
     public Task LoadAsync() => ReloadAsync(keepSelection: true);
@@ -147,12 +150,6 @@ public sealed partial class NotebookViewModel(
         long id = detail.Id;
         await notebook.DeleteAsync(id);
         ClearDetail();
-        NotebookRowViewModel? row = Rows.FirstOrDefault(r => r.Id == id);
-        if (row is not null)
-        {
-            Rows.Remove(row);
-        }
-
         await ReloadAsync(keepSelection: false);
         return true;
     }
@@ -176,11 +173,11 @@ public sealed partial class NotebookViewModel(
         }
     }
 
-    partial void OnSearchChanged(string value) => _ = DelayedReloadAsync();
+    partial void OnSearchChanged(string value) => DelayedReloadAsync().Forget();
 
-    partial void OnKindIndexChanged(int value) => _ = ReloadAsync(keepSelection: true);
+    partial void OnKindIndexChanged(int value) => ReloadAsync(keepSelection: true).Forget();
 
-    partial void OnOnlyLeechesChanged(bool value) => _ = ReloadAsync(keepSelection: true);
+    partial void OnOnlyLeechesChanged(bool value) => ReloadAsync(keepSelection: true).Forget();
 
     partial void OnSelectedRowChanged(NotebookRowViewModel? value)
     {
@@ -195,7 +192,7 @@ public sealed partial class NotebookViewModel(
         }
         else if (detail?.Id != value.Id)
         {
-            _ = LoadDetailAsync(value.Id);
+            LoadDetailAsync(value.Id).Forget();
         }
     }
 
@@ -288,19 +285,31 @@ public sealed partial class NotebookViewModel(
     {
         int version = ++loadVersion;
         long? selectedId = keepSelection ? SelectedRow?.Id ?? detail?.Id : null;
-        ItemKind? kind = KindIndex > 0 ? Enum.GetValues<ItemKind>()[KindIndex - 1] : null;
+        ItemKind? kind = Choices.ValueAt<ItemKind?>(KindFilters, KindIndex, null);
         NotebookQuery query = new(Search, kind, OnlyLeeches);
-        IsLoading = true;
-        IReadOnlyList<NotebookRow> rows = await notebook.ListAsync(query);
         bool filtered = !string.IsNullOrWhiteSpace(Search) || kind is not null || OnlyLeeches;
-        int total = filtered ? await notebook.CountAsync() : rows.Count;
+        IsLoading = true;
+        IReadOnlyList<NotebookRow> rows;
+        int total;
+        try
+        {
+            rows = await notebook.ListAsync(query);
+            total = filtered ? await notebook.CountAsync() : rows.Count;
+        }
+        finally
+        {
+            if (version == loadVersion)
+            {
+                IsLoading = false;
+            }
+        }
+
         if (version != loadVersion)
         {
             // A newer search started while this one was running; its result wins.
             return;
         }
 
-        IsLoading = false;
         Rows.Clear();
         foreach (NotebookRow row in rows)
         {
@@ -335,7 +344,7 @@ public sealed partial class NotebookViewModel(
         MeaningStatus = string.Empty;
         ScheduleText = Texts.Schedule(loaded.Card.Memory);
         StatsText = Texts.ReviewStats(loaded.Card.Reps, loaded.Card.Lapses);
-        CanSpeak = loaded.Kind is ItemKind.Word or ItemKind.Phrase or ItemKind.Sentence;
+        CanSpeak = loaded.Kind.CanBeReadAloud();
         HookError = string.Empty;
         SpeechError = string.Empty;
         ShowHook(loaded.MemoryHook, loaded.HookExamples);

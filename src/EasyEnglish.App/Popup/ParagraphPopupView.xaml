@@ -4,71 +4,58 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     x:DefaultBindMode="OneWay"
-    xmlns:infra="using:EasyEnglish.App.Infrastructure">
+    xmlns:controls="using:EasyEnglish.App.Controls"
+    xmlns:infra="using:EasyEnglish.App.Infrastructure"
+    xmlns:popup="using:EasyEnglish.App.Popup">
 
-    <StackPanel Padding="20,14,16,16" Spacing="12">
+    <StackPanel Padding="20,16,16,16" Spacing="12">
         <Grid ColumnSpacing="4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock Text="{x:Bind ViewModel.Title, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-            <Button x:Name="SpeakSentenceButton" x:Uid="SpeakSentenceButton" Grid.Column="1" Style="{StaticResource PopupIconButtonStyle}" Command="{x:Bind ViewModel.SpeakCommand}">
-                <FontIcon Glyph="&#xE767;" FontSize="16" />
+            <TextBlock Text="{x:Bind ViewModel.Title}" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+            <Button x:Uid="SpeakSentenceButton" Grid.Column="1" Style="{StaticResource PopupIconButtonStyle}" Command="{x:Bind ViewModel.SpeakCommand}">
+                <FontIcon Glyph="&#xE767;" Style="{StaticResource IconStyle}" />
             </Button>
-            <ToggleButton x:Name="PinButton" x:Uid="PinButton" Grid.Column="2" Style="{StaticResource PopupToggleButtonStyle}" Click="OnPinClick">
-                <FontIcon Glyph="&#xE718;" FontSize="14" />
-            </ToggleButton>
-            <Button x:Name="CopyButton" x:Uid="CopyButton" Grid.Column="3" Style="{StaticResource PopupIconButtonStyle}" Click="OnCopyClick">
-                <FontIcon Glyph="&#xE8C8;" FontSize="14" />
-            </Button>
-            <Button x:Name="CloseButton" x:Uid="CloseButton" Grid.Column="4" Style="{StaticResource PopupIconButtonStyle}" Click="OnCloseClick">
-                <FontIcon Glyph="&#xE711;" FontSize="14" />
-            </Button>
+            <popup:PopupWindowButtons x:Name="WindowButtons" Grid.Column="2" />
         </Grid>
 
-        <Button x:Uid="AskAiButton" HorizontalAlignment="Left" Command="{x:Bind ViewModel.AskAiCommand}" Visibility="{x:Bind infra:Ui.Show(ViewModel.CanAskAi), Mode=OneWay}">
+        <Button x:Uid="AskAiButton" HorizontalAlignment="Left" Command="{x:Bind ViewModel.AskAiCommand}" Visibility="{x:Bind infra:Ui.Show(ViewModel.CanAskAi)}">
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <FontIcon Glyph="&#xE945;" FontSize="14" />
+                <FontIcon Glyph="&#xE945;" Style="{StaticResource SmallIconStyle}" />
                 <TextBlock x:Uid="AskAiParagraphText" />
             </StackPanel>
         </Button>
 
-        <StackPanel Orientation="Horizontal" Spacing="10" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsAskingAi), Mode=OneWay}">
-            <ProgressRing IsActive="{x:Bind ViewModel.IsAskingAi, Mode=OneWay}" Width="16" Height="16" />
-            <TextBlock x:Uid="AskingAiText" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
-        </StackPanel>
+        <controls:BusyLine IsActive="{x:Bind ViewModel.IsAskingAi}" Text="{x:Bind infra:Texts.AskingAi, Mode=OneTime}" />
+        <controls:AiErrorBar Message="{x:Bind ViewModel.ErrorMessage}" RetryCommand="{x:Bind ViewModel.RetryCommand, Mode=OneTime}" />
 
-        <InfoBar Severity="Warning" IsClosable="False" IsOpen="{x:Bind infra:Ui.HasText(ViewModel.ErrorMessage), Mode=OneWay}" Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}">
-            <InfoBar.ActionButton>
-                <Button x:Uid="RetryButton" Command="{x:Bind ViewModel.RetryCommand}" />
-            </InfoBar.ActionButton>
-        </InfoBar>
-
-        <StackPanel Spacing="6" Visibility="{x:Bind infra:Ui.Show(ViewModel.HasResult), Mode=OneWay}">
+        <StackPanel Spacing="8" Visibility="{x:Bind infra:Ui.Show(ViewModel.HasAiResult)}">
             <TextBlock x:Uid="ParagraphTranslationLabel" Style="{StaticResource SectionLabelTextStyle}" />
-            <TextBlock Text="{x:Bind ViewModel.Translation, Mode=OneWay}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+            <TextBlock Text="{x:Bind ViewModel.Translation}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
         </StackPanel>
 
-        <StackPanel Spacing="6" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+        <!-- The popup scrolls as a whole (PopupWindow), so the sentences are a plain list of buttons, not a ListView. -->
+        <StackPanel Spacing="8" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
             <TextBlock x:Uid="ParagraphInstruction" Style="{StaticResource SectionLabelTextStyle}" TextWrapping="Wrap" />
-            <ListView ItemsSource="{x:Bind ViewModel.Sentences}" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnSentenceClick">
-                <ListView.ItemTemplate>
-                    <DataTemplate x:DataType="x:String" x:DefaultBindMode="OneTime">
-                        <Grid ColumnSpacing="12" Padding="0,8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{x:Bind}" TextWrapping="Wrap" />
-                            <FontIcon Grid.Column="1" Glyph="&#xE76C;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </Grid>
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Sentences}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Style="{StaticResource PopupTextButtonStyle}" Padding="8" Click="OnSentenceClick" Tag="{x:Bind Mode=OneTime}">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Bind Mode=OneTime}" TextWrapping="Wrap" />
+                                <FontIcon Grid.Column="1" Glyph="&#xE76C;" Style="{StaticResource SmallIconStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </Grid>
+                        </Button>
                     </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </StackPanel>
 
         <TextBlock x:Uid="ParagraphCostNote" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />

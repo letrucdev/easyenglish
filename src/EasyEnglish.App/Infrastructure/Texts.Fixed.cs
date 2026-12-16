@@ -152,4 +152,16 @@ public static partial class Texts
     public static string RemoveExcludedAppQuestion => Get(nameof(RemoveExcludedAppQuestion));
 
     public static string AppDisplayName => Get(nameof(AppDisplayName));
+
+    public static string LookingUp => Get(nameof(LookingUp));
+
+    public static string AskingAi => Get(nameof(AskingAi));
+
+    public static string TriggerButton => Get(nameof(TriggerButton));
+
+    public static string TriggerAuto => Get(nameof(TriggerAuto));
+
+    public static string AccentUs => Get(nameof(AccentUs));
+
+    public static string AccentUk => Get(nameof(AccentUk));
 }

@@ -56,8 +56,9 @@
 
         <Grid x:Name="Body" Grid.Row="1" Margin="0,0,0,24" Visibility="{x:Bind infra:Ui.Hide(ViewModel.IsNotebookEmpty)}">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="ListColumn" Width="2*" MinWidth="260" MaxWidth="360" />
-                <ColumnDefinition x:Name="GapColumn" Width="24" />
+                <!-- Widths are set by NotebookPage.UpdatePanes for the wide and narrow layouts. -->
+                <ColumnDefinition x:Name="ListColumn" />
+                <ColumnDefinition x:Name="GapColumn" />
                 <ColumnDefinition x:Name="DetailColumn" Width="3*" />
             </Grid.ColumnDefinitions>
 
@@ -119,12 +120,11 @@
                 </controls:EmptyState>
             </Grid>
 
-            <!-- Detail card -->
             <Border x:Name="DetailCard" Grid.Column="2" Style="{StaticResource CardBorderStyle}" Padding="0">
                 <Grid>
                     <controls:EmptyState x:Name="NoSelectionState" x:Uid="NoSelectionState" Glyph="&#xE8A9;" />
                     <ScrollViewer x:Name="DetailPane" Visibility="Collapsed">
-                        <controls:ContentColumn MaxContentWidth="760">
+                        <controls:ContentColumn MaxContentWidth="{StaticResource DetailContentWidth}">
                             <StackPanel x:Name="DetailContent" Padding="24,20,24,24" Spacing="12">
                                 <Button x:Name="BackButton" x:Uid="BackToListButton" Style="{StaticResource PopupTextButtonStyle}" Padding="8,4" Margin="-8,0,0,0" Visibility="Collapsed" Click="OnBackClick">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
@@ -160,20 +160,18 @@
                                 </StackPanel>
                                 <TextBlock Text="{x:Bind ViewModel.SpeechError}" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.SpeechError)}" />
 
-                                <!-- Meaning, editable -->
                                 <TextBlock x:Uid="MeaningSection" Style="{StaticResource DetailSectionStyle}" />
                                 <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBox x:Uid="MeaningBox" Text="{x:Bind ViewModel.EditableMeaning, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" MaxLength="2000" />
+                                    <TextBox x:Uid="MeaningBox" Text="{x:Bind ViewModel.EditableMeaning, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" MaxLength="{x:Bind vm:NotebookViewModel.MeaningMaxLength}" />
                                     <Button x:Uid="SaveMeaningButton" Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource AccentButtonStyle}"
                                             Command="{x:Bind ViewModel.SaveMeaningCommand}" IsEnabled="{x:Bind ViewModel.CanSaveMeaning}" />
                                 </Grid>
                                 <TextBlock Text="{x:Bind ViewModel.MeaningStatus}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.MeaningStatus)}" />
 
-                                <!-- Review schedule -->
                                 <TextBlock x:Uid="ScheduleSection" Style="{StaticResource DetailSectionStyle}" />
                                 <Border Style="{StaticResource DetailBlockStyle}">
                                     <StackPanel Spacing="4">
@@ -182,7 +180,6 @@
                                     </StackPanel>
                                 </Border>
 
-                                <!-- Memory hook -->
                                 <TextBlock x:Uid="HookSection" Style="{StaticResource DetailSectionStyle}" />
                                 <InfoBar Severity="Warning" IsClosable="False" IsOpen="{x:Bind ViewModel.DetailIsLeech}" Visibility="{x:Bind infra:Ui.Show(ViewModel.DetailIsLeech)}"
                                          Message="{x:Bind ViewModel.LeechMessage}" />
@@ -219,7 +216,6 @@
                                     </StackPanel>
                                 </Border>
 
-                                <!-- Sentences where the item was met -->
                                 <TextBlock x:Uid="ContextsSection" Style="{StaticResource DetailSectionStyle}" />
                                 <TextBlock x:Uid="NoContextsText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind infra:Ui.Hide(ViewModel.HasContexts)}" />
                                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.Contexts}">

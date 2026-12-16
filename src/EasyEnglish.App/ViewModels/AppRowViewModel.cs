@@ -16,7 +16,7 @@ public sealed partial class AppRowViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(app);
         App = app;
-        _ = LoadIconAsync();
+        LoadIconAsync().Forget();
     }
 
     public AppIdentity App { get; }

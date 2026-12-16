@@ -9,8 +9,8 @@ $files = Get-ChildItem (Join-Path $app 'Pages'), (Join-Path $app 'Controls') -Fi
 foreach ($file in $files) {
     $lines = Get-Content -LiteralPath $file.FullName -Encoding UTF8
     $relative = Resolve-Path -LiteralPath $file.FullName -Relative
-    $hasException = ($lines -match 'layout-exception').Count -gt 0
 
+    # A layout-exception comment excuses only the MaxWidth line it stands above (rule 1), never rules 2 and 3.
     # Rule 1: no MaxWidth on layout elements. A stretched element with MaxWidth is centred once its slot is wider,
     # and inside a ScrollViewer it can be shifted and cut off. Use controls:ContentColumn, or a Grid column
     # (MaxWidth on a ColumnDefinition or RowDefinition is fine: the grid hands the rest to the other columns).
@@ -25,7 +25,7 @@ foreach ($file in $files) {
     }
 
     # Rule 2: every page derives from ResponsivePage, which switches its Wide/Narrow states while measuring.
-    if ($file.DirectoryName -like '*\Pages' -and -not $hasException) {
+    if ($file.DirectoryName -like '*\Pages') {
         if (-not ($lines -match 'x:Name="Narrow"')) {
             $problems.Add("${relative}: page has no Narrow visual state.")
         }
@@ -37,7 +37,7 @@ foreach ($file in $files) {
     }
 
     # Rule 3: page margins come from the shared resources, so every title starts at the same place.
-    if ($file.DirectoryName -like '*\Pages' -and -not $hasException) {
+    if ($file.DirectoryName -like '*\Pages') {
         for ($i = 0; $i -lt $lines.Count; $i++) {
             if ($lines[$i] -match 'x:Name="(LayoutRoot|ContentPanel)"[^>]*Padding="\d' -or $lines[$i] -match 'Target="(LayoutRoot|ContentPanel)\.Padding" Value="\d') {
                 $problems.Add("${relative}:$($i + 1): page padding is a literal; use {StaticResource PagePadding...}.")

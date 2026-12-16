@@ -54,9 +54,19 @@
             <Thickness x:Key="PagePaddingNarrow">16,20,16,24</Thickness>
             <Thickness x:Key="PagePaddingNoBottom">40,28,40,0</Thickness>
             <Thickness x:Key="PagePaddingNarrowNoBottom">16,20,16,0</Thickness>
+            <!-- Readable widths of the notebook detail and the review card; other pages use ContentColumn's default. -->
+            <x:Double x:Key="DetailContentWidth">760</x:Double>
+            <x:Double x:Key="ReviewContentWidth">820</x:Double>
             <Style x:Key="SectionLabelTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+            <!-- Icon sizes of the popups and inline buttons: one place for each. -->
+            <Style x:Key="IconStyle" TargetType="FontIcon">
+                <Setter Property="FontSize" Value="16" />
+            </Style>
+            <Style x:Key="SmallIconStyle" TargetType="FontIcon">
+                <Setter Property="FontSize" Value="14" />
             </Style>
             <Style x:Key="PopupIconButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
                 <Setter Property="Width" Value="32" />

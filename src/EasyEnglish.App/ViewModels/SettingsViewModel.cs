@@ -24,6 +24,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly IModelCatalog catalog;
     private readonly DpapiKeyStore keys;
     private readonly NotebookTransfer transfer;
+    // The retention slider works in whole per cent; the settings keep a share (0.9 = 90 %).
+    private const double PercentPerShare = 100;
+
     private bool loading;
 
     public SettingsViewModel(SettingsStore settings, AnalysisService analysis, IChatClientFactory clients, IModelCatalog catalog, DpapiKeyStore keys, DictionaryService dictionary, NotebookTransfer transfer, RemindersViewModel reminders)
@@ -45,17 +48,18 @@ public sealed partial class SettingsViewModel : ObservableObject
         DictionaryStatus = dictionary.IsAvailable ? Texts.DictionaryInstalled : Texts.DictionaryMissing;
         loading = true;
         AppSettings current = settings.Current;
-        TriggerIndex = (int)current.Trigger;
+        TriggerIndex = Choices.IndexOf(Triggers, current.Trigger);
         AutoPronounce = current.AutoPronounce;
-        LevelIndex = (int)current.Level;
+        LevelIndex = Choices.IndexOf(Levels, current.Level);
         Conversation = current.Goals.HasFlag(LearningGoals.Conversation);
         WorkReading = current.Goals.HasFlag(LearningGoals.WorkReading);
         Exams = current.Goals.HasFlag(LearningGoals.Exams);
         Basics = current.Goals.HasFlag(LearningGoals.Basics);
-        AccentIndex = (int)current.DefaultAccent;
-        ThemeIndex = (int)current.Theme;
-        RetentionPercent = Math.Round(Math.Clamp(current.DesiredRetention, ReviewOptions.MinRetention, ReviewOptions.MaxRetention) * 100);
-        NewItemsPerDay = Math.Clamp(current.NewItemsPerDay, 0, ReviewOptions.MaxNewItemsPerDay);
+        AccentIndex = Choices.IndexOf(Accents, current.DefaultAccent);
+        ThemeIndex = Choices.IndexOf(Themes, current.Theme);
+        ReviewOptions review = new(current.DesiredRetention, current.NewItemsPerDay);
+        RetentionPercent = Math.Round(review.DesiredRetention * PercentPerShare);
+        NewItemsPerDay = review.NewItemsPerDay;
         MonthlyLimitUsd = current.MonthlyLimitMicroUsd is long limit ? limit / (double)Pricing.MicroUsdPerUsd : double.NaN;
         foreach (ProviderSetting provider in current.Providers)
         {
@@ -83,9 +87,15 @@ public sealed partial class SettingsViewModel : ObservableObject
         loading = false;
     }
 
-    public static IReadOnlyList<LevelOption> Levels => OnboardingViewModel.Levels;
+    public static IReadOnlyList<ChoiceItem> Levels => OnboardingViewModel.Levels;
 
-    public static IReadOnlyList<string> Themes { get; } = [Texts.ThemeSystem, Texts.ThemeLight, Texts.ThemeDark];
+    public static IReadOnlyList<ChoiceItem> Triggers { get; } =
+        [new Choice<TriggerMode>(TriggerMode.ButtonFirst, Texts.TriggerButton), new Choice<TriggerMode>(TriggerMode.AutoPopup, Texts.TriggerAuto), new Choice<TriggerMode>(TriggerMode.HotkeyOnly, Texts.TriggerHotkey)];
+
+    public static IReadOnlyList<ChoiceItem> Accents { get; } = [new Choice<Accent>(Accent.American, Texts.AccentUs), new Choice<Accent>(Accent.British, Texts.AccentUk)];
+
+    public static IReadOnlyList<ChoiceItem> Themes { get; } =
+        [new Choice<AppTheme>(AppTheme.System, Texts.ThemeSystem), new Choice<AppTheme>(AppTheme.Light, Texts.ThemeLight), new Choice<AppTheme>(AppTheme.Dark, Texts.ThemeDark)];
 
     public ObservableCollection<ProviderRowViewModel> Providers { get; } = [];
 
@@ -153,11 +163,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(RetentionText))]
     public partial double RetentionPercent { get; set; }
 
-    public string RetentionText => $"{RetentionPercent:0}%";
+    public string RetentionText => Texts.Percent(RetentionPercent / PercentPerShare);
 
-    public static double MinRetentionPercent => ReviewOptions.MinRetention * 100;
+    public static double MinRetentionPercent => ReviewOptions.MinRetention * PercentPerShare;
 
-    public static double MaxRetentionPercent => ReviewOptions.MaxRetention * 100;
+    public static double MaxRetentionPercent => ReviewOptions.MaxRetention * PercentPerShare;
 
     public static double MaxNewItemsPerDay => ReviewOptions.MaxNewItemsPerDay;
 
@@ -225,8 +235,16 @@ public sealed partial class SettingsViewModel : ObservableObject
     public async Task LoadAsync()
     {
         IsLoadingSpend = true;
-        MonthlySpend spent = await analysis.GetMonthlySpendAsync();
-        IsLoadingSpend = false;
+        MonthlySpend spent;
+        try
+        {
+            spent = await analysis.GetMonthlySpendAsync();
+        }
+        finally
+        {
+            IsLoadingSpend = false;
+        }
+
         SpendText = settings.Current.MonthlyLimitMicroUsd is long limit ? Texts.SpendWithLimit(spent, limit) : Texts.SpendValue(spent);
         ShowStartupState((await StartupTask.GetAsync(StartupTaskId)).State);
     }
@@ -314,11 +332,11 @@ public sealed partial class SettingsViewModel : ObservableObject
         CacheStatus = Texts.CacheClearedStatus;
     }
 
-    partial void OnTriggerIndexChanged(int value) => Save(s => s.Trigger = (TriggerMode)value);
+    partial void OnTriggerIndexChanged(int value) => Save(s => s.Trigger = Choices.ValueAt(Triggers, value, s.Trigger));
 
     partial void OnAutoPronounceChanged(bool value) => Save(s => s.AutoPronounce = value);
 
-    partial void OnLevelIndexChanged(int value) => Save(s => s.Level = (CefrLevel)value);
+    partial void OnLevelIndexChanged(int value) => Save(s => s.Level = Choices.ValueAt(Levels, value, s.Level));
 
     partial void OnConversationChanged(bool value) => SaveGoals();
 
@@ -328,18 +346,18 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnBasicsChanged(bool value) => SaveGoals();
 
-    partial void OnAccentIndexChanged(int value) => Save(s => s.DefaultAccent = (Accent)value);
+    partial void OnAccentIndexChanged(int value) => Save(s => s.DefaultAccent = Choices.ValueAt(Accents, value, s.DefaultAccent));
 
-    partial void OnThemeIndexChanged(int value) => Save(s => s.Theme = (AppTheme)value);
+    partial void OnThemeIndexChanged(int value) => Save(s => s.Theme = Choices.ValueAt(Themes, value, s.Theme));
 
     partial void OnRetentionPercentChanged(double value) =>
-        Save(s => s.DesiredRetention = Math.Clamp(Math.Round(value) / 100, ReviewOptions.MinRetention, ReviewOptions.MaxRetention));
+        Save(s => s.DesiredRetention = new ReviewOptions(Math.Round(value) / PercentPerShare, s.NewItemsPerDay).DesiredRetention);
 
     partial void OnNewItemsPerDayChanged(double value)
     {
         if (!double.IsNaN(value))
         {
-            Save(s => s.NewItemsPerDay = (int)Math.Clamp(Math.Round(value), 0, ReviewOptions.MaxNewItemsPerDay));
+            Save(s => s.NewItemsPerDay = new ReviewOptions(s.DesiredRetention, (int)Math.Round(value)).NewItemsPerDay);
         }
     }
 
@@ -356,7 +374,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         if (!loading)
         {
-            _ = ApplyStartupAsync(value);
+            ApplyStartupAsync(value).Forget();
         }
     }
 
@@ -385,11 +403,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     private void SaveGoals()
     {
-        LearningGoals goals = LearningGoals.None;
-        goals |= Conversation ? LearningGoals.Conversation : LearningGoals.None;
-        goals |= WorkReading ? LearningGoals.WorkReading : LearningGoals.None;
-        goals |= Exams ? LearningGoals.Exams : LearningGoals.None;
-        goals |= Basics ? LearningGoals.Basics : LearningGoals.None;
+        LearningGoals goals = GoalChoices.Combine(Conversation, WorkReading, Exams, Basics);
         Save(s => s.Goals = goals);
     }
 

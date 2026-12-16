@@ -18,8 +18,6 @@ public sealed partial class NotebookPage : ResponsivePage
     private const double ListMaxWidth = 360;
     private const double PaneGap = 24;
 
-    private bool isNarrow;
-
     public NotebookPage()
     {
         NarrowBelow = SinglePaneBelow;
@@ -32,7 +30,6 @@ public sealed partial class NotebookPage : ResponsivePage
 
     protected override void OnLayoutModeChanged(bool narrow)
     {
-        isNarrow = narrow;
         // Side by side, an empty detail card would only say "select an item": show the first one instead.
         // One pane at a time, an item the user did not pick must not hide the list.
         ViewModel.AutoSelectFirst = !narrow;
@@ -69,23 +66,23 @@ public sealed partial class NotebookPage : ResponsivePage
     private void UpdatePanes()
     {
         bool hasDetail = ViewModel.HasDetail;
-        bool showList = !isNarrow || !hasDetail;
+        bool showList = !IsNarrow || !hasDetail;
         // One empty state at a time (docs/ui-layout.md): with no matching items, the list pane says so and the card goes.
-        bool showCard = hasDetail || (!isNarrow && !ViewModel.HasNoMatches);
+        bool showCard = hasDetail || (!IsNarrow && !ViewModel.HasNoMatches);
         ListPane.Visibility = showList ? Visibility.Visible : Visibility.Collapsed;
         DetailCard.Visibility = showCard ? Visibility.Visible : Visibility.Collapsed;
         DetailPane.Visibility = hasDetail ? Visibility.Visible : Visibility.Collapsed;
         NoSelectionState.Visibility = hasDetail ? Visibility.Collapsed : Visibility.Visible;
-        BackButton.Visibility = isNarrow ? Visibility.Visible : Visibility.Collapsed;
+        BackButton.Visibility = IsNarrow ? Visibility.Visible : Visibility.Collapsed;
 
         // Wide: list 2 parts (260-360 px), detail 3 parts. Narrow: whichever pane is shown takes the whole width.
-        ListColumn.Width = !isNarrow ? new GridLength(2, GridUnitType.Star) : showList ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-        ListColumn.MinWidth = isNarrow ? 0 : ListMinWidth;
-        ListColumn.MaxWidth = isNarrow ? double.PositiveInfinity : ListMaxWidth;
-        GapColumn.Width = new GridLength(isNarrow ? 0 : PaneGap);
-        DetailColumn.Width = isNarrow && showList ? new GridLength(0) : new GridLength(isNarrow ? 1 : 3, GridUnitType.Star);
-        Grid.SetColumn(DetailCard, isNarrow ? 0 : 2);
-        Grid.SetColumnSpan(DetailCard, isNarrow ? 3 : 1);
+        ListColumn.Width = !IsNarrow ? new GridLength(2, GridUnitType.Star) : showList ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        ListColumn.MinWidth = IsNarrow ? 0 : ListMinWidth;
+        ListColumn.MaxWidth = IsNarrow ? double.PositiveInfinity : ListMaxWidth;
+        GapColumn.Width = new GridLength(IsNarrow ? 0 : PaneGap);
+        DetailColumn.Width = IsNarrow && showList ? new GridLength(0) : new GridLength(IsNarrow ? 1 : 3, GridUnitType.Star);
+        Grid.SetColumn(DetailCard, IsNarrow ? 0 : 2);
+        Grid.SetColumnSpan(DetailCard, IsNarrow ? 3 : 1);
     }
 
     private void OnBackClick(object sender, RoutedEventArgs e) => ViewModel.CloseDetail();

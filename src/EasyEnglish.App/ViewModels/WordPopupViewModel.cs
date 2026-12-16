@@ -16,23 +16,19 @@ namespace EasyEnglish.App.ViewModels;
 
 public sealed record DictionaryPartRow(string PartOfSpeech, string Senses);
 
-// Word or phrase popup: the offline dictionary answers at once; the AI is called only when the user asks.
+// Word or phrase popup: the offline dictionary answers at once; the AI is called only when the user asks (D7 revised).
 public sealed partial class WordPopupViewModel(
     DictionaryService dictionary,
     AnalysisService analysis,
     NotebookService notebook,
     SpeechService speech,
-    SettingsStore settings) : ObservableObject
+    SettingsStore settings) : AiPopupViewModel(speech, settings)
 {
     private const int MaxSensesPerPart = 4;
 
     private readonly SaveSlot saveSlot = new(notebook);
-    private PopupRequest? request;
     private DictionaryEntry? entry;
     private WordInContext? aiResult;
-    private ExplanationDepth depth = ExplanationDepth.Standard;
-
-    public event EventHandler? ContentChanged;
 
     public ObservableCollection<DictionaryPartRow> Parts { get; } = [];
 
@@ -72,12 +68,6 @@ public sealed partial class WordPopupViewModel(
     public partial string SelectedFormNote { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string Footnote { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string ErrorMessage { get; set; } = string.Empty;
-
-    [ObservableProperty]
     public partial string NotFoundMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
@@ -90,13 +80,7 @@ public sealed partial class WordPopupViewModel(
     public partial bool IsLookingUp { get; set; }
 
     [ObservableProperty]
-    public partial bool IsAskingAi { get; set; }
-
-    [ObservableProperty]
     public partial bool HasDictionaryResult { get; set; }
-
-    [ObservableProperty]
-    public partial bool HasAiResult { get; set; }
 
     [ObservableProperty]
     public partial bool SaveItem { get; set; }
@@ -106,21 +90,19 @@ public sealed partial class WordPopupViewModel(
 
     public bool CanSave => HasDictionaryResult || HasAiResult;
 
-    public bool CanAskAi => !IsAskingAi && !HasAiResult;
-
     public async Task LoadAsync(PopupRequest popupRequest)
     {
         ArgumentNullException.ThrowIfNull(popupRequest);
-        request = popupRequest;
-        depth = ExplanationDepth.Standard;
+        Request = popupRequest;
         entry = null;
         aiResult = null;
         Selected = popupRequest.Text;
         Lemma = popupRequest.Text;
         PartOfSpeech = IpaUs = IpaUk = SelectedFormNote = string.Empty;
-        MeaningInContext = SentenceTranslation = MemoryHook = Footnote = string.Empty;
-        ErrorMessage = NotFoundMessage = ExistingNotice = SaveStatus = string.Empty;
-        HasDictionaryResult = HasAiResult = false;
+        MeaningInContext = SentenceTranslation = MemoryHook = string.Empty;
+        NotFoundMessage = ExistingNotice = SaveStatus = string.Empty;
+        HasDictionaryResult = false;
+        ResetAi();
         Parts.Clear();
         PhraseWords.Clear();
         ContextSentence = popupRequest.Context ?? string.Empty;
@@ -132,155 +114,108 @@ public sealed partial class WordPopupViewModel(
             SaveItem = true;
         }
 
-        if (settings.Current.AutoPronounce)
+        if (Settings.Current.AutoPronounce)
         {
-            await speech.SpeakAsync(Lemma, settings.Current.DefaultAccent);
+            await SpeakAsync(Lemma, Settings.Current.DefaultAccent);
         }
     }
 
-    [RelayCommand]
-    private Task AskAiAsync() => AnalyzeAsync();
-
-    [RelayCommand]
-    private Task SimplerAsync() => ReanalyzeAsync(ExplanationDepth.Simpler);
-
-    [RelayCommand]
-    private Task MoreDetailAsync() => ReanalyzeAsync(ExplanationDepth.MoreDetail);
-
-    [RelayCommand]
-    private Task RetryAsync() => AnalyzeAsync();
-
-    [RelayCommand]
-    private Task SpeakAmericanAsync() => SpeakAsync(Accent.American);
-
-    [RelayCommand]
-    private Task SpeakBritishAsync() => SpeakAsync(Accent.British);
-
-    partial void OnSaveItemChanged(bool value) => _ = ApplySaveAsync(value);
-
-    partial void OnSaveContextChanged(bool value)
+    protected override async Task AnalyzeAsync()
     {
-        if (SaveItem)
+        if (Request is null
+            || await AskAsync<WordInContext>((text, options) => analysis.ExplainWordAsync(text, Request.Context ?? text, options)) is not { Value: WordInContext value })
         {
-            _ = ResaveAsync();
-        }
-    }
-
-    partial void OnHasDictionaryResultChanged(bool value) => OnPropertyChanged(nameof(CanSave));
-
-    partial void OnHasAiResultChanged(bool value)
-    {
-        OnPropertyChanged(nameof(CanSave));
-        OnPropertyChanged(nameof(CanAskAi));
-    }
-
-    partial void OnIsAskingAiChanged(bool value) => OnPropertyChanged(nameof(CanAskAi));
-
-    private async Task LookUpAsync()
-    {
-        if (request is null)
-        {
-            return;
-        }
-
-        IsLookingUp = true;
-        ContentChanged?.Invoke(this, EventArgs.Empty);
-        entry = await dictionary.LookupAsync(request.Text);
-        IReadOnlyList<DictionaryWord> words = entry is null && request.Text.Contains(' ', StringComparison.Ordinal)
-            ? await dictionary.LookupWordsAsync(request.Text)
-            : [];
-        IsLookingUp = false;
-
-        if (entry is null)
-        {
-            foreach (DictionaryWord word in words)
-            {
-                PhraseWords.Add(word);
-            }
-
-            NotFoundMessage = !dictionary.IsAvailable ? Texts.DictionaryMissing : words.Count > 0 ? Texts.PhraseNotInDictionary : Texts.NotInDictionary;
-            ContentChanged?.Invoke(this, EventArgs.Empty);
-            return;
-        }
-
-        Lemma = entry.Headword;
-        PartOfSpeech = string.Join(" · ", entry.Parts.Select(p => p.PartOfSpeech.ToLowerInvariant()));
-        IpaUs = entry.IpaUs ?? string.Empty;
-        IpaUk = entry.IpaUk ?? string.Empty;
-        foreach (DictionaryPart part in entry.Parts)
-        {
-            IEnumerable<string> senses = part.Senses.Take(MaxSensesPerPart).Select((sense, index) => $"{index + 1}. {sense}");
-            Parts.Add(new DictionaryPartRow(part.PartOfSpeech, string.Join(Environment.NewLine, senses)));
-        }
-
-        SelectedFormNote = FormNote(entry.Headword);
-        Footnote = Texts.DictionarySourceNote;
-        HasDictionaryResult = true;
-        await ShowExistingAsync(entry.Headword);
-        ContentChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    private async Task ReanalyzeAsync(ExplanationDepth newDepth)
-    {
-        depth = newDepth;
-        await AnalyzeAsync();
-    }
-
-    private async Task AnalyzeAsync()
-    {
-        if (request is null)
-        {
-            return;
-        }
-
-        IsAskingAi = true;
-        ErrorMessage = string.Empty;
-        ContentChanged?.Invoke(this, EventArgs.Empty);
-        AnalysisOptions options = new(depth, request.PrivateSource);
-        AnalysisResult<WordInContext> response = await analysis.ExplainWordAsync(request.Text, request.Context ?? request.Text, options);
-        IsAskingAi = false;
-
-        if (response.Value is not WordInContext value)
-        {
-            ErrorMessage = Texts.AnalysisError(response.Status);
-            ContentChanged?.Invoke(this, EventArgs.Empty);
             return;
         }
 
         aiResult = value;
         MeaningInContext = value.MeaningInContext;
-        SentenceTranslation = request.Context is null ? string.Empty : value.SentenceTranslation;
+        SentenceTranslation = Request.Context is null ? string.Empty : value.SentenceTranslation;
         MemoryHook = value.MemoryHook;
         if (!HasDictionaryResult)
         {
             Lemma = value.Lemma;
             PartOfSpeech = value.PartOfSpeech;
             SelectedFormNote = FormNote(value.Lemma);
-            Parts.Clear();
-            Parts.Add(new DictionaryPartRow(value.PartOfSpeech, string.Join(Environment.NewLine, value.Meanings.Select((m, i) => $"{i + 1}. {m}"))));
+            Parts.Fill([new DictionaryPartRow(value.PartOfSpeech, Texts.NumberedLines(value.Meanings))]);
             await ShowExistingAsync(value.Lemma);
         }
 
-        Footnote = $"{Texts.LevelNote(settings.Current.Level)} · {(response.FromCache ? Texts.FromCacheNote : Texts.ProviderNote(Texts.ProviderAndModel(response.Provider!)))}";
-        HasAiResult = true;
         if (SaveItem)
         {
             await ResaveAsync();
         }
 
-        ContentChanged?.Invoke(this, EventArgs.Empty);
+        RaiseContentChanged();
+    }
+
+    protected override void OnAiResultChanged() => OnPropertyChanged(nameof(CanSave));
+
+    [RelayCommand]
+    private Task SpeakAmericanAsync() => SpeakAsync(SpokenText, Accent.American);
+
+    [RelayCommand]
+    private Task SpeakBritishAsync() => SpeakAsync(SpokenText, Accent.British);
+
+    private string SpokenText => Lemma.Length > 0 ? Lemma : Selected;
+
+    partial void OnSaveItemChanged(bool value) => ApplySaveAsync(value).Forget();
+
+    partial void OnSaveContextChanged(bool value)
+    {
+        if (SaveItem)
+        {
+            ResaveAsync().Forget();
+        }
+    }
+
+    partial void OnHasDictionaryResultChanged(bool value) => OnPropertyChanged(nameof(CanSave));
+
+    private async Task LookUpAsync()
+    {
+        if (Request is null)
+        {
+            return;
+        }
+
+        IsLookingUp = true;
+        RaiseContentChanged();
+        entry = await dictionary.LookupAsync(Request.Text);
+        IReadOnlyList<DictionaryWord> words = entry is null && Request.Text.Contains(' ', StringComparison.Ordinal)
+            ? await dictionary.LookupWordsAsync(Request.Text)
+            : [];
+        IsLookingUp = false;
+
+        if (entry is null)
+        {
+            PhraseWords.Fill(words);
+            NotFoundMessage = !dictionary.IsAvailable ? Texts.DictionaryMissing : words.Count > 0 ? Texts.PhraseNotInDictionary : Texts.NotInDictionary;
+            RaiseContentChanged();
+            return;
+        }
+
+        Lemma = entry.Headword;
+        PartOfSpeech = Texts.JoinPairs(entry.Parts.Select(p => p.PartOfSpeech.ToLowerInvariant()));
+        IpaUs = entry.IpaUs ?? string.Empty;
+        IpaUk = entry.IpaUk ?? string.Empty;
+        Parts.Fill(entry.Parts.Select(part => new DictionaryPartRow(part.PartOfSpeech, Texts.NumberedLines(part.Senses.Take(MaxSensesPerPart)))));
+        SelectedFormNote = FormNote(entry.Headword);
+        Footnote = Texts.DictionarySourceNote;
+        HasDictionaryResult = true;
+        await ShowExistingAsync(entry.Headword);
+        RaiseContentChanged();
     }
 
     private async Task ShowExistingAsync(string lemma)
     {
-        ExistingItem? existing = await notebook.FindAsync(Kind(lemma), lemma);
+        ExistingItem? existing = await notebook.FindAsync(ItemKinds.ForTerm(lemma), lemma);
         ExistingNotice = existing is null ? string.Empty : Texts.ExistingNotice(existing.CreatedAt);
     }
 
     private string FormNote(string lemma) =>
-        request is null || string.Equals(TermNormalizer.Normalize(request.Text), TermNormalizer.Normalize(lemma), StringComparison.Ordinal)
+        Request is null || string.Equals(TermNormalizer.Normalize(Request.Text), TermNormalizer.Normalize(lemma), StringComparison.Ordinal)
             ? string.Empty
-            : Texts.SelectedFormNote(request.Text);
+            : Texts.SelectedFormNote(Request.Text);
 
     private async Task ApplySaveAsync(bool save)
     {
@@ -307,35 +242,24 @@ public sealed partial class WordPopupViewModel(
 
     private NotebookEntry? CurrentEntry()
     {
-        if (request is null || !CanSave)
+        if (Request is null || !CanSave)
         {
             return null;
         }
 
-        string sentence = request.Context ?? string.Empty;
+        string sentence = Request.Context ?? string.Empty;
         EntryContext? context = SaveContext && sentence.Length > 0
-            ? new EntryContext(sentence, SelectedFormNote.Length > 0 ? request.Text : null, request.ProcessName)
+            ? new EntryContext(sentence, SelectedFormNote.Length > 0 ? Request.Text : null, Request.ProcessName)
             : null;
         string meaning = aiResult is { MeaningInContext.Length: > 0 } ? aiResult.MeaningInContext
-            : entry is not null ? string.Join("; ", entry.Parts.SelectMany(p => p.Senses).Take(MaxSensesPerPart))
-            : string.Join("; ", aiResult!.Meanings);
+            : entry is not null ? Texts.MeaningList(entry.Parts.SelectMany(p => p.Senses).Take(MaxSensesPerPart))
+            : Texts.MeaningList(aiResult!.Meanings);
         string? explanation = aiResult is null ? null : JsonSerializer.Serialize(aiResult, AnalysisService.SerializerOptions);
-        return new NotebookEntry(Kind(Lemma), Lemma, meaning, explanation, context);
+        return new NotebookEntry(ItemKinds.ForTerm(Lemma), Lemma, meaning, explanation, context);
     }
 
     private void ShowSaveResult(bool saved) =>
         SaveStatus = !saved ? Texts.SaveFailed
             : saveSlot.LastOutcome == SaveOutcome.MergedIntoExisting ? Texts.MergedStatus
             : Texts.SavedStatus;
-
-    private async Task SpeakAsync(Accent accent)
-    {
-        string text = Lemma.Length > 0 ? Lemma : Selected;
-        if (!await speech.SpeakAsync(text, accent))
-        {
-            ErrorMessage = Texts.MissingVoice;
-        }
-    }
-
-    private static ItemKind Kind(string lemma) => lemma.Trim().Contains(' ', StringComparison.Ordinal) ? ItemKind.Phrase : ItemKind.Word;
 }

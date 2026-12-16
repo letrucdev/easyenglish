@@ -139,7 +139,7 @@ public static partial class Texts
     {
         ArgumentNullException.ThrowIfNull(intervals);
         IEnumerable<string> parts = intervals.OrderBy(p => p.Key).Select(p => Format("NotifyInterval", RatingWord(p.Key), Interval(p.Value)));
-        return Format("NotifyIntervals", parts.Aggregate(Pair));
+        return Format("NotifyIntervals", JoinPairs(parts));
     }
 
     public static string RatingWord(ReviewRating rating) => Get($"Rating{rating}");
@@ -160,6 +160,15 @@ public static partial class Texts
 
     // Two parts of one line, such as "Exact · take off: cất cánh".
     public static string Pair(string first, string second) => Format("Pair", first, second);
+
+    public static string JoinPairs(IEnumerable<string> parts) => parts.DefaultIfEmpty(string.Empty).Aggregate(Pair);
+
+    // "1. ..." on one line each, for a list of senses.
+    public static string NumberedLines(IEnumerable<string> lines) =>
+        string.Join(Environment.NewLine, lines.Select((line, index) => Format("NumberedLine", index + 1, line)));
+
+    // The senses kept as one saved meaning, such as "cất cánh; bỏ ra".
+    public static string MeaningList(IEnumerable<string> senses) => senses.DefaultIfEmpty(string.Empty).Aggregate((first, second) => Format("MeaningPair", first, second));
 
     public static string NotifyDoneTitle(int count) => Format("NotifyDoneTitle", count);
 

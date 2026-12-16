@@ -21,6 +21,7 @@ public sealed partial class PopupWindow : Window, IPopupHost
     private const double CursorOffset = 12;
     private const double MaxHeightShare = 0.85;
     private const double MinHeight = 120;
+    private static readonly Thickness MessageMargin = new(12);
 
     private readonly IServiceProvider services;
     private readonly Stack<(UIElement View, double Width)> history = new();
@@ -80,7 +81,7 @@ public sealed partial class PopupWindow : Window, IPopupHost
         request = new PopupRequest(string.Empty, null, point, null, PrivateSource: false, AutoSave: false);
         IsPinned = false;
         history.Clear();
-        InfoBar notice = new() { Severity = InfoBarSeverity.Warning, IsOpen = true, IsClosable = false, Message = message, Margin = new Thickness(12) };
+        InfoBar notice = new() { Severity = InfoBarSeverity.Warning, IsOpen = true, IsClosable = false, Message = message, Margin = MessageMargin };
         Present(notice, WordWidth, newSelection: true);
     }
 
@@ -104,7 +105,7 @@ public sealed partial class PopupWindow : Window, IPopupHost
         history.Push((current, width));
         SentencePopupViewModel viewModel = services.GetRequiredService<SentencePopupViewModel>();
         Present(new SentencePopupView(viewModel, this, canGoBack: true), SentenceWidth, newSelection: false);
-        _ = viewModel.LoadAsync(request with { Text = sentence, Context = null, AutoSave = false });
+        viewModel.LoadAsync(request with { Text = sentence, Context = null, AutoSave = false }).Forget();
     }
 
     public void GoBack()

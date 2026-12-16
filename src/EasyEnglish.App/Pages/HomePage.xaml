@@ -18,7 +18,7 @@
                         <Setter Target="ReviewButton.(Grid.Column)" Value="0" />
                         <Setter Target="ReviewButton.HorizontalAlignment" Value="Stretch" />
                         <Setter Target="ReviewButton.Margin" Value="0,12,0,0" />
-                        <Setter Target="StatsGrid.RowSpacing" Value="12" />
+                        <Setter Target="StatsGrid.RowSpacing" Value="16" />
                         <Setter Target="SpendCard.(Grid.Row)" Value="1" />
                         <Setter Target="SpendCard.(Grid.Column)" Value="0" />
                         <Setter Target="SavedCard.(Grid.ColumnSpan)" Value="2" />
@@ -38,8 +38,7 @@
         </VisualStateManager.VisualStateGroups>
 
         <ScrollViewer>
-            <!-- ContentColumn: full width up to MaxContentWidth, left-aligned (docs/ui-layout.md). -->
-            <controls:ContentColumn MaxContentWidth="1000">
+            <controls:ContentColumn>
                 <StackPanel x:Name="ContentPanel" Padding="{StaticResource PagePadding}" Spacing="16">
                     <TextBlock x:Uid="HomeTitle" Style="{StaticResource PageTitleTextStyle}" />
 
@@ -84,7 +83,7 @@
                         </Grid>
                     </Border>
 
-                    <Grid x:Name="StatsGrid" ColumnSpacing="12">
+                    <Grid x:Name="StatsGrid" ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />

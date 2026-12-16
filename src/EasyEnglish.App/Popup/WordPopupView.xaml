@@ -4,68 +4,57 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     x:DefaultBindMode="OneWay"
+    xmlns:controls="using:EasyEnglish.App.Controls"
     xmlns:infra="using:EasyEnglish.App.Infrastructure"
+    xmlns:popup="using:EasyEnglish.App.Popup"
     xmlns:vm="using:EasyEnglish.App.ViewModels"
     xmlns:dict="using:EasyEnglish.Core.Dictionary">
 
-    <StackPanel Padding="20,14,16,16" Spacing="12">
-        <Grid ColumnSpacing="4">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBlock Text="{x:Bind ViewModel.Lemma, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" VerticalAlignment="Center" IsTextSelectionEnabled="True" />
-            <ToggleButton x:Name="PinButton" x:Uid="PinButton" Grid.Column="1" Style="{StaticResource PopupToggleButtonStyle}" Click="OnPinClick">
-                <FontIcon Glyph="&#xE718;" FontSize="14" />
-            </ToggleButton>
-            <Button x:Name="CopyButton" x:Uid="CopyButton" Grid.Column="2" Style="{StaticResource PopupIconButtonStyle}" Click="OnCopyClick">
-                <FontIcon Glyph="&#xE8C8;" FontSize="14" />
-            </Button>
-            <Button x:Name="CloseButton" x:Uid="CloseButton" Grid.Column="3" Style="{StaticResource PopupIconButtonStyle}" Click="OnCloseClick">
-                <FontIcon Glyph="&#xE711;" FontSize="14" />
-            </Button>
-        </Grid>
-
-        <!-- Part of speech sits under the word, so a long label wraps instead of covering the buttons. -->
-        <StackPanel Spacing="6" Margin="0,-8,0,0">
-            <Border Style="{StaticResource PillBorderStyle}" HorizontalAlignment="Left" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.PartOfSpeech), Mode=OneWay}">
-                <TextBlock Text="{x:Bind ViewModel.PartOfSpeech, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" />
+    <StackPanel Padding="20,16,16,16" Spacing="12">
+        <!-- The word, then its part of speech under it (a long label wraps instead of covering the buttons), then the
+             accents with their IPA. -->
+        <StackPanel Spacing="4">
+            <Grid ColumnSpacing="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{x:Bind ViewModel.Lemma}" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" VerticalAlignment="Center" IsTextSelectionEnabled="True" />
+                <popup:PopupWindowButtons x:Name="WindowButtons" Grid.Column="1" />
+            </Grid>
+            <Border Style="{StaticResource PillBorderStyle}" HorizontalAlignment="Left" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.PartOfSpeech)}">
+                <TextBlock Text="{x:Bind ViewModel.PartOfSpeech}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" />
             </Border>
-            <TextBlock Text="{x:Bind ViewModel.SelectedFormNote, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+            <TextBlock Text="{x:Bind ViewModel.SelectedFormNote}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                       Visibility="{x:Bind infra:Ui.ShowText(ViewModel.SelectedFormNote), Mode=OneWay}" />
+                       Visibility="{x:Bind infra:Ui.ShowText(ViewModel.SelectedFormNote)}" />
+            <!-- Pulled left by the button padding, so the speaker icons line up with the word above. -->
+            <StackPanel Orientation="Horizontal" Spacing="4" Margin="-8,0,0,0">
+                <Button x:Uid="SpeakUsButton" Style="{StaticResource PopupIconButtonStyle}" Width="Auto" Padding="8,0" Command="{x:Bind ViewModel.SpeakAmericanCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE767;" Style="{StaticResource SmallIconStyle}" />
+                        <TextBlock x:Uid="AccentUsLabel" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Bind ViewModel.IpaUs}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button x:Uid="SpeakUkButton" Style="{StaticResource PopupIconButtonStyle}" Width="Auto" Padding="8,0" Command="{x:Bind ViewModel.SpeakBritishCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE767;" Style="{StaticResource SmallIconStyle}" />
+                        <TextBlock x:Uid="AccentUkLabel" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Bind ViewModel.IpaUk}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
         </StackPanel>
 
-        <StackPanel Orientation="Horizontal" Spacing="4" Margin="-6,-4,0,0">
-            <Button x:Name="SpeakUsButton" x:Uid="SpeakUsButton" Style="{StaticResource PopupIconButtonStyle}" Width="Auto" Padding="6,0,8,0" Command="{x:Bind ViewModel.SpeakAmericanCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <FontIcon Glyph="&#xE767;" FontSize="14" />
-                    <TextBlock x:Uid="AccentUsLabel" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <TextBlock Text="{x:Bind ViewModel.IpaUs, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-            <Button x:Name="SpeakUkButton" x:Uid="SpeakUkButton" Style="{StaticResource PopupIconButtonStyle}" Width="Auto" Padding="6,0,8,0" Command="{x:Bind ViewModel.SpeakBritishCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <FontIcon Glyph="&#xE767;" FontSize="14" />
-                    <TextBlock x:Uid="AccentUkLabel" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <TextBlock Text="{x:Bind ViewModel.IpaUk, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-        </StackPanel>
-
-        <StackPanel Orientation="Horizontal" Spacing="10" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsLookingUp), Mode=OneWay}">
-            <ProgressRing IsActive="{x:Bind ViewModel.IsLookingUp, Mode=OneWay}" Width="16" Height="16" />
-            <TextBlock x:Uid="LookingUpText" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
-        </StackPanel>
+        <controls:BusyLine IsActive="{x:Bind ViewModel.IsLookingUp}" Text="{x:Bind infra:Texts.LookingUp, Mode=OneTime}" />
 
         <InfoBar Severity="Informational" IsClosable="False" IsOpen="{x:Bind infra:Ui.HasText(ViewModel.NotFoundMessage), Mode=OneWay}" Message="{x:Bind ViewModel.NotFoundMessage, Mode=OneWay}" />
 
         <ItemsControl ItemsSource="{x:Bind ViewModel.PhraseWords}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="dict:DictionaryWord" x:DefaultBindMode="OneTime">
-                    <TextBlock TextWrapping="Wrap" Margin="0,1" IsTextSelectionEnabled="True">
+                    <TextBlock TextWrapping="Wrap" IsTextSelectionEnabled="True">
                         <Run Text="{x:Bind Text}" FontWeight="SemiBold" />
                         <Run Text="{x:Bind Meaning}" />
                     </TextBlock>
@@ -76,7 +65,7 @@
         <ItemsControl ItemsSource="{x:Bind ViewModel.Parts}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:DictionaryPartRow" x:DefaultBindMode="OneTime">
-                    <StackPanel Spacing="2" Margin="0,0,0,10">
+                    <StackPanel Spacing="4" Margin="0,0,0,8">
                         <TextBlock Text="{x:Bind PartOfSpeech}" Style="{StaticResource SectionLabelTextStyle}" />
                         <TextBlock Text="{x:Bind Senses}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                     </StackPanel>
@@ -86,24 +75,17 @@
 
         <Button x:Uid="AskAiButton" HorizontalAlignment="Left" Command="{x:Bind ViewModel.AskAiCommand}" Visibility="{x:Bind infra:Ui.Show(ViewModel.CanAskAi), Mode=OneWay}">
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <FontIcon Glyph="&#xE945;" FontSize="14" />
+                <FontIcon Glyph="&#xE945;" Style="{StaticResource SmallIconStyle}" />
                 <TextBlock x:Uid="AskAiWordText" />
             </StackPanel>
         </Button>
 
-        <StackPanel Orientation="Horizontal" Spacing="10" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsAskingAi), Mode=OneWay}">
-            <ProgressRing IsActive="{x:Bind ViewModel.IsAskingAi, Mode=OneWay}" Width="16" Height="16" />
-            <TextBlock x:Uid="AskingAiText" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
-        </StackPanel>
+        <controls:BusyLine IsActive="{x:Bind ViewModel.IsAskingAi}" Text="{x:Bind infra:Texts.AskingAi, Mode=OneTime}" />
 
-        <InfoBar Severity="Warning" IsClosable="False" IsOpen="{x:Bind infra:Ui.HasText(ViewModel.ErrorMessage), Mode=OneWay}" Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}">
-            <InfoBar.ActionButton>
-                <Button x:Uid="RetryButton" Command="{x:Bind ViewModel.RetryCommand}" />
-            </InfoBar.ActionButton>
-        </InfoBar>
+        <controls:AiErrorBar Message="{x:Bind ViewModel.ErrorMessage}" RetryCommand="{x:Bind ViewModel.RetryCommand, Mode=OneTime}" />
 
         <StackPanel Spacing="12" Visibility="{x:Bind infra:Ui.Show(ViewModel.HasAiResult), Mode=OneWay}">
-            <StackPanel Spacing="6" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.MeaningInContext), Mode=OneWay}">
+            <StackPanel Spacing="8" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.MeaningInContext), Mode=OneWay}">
                 <TextBlock x:Uid="ContextLabel" Style="{StaticResource SectionLabelTextStyle}" />
                 <Border Style="{StaticResource QuoteBorderStyle}">
                     <StackPanel Spacing="4">
@@ -115,7 +97,7 @@
                 </Border>
             </StackPanel>
 
-            <StackPanel Spacing="6" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.MemoryHook), Mode=OneWay}">
+            <StackPanel Spacing="8" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.MemoryHook), Mode=OneWay}">
                 <TextBlock x:Uid="HookLabel" Style="{StaticResource SectionLabelTextStyle}" />
                 <TextBlock Text="{x:Bind ViewModel.MemoryHook, Mode=OneWay}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
             </StackPanel>

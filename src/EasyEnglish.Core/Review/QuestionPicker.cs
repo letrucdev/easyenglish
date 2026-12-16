@@ -7,7 +7,7 @@ public static class QuestionPicker
 {
     public static IReadOnlyList<QuestionType> Available(ItemKind kind, string meaning, bool hasCloze)
     {
-        if (kind is not (ItemKind.Word or ItemKind.Phrase))
+        if (!kind.HasSingleAnswer())
         {
             // Sentences, structures, grammar points and tenses are reviewed by recalling their meaning.
             return [QuestionType.Meaning];
@@ -34,7 +34,7 @@ public static class QuestionPicker
 
         List<ItemContext> contexts = item.Contexts.NewestFirst().ToList();
         (Cloze Cloze, ItemContext Context)? cloze = null;
-        if (item.Kind is ItemKind.Word or ItemKind.Phrase)
+        if (item.Kind.HasSingleAnswer())
         {
             foreach (ItemContext context in contexts)
             {

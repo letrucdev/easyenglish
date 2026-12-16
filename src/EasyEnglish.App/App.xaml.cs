@@ -152,8 +152,13 @@ public partial class App : Application
         db.Database.Migrate();
     }
 
-    private void OnUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e) =>
+    // Page handlers (async void) end here. A failed database or file access leaves the app usable, so it is logged and
+    // the app keeps running; anything else is logged and still ends the app.
+    private void OnUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)
+    {
         LogUnhandled(Services.GetRequiredService<ILogger<App>>(), e.Message, e.Exception);
+        e.Handled = e.Exception is System.Data.Common.DbException or DbUpdateException or IOException or UnauthorizedAccessException;
+    }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Notifications could not be registered; reminders are not shown.")]
     private static partial void LogNotificationsUnavailable(ILogger logger, Exception exception);

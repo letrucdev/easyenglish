@@ -49,7 +49,7 @@
         </VisualStateManager.VisualStateGroups>
 
         <ScrollViewer x:Name="Scroller">
-            <controls:ContentColumn MaxContentWidth="820">
+            <controls:ContentColumn MaxContentWidth="{StaticResource ReviewContentWidth}">
                 <StackPanel x:Name="ContentPanel" Padding="{StaticResource PagePadding}" Spacing="16">
                     <Grid ColumnSpacing="12">
                         <Grid.ColumnDefinitions>
@@ -60,23 +60,17 @@
                         <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.ProgressText}" VerticalAlignment="Bottom" Margin="0,0,0,5"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsQuestion)}" />
                     </Grid>
-                    <ProgressBar Value="{x:Bind ViewModel.ProgressValue}" Maximum="100" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsQuestion)}" />
+                    <ProgressBar Value="{x:Bind ViewModel.ProgressValue}" Maximum="{x:Bind ViewModel.ProgressMaximum}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsQuestion)}" />
 
                     <ProgressRing IsActive="{x:Bind ViewModel.IsLoading}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsLoading)}" HorizontalAlignment="Left" Margin="0,24,0,0" />
 
-                    <!-- Nothing to review -->
-                    <Border Style="{StaticResource CardBorderStyle}" Padding="24,20" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsEmpty)}">
-                        <StackPanel Spacing="8">
-                            <FontIcon Glyph="&#xE930;" FontSize="28" HorizontalAlignment="Left" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                            <TextBlock Text="{x:Bind ViewModel.EmptyTitle}" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
-                            <TextBlock Text="{x:Bind ViewModel.NextReviewText}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.NextReviewText)}" />
-                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
-                                <Button x:Uid="OpenNotebookButton" Click="OnOpenNotebookClick" />
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
+                    <controls:EmptyState Glyph="&#xE930;" Title="{x:Bind ViewModel.EmptyTitle}" Description="{x:Bind ViewModel.NextReviewText}"
+                                         HorizontalAlignment="Left" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsEmpty)}">
+                        <controls:EmptyState.Action>
+                            <Button x:Uid="OpenNotebookButton" Click="OnOpenNotebookClick" />
+                        </controls:EmptyState.Action>
+                    </controls:EmptyState>
 
-                    <!-- Question and answer -->
                     <Border x:Name="QuestionCard" Style="{StaticResource CardBorderStyle}" Padding="24,20" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsQuestion)}">
                         <StackPanel Spacing="14">
                             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -96,7 +90,6 @@
                                 <TextBlock Text="{x:Bind ViewModel.QuestionSentence}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                             </Border>
 
-                            <!-- Typed answer (fill the blank, type the word) -->
                             <TextBox x:Name="AnswerBox" x:Uid="AnswerBox" Text="{x:Bind ViewModel.TypedAnswer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      IsSpellCheckEnabled="False" IsReadOnly="{x:Bind ViewModel.IsRevealed}" KeyDown="OnAnswerKeyDown"
                                      Visibility="{x:Bind infra:Ui.Show(ViewModel.NeedsTypedAnswer)}" />
@@ -106,7 +99,6 @@
                                 <TextBlock Text="{x:Bind ViewModel.RevealText}" />
                             </Button>
 
-                            <!-- Answer -->
                             <StackPanel Spacing="12" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsRevealed)}">
                                 <MenuFlyoutSeparator Margin="-4,0" />
                                 <StackPanel Spacing="4" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.Verdict)}">
@@ -223,7 +215,6 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- Session summary -->
                     <Border Style="{StaticResource CardBorderStyle}" Padding="24,20" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsDone)}">
                         <StackPanel Spacing="16">
                             <StackPanel Spacing="4">

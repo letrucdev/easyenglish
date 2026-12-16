@@ -48,7 +48,7 @@ public sealed class PopupCoordinator(
         lastSelection = selection;
         if (selection.Origin == CaptureOrigin.Hotkey)
         {
-            _ = OpenAsync(selection, autoSave: false);
+            OpenAsync(selection, autoSave: false).Forget();
             return;
         }
 
@@ -58,7 +58,7 @@ public sealed class PopupCoordinator(
                 button?.ShowAt(selection.Point);
                 break;
             case TriggerMode.AutoPopup when selection.Text is not null:
-                _ = OpenAsync(selection, autoSave: false);
+                OpenAsync(selection, autoSave: false).Forget();
                 break;
         }
     }
@@ -70,13 +70,14 @@ public sealed class PopupCoordinator(
             return;
         }
 
-        _ = action switch
+        Task work = action switch
         {
             SelectionAction.Translate => OpenAsync(selection, autoSave: false),
             SelectionAction.QuickSave => OpenAsync(selection, autoSave: true),
             SelectionAction.Speak => SpeakAsync(selection),
             _ => throw new ArgumentOutOfRangeException(nameof(action), action, null),
         };
+        work.Forget();
     }
 
     private async Task OpenAsync(CapturedSelection selection, bool autoSave)

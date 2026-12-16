@@ -22,16 +22,17 @@
                 <VisualState x:Name="Narrow">
                     <VisualState.Setters>
                         <Setter Target="ContentPanel.Padding" Value="{StaticResource PagePaddingNarrow}" />
+                        <Setter Target="GoalsPanel.Orientation" Value="Vertical" />
+                        <Setter Target="GoalsPanel.Spacing" Value="4" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
     <ScrollViewer>
-        <!-- ContentColumn: full width up to MaxContentWidth, left-aligned (docs/ui-layout.md). -->
-        <controls:ContentColumn MaxContentWidth="1000">
+        <controls:ContentColumn>
         <StackPanel x:Name="ContentPanel" Padding="{StaticResource PagePadding}" Spacing="4">
-            <TextBlock x:Uid="SettingsTitle" Style="{StaticResource TitleTextBlockStyle}" Margin="0,0,0,8" />
+            <TextBlock x:Uid="SettingsTitle" Style="{StaticResource PageTitleTextStyle}" Margin="0,0,0,8" />
 
             <TextBlock x:Uid="GroupCapture" Style="{StaticResource GroupHeaderStyle}" Margin="0,0,0,4" />
             <toolkit:SettingsExpander x:Uid="TriggerCard" IsExpanded="True">
@@ -40,11 +41,7 @@
                 </toolkit:SettingsExpander.HeaderIcon>
                 <toolkit:SettingsExpander.Items>
                     <toolkit:SettingsCard ContentAlignment="Left">
-                        <RadioButtons SelectedIndex="{x:Bind ViewModel.TriggerIndex, Mode=TwoWay}">
-                            <RadioButton x:Uid="TriggerButton" />
-                            <RadioButton x:Uid="TriggerAuto" />
-                            <RadioButton Content="{x:Bind infra:Texts.TriggerHotkey, Mode=OneTime}" />
-                        </RadioButtons>
+                        <RadioButtons ItemsSource="{x:Bind vm:SettingsViewModel.Triggers}" SelectedIndex="{x:Bind ViewModel.TriggerIndex, Mode=TwoWay}" />
                     </toolkit:SettingsCard>
                 </toolkit:SettingsExpander.Items>
             </toolkit:SettingsExpander>
@@ -60,7 +57,7 @@
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE7BE;" />
                 </toolkit:SettingsCard.HeaderIcon>
-                <ComboBox Width="200" ItemsSource="{x:Bind vm:SettingsViewModel.Levels}" DisplayMemberPath="Label" SelectedIndex="{x:Bind ViewModel.LevelIndex, Mode=TwoWay}" />
+                <ComboBox Width="200" ItemsSource="{x:Bind vm:SettingsViewModel.Levels}" SelectedIndex="{x:Bind ViewModel.LevelIndex, Mode=TwoWay}" />
             </toolkit:SettingsCard>
             <toolkit:SettingsExpander x:Uid="GoalsCard">
                 <toolkit:SettingsExpander.HeaderIcon>
@@ -68,7 +65,7 @@
                 </toolkit:SettingsExpander.HeaderIcon>
                 <toolkit:SettingsExpander.Items>
                     <toolkit:SettingsCard ContentAlignment="Left">
-                        <StackPanel Orientation="Horizontal" Spacing="16">
+                        <StackPanel x:Name="GoalsPanel" Orientation="Horizontal" Spacing="16">
                             <CheckBox x:Uid="GoalConversation" IsChecked="{x:Bind ViewModel.Conversation, Mode=TwoWay}" />
                             <CheckBox x:Uid="GoalWorkReading" IsChecked="{x:Bind ViewModel.WorkReading, Mode=TwoWay}" />
                             <CheckBox x:Uid="GoalExams" IsChecked="{x:Bind ViewModel.Exams, Mode=TwoWay}" />
@@ -81,10 +78,7 @@
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE774;" />
                 </toolkit:SettingsCard.HeaderIcon>
-                <RadioButtons SelectedIndex="{x:Bind ViewModel.AccentIndex, Mode=TwoWay}" MaxColumns="2">
-                    <RadioButton x:Uid="AccentUs" />
-                    <RadioButton x:Uid="AccentUk" />
-                </RadioButtons>
+                <RadioButtons ItemsSource="{x:Bind vm:SettingsViewModel.Accents}" SelectedIndex="{x:Bind ViewModel.AccentIndex, Mode=TwoWay}" MaxColumns="2" />
             </toolkit:SettingsCard>
 
             <TextBlock x:Uid="GroupAi" Style="{StaticResource GroupHeaderStyle}" />
@@ -138,7 +132,7 @@
                             </StackPanel>
                             <toolkit:SettingsExpander.Items>
                                 <toolkit:SettingsCard x:Uid="ProviderKindCard">
-                                    <ComboBox Width="320" ItemsSource="{x:Bind vm:ProviderRowViewModel.Options, Mode=OneTime}" DisplayMemberPath="Label" SelectedIndex="{x:Bind ProviderIndex, Mode=TwoWay}" />
+                                    <ComboBox Width="320" ItemsSource="{x:Bind vm:ProviderRowViewModel.Options, Mode=OneTime}" SelectedIndex="{x:Bind ProviderIndex, Mode=TwoWay}" />
                                 </toolkit:SettingsCard>
                                 <toolkit:SettingsCard x:Uid="ModelCard" Description="{x:Bind ModelDescription, Mode=OneWay}">
                                     <controls:ModelField Row="{x:Bind}" />
@@ -308,11 +302,9 @@
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE9D9;" />
                 </toolkit:SettingsCard.HeaderIcon>
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                    <TextBlock Text="{x:Bind ViewModel.RetentionText, Mode=OneWay}" VerticalAlignment="Center" MinWidth="36" TextAlignment="Right" />
-                    <Slider x:Uid="RetentionSlider" Width="200" Minimum="{x:Bind vm:SettingsViewModel.MinRetentionPercent}" Maximum="{x:Bind vm:SettingsViewModel.MaxRetentionPercent}"
-                            StepFrequency="1" SmallChange="1" TickFrequency="5" Value="{x:Bind ViewModel.RetentionPercent, Mode=TwoWay}" />
-                </StackPanel>
+                <!-- One control per card (docs/ui-layout.md rule 5): the value is the slider's own header. -->
+                <Slider x:Uid="RetentionSlider" Width="200" Header="{x:Bind ViewModel.RetentionText, Mode=OneWay}" Minimum="{x:Bind vm:SettingsViewModel.MinRetentionPercent}" Maximum="{x:Bind vm:SettingsViewModel.MaxRetentionPercent}"
+                        StepFrequency="1" SmallChange="1" TickFrequency="5" Value="{x:Bind ViewModel.RetentionPercent, Mode=TwoWay}" />
             </toolkit:SettingsCard>
             <toolkit:SettingsCard x:Uid="NewPerDayCard">
                 <toolkit:SettingsCard.HeaderIcon>

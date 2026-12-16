@@ -9,7 +9,6 @@ using EasyEnglish.Core.Ai;
 
 namespace EasyEnglish.App.ViewModels;
 
-public sealed record ProviderOption(AiProvider Provider, string Label);
 
 // One entry of the model picker; the tier label makes the fast, cheap models stand out.
 public sealed record ModelChoice(string Id, string TierLabel)
@@ -39,14 +38,14 @@ public sealed partial class ProviderRowViewModel : ObservableObject
         Endpoint = setting.Endpoint ?? string.Empty;
         Model = setting.Model;
         RefreshKeyState();
-        _ = LoadModelsAsync();
+        LoadModelsAsync().Forget();
     }
 
     public static ProviderRowViewModel CreateDefault(IModelCatalog catalog, DpapiKeyStore keys) =>
         new(new ProviderSetting { Provider = AiProvider.Anthropic, Model = DefaultClaudeModel }, catalog, keys);
 
-    public static IReadOnlyList<ProviderOption> Options { get; } =
-        Enum.GetValues<AiProvider>().Select(p => new ProviderOption(p, Texts.Provider(p))).ToList();
+    public static IReadOnlyList<ChoiceItem> Options { get; } =
+        Enum.GetValues<AiProvider>().Select(p => (ChoiceItem)new Choice<AiProvider>(p, Texts.Provider(p))).ToList();
 
     public ObservableCollection<ModelChoice> Models { get; } = [];
 
@@ -91,24 +90,24 @@ public sealed partial class ProviderRowViewModel : ObservableObject
     public string ModelDescription => ModelsMessage.Length > 0 ? ModelsMessage : (TypesModel ? Texts.ModelTypedHint : Texts.ModelPickHint);
 
     // One line under the provider name: which model, and whether it can be used yet.
-    public string Summary => string.Join(" · ", new[] { Model, KeyStatus }.Where(s => s.Length > 0));
+    public string Summary => Texts.JoinPairs(new[] { Model, KeyStatus }.Where(s => s.Length > 0));
 
     private string KeyStatus => !NeedsKey ? Texts.ProviderRunsLocally : HasStoredKey ? Texts.ProviderKeySaved : Texts.ProviderKeyMissing;
 
     public int ProviderIndex
     {
-        get => (int)Provider;
+        get => Choices.IndexOf(Options, Provider);
         set
         {
-            if (value >= 0 && value != (int)Provider)
+            if (Choices.ValueAt(Options, value, Provider) is AiProvider chosen && chosen != Provider)
             {
-                Provider = (AiProvider)value;
+                Provider = chosen;
                 Model = Provider == AiProvider.Anthropic ? DefaultClaudeModel : string.Empty;
                 IsChangingKey = false;
                 NewKey = string.Empty;
                 RefreshKeyState();
                 OnPropertyChanged();
-                _ = LoadModelsAsync();
+                LoadModelsAsync().Forget();
             }
         }
     }
@@ -162,7 +161,7 @@ public sealed partial class ProviderRowViewModel : ObservableObject
             RefreshKeyState();
             if (CanRefreshModels)
             {
-                _ = LoadModelsAsync();
+                LoadModelsAsync().Forget();
             }
         }
     }

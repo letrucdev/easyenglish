@@ -1,11 +1,11 @@
+using EasyEnglish.App.Infrastructure;
 using EasyEnglish.App.ViewModels;
 
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.UI.Xaml.Controls;
 
 namespace EasyEnglish.App.Pages;
 
-public sealed partial class OnboardingPage : Page
+public sealed partial class OnboardingPage : ResponsivePage
 {
     public OnboardingPage()
     {

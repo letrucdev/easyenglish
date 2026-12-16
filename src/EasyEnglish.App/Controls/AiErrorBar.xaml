@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="EasyEnglish.App.Controls.AiErrorBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:infra="using:EasyEnglish.App.Infrastructure">
+
+    <InfoBar Severity="Warning" IsClosable="False" IsOpen="{x:Bind infra:Ui.HasText(Message), Mode=OneWay}" Message="{x:Bind Message, Mode=OneWay}">
+        <InfoBar.ActionButton>
+            <Button x:Uid="RetryButton" Command="{x:Bind RetryCommand, Mode=OneWay}" />
+        </InfoBar.ActionButton>
+    </InfoBar>
+</UserControl>

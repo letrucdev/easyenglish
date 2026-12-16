@@ -7,26 +7,27 @@ using EasyEnglish.Core.Ai;
 
 namespace EasyEnglish.App.ViewModels;
 
-public sealed record LevelOption(CefrLevel Level, string Label);
+public enum OnboardingStep
+{
+    Level,
+    Ai,
+    Done,
+}
 
 public sealed partial class OnboardingViewModel(SettingsStore settings, AnalysisService analysis, IChatClientFactory clients, IModelCatalog catalog, DpapiKeyStore keys) : ObservableObject
 {
-    public const int LevelStep = 0;
-    public const int AiStep = 1;
-    public const int DoneStep = 2;
-
     public event EventHandler? Finished;
 
-    public static IReadOnlyList<LevelOption> Levels { get; } =
-        Enum.GetValues<CefrLevel>().Select(l => new LevelOption(l, Texts.Level(l))).ToList();
+    public static IReadOnlyList<ChoiceItem> Levels { get; } =
+        Enum.GetValues<CefrLevel>().Select(l => (ChoiceItem)new Choice<CefrLevel>(l, Texts.Level(l))).ToList();
 
     public ProviderRowViewModel Provider { get; } = ProviderRowViewModel.CreateDefault(catalog, keys);
 
     [ObservableProperty]
-    public partial int Step { get; set; }
+    public partial OnboardingStep Step { get; set; }
 
     [ObservableProperty]
-    public partial int LevelIndex { get; set; } = (int)settings.Current.Level;
+    public partial int LevelIndex { get; set; } = Choices.IndexOf(Levels, settings.Current.Level);
 
     [ObservableProperty]
     public partial bool Conversation { get; set; } = settings.Current.Goals.HasFlag(LearningGoals.Conversation);
@@ -46,34 +47,34 @@ public sealed partial class OnboardingViewModel(SettingsStore settings, Analysis
     [ObservableProperty]
     public partial bool IsTesting { get; set; }
 
-    public bool IsLevelStep => Step == LevelStep;
+    public bool IsLevelStep => Step == OnboardingStep.Level;
 
-    public bool IsAiStep => Step == AiStep;
+    public bool IsAiStep => Step == OnboardingStep.Ai;
 
-    public bool IsDoneStep => Step == DoneStep;
+    public bool IsDoneStep => Step == OnboardingStep.Done;
 
-    public bool CanGoBack => Step > LevelStep;
+    public bool CanGoBack => Step != OnboardingStep.Level;
 
     [RelayCommand]
     private void Next()
     {
-        if (Step == LevelStep)
+        if (Step == OnboardingStep.Level)
         {
             SaveProfile();
         }
-        else if (Step == AiStep)
+        else if (Step == OnboardingStep.Ai)
         {
             SaveProvider();
         }
 
-        Step = Math.Min(Step + 1, DoneStep);
+        Step = Step == OnboardingStep.Level ? OnboardingStep.Ai : OnboardingStep.Done;
     }
 
     [RelayCommand]
-    private void Skip() => Step = DoneStep;
+    private void Skip() => Step = OnboardingStep.Done;
 
     [RelayCommand]
-    private void Back() => Step = Math.Max(Step - 1, LevelStep);
+    private void Back() => Step = Step == OnboardingStep.Done ? OnboardingStep.Ai : OnboardingStep.Level;
 
     [RelayCommand]
     private async Task TestConnectionAsync()
@@ -81,9 +82,16 @@ public sealed partial class OnboardingViewModel(SettingsStore settings, Analysis
         SaveProvider();
         IsTesting = true;
         TestStatus = string.Empty;
-        AnalysisResult<Core.Ai.Analysis.ParagraphTranslation> result =
-            await analysis.TranslateParagraphAsync(Texts.ConnectionTestSample, new AnalysisOptions(ExplanationDepth.Standard, PrivateSource: false));
-        IsTesting = false;
+        AnalysisResult<Core.Ai.Analysis.ParagraphTranslation> result;
+        try
+        {
+            result = await analysis.TranslateParagraphAsync(Texts.ConnectionTestSample, new AnalysisOptions(ExplanationDepth.Standard, PrivateSource: false));
+        }
+        finally
+        {
+            IsTesting = false;
+        }
+
         TestStatus = result.Value is null ? Texts.AnalysisError(result.Status) : Texts.ConnectionOk(result.Value.Translation);
     }
 
@@ -94,7 +102,7 @@ public sealed partial class OnboardingViewModel(SettingsStore settings, Analysis
         Finished?.Invoke(this, EventArgs.Empty);
     }
 
-    partial void OnStepChanged(int value)
+    partial void OnStepChanged(OnboardingStep value)
     {
         OnPropertyChanged(nameof(IsLevelStep));
         OnPropertyChanged(nameof(IsAiStep));
@@ -104,14 +112,10 @@ public sealed partial class OnboardingViewModel(SettingsStore settings, Analysis
 
     private void SaveProfile()
     {
-        LearningGoals goals = LearningGoals.None;
-        goals |= Conversation ? LearningGoals.Conversation : LearningGoals.None;
-        goals |= WorkReading ? LearningGoals.WorkReading : LearningGoals.None;
-        goals |= Exams ? LearningGoals.Exams : LearningGoals.None;
-        goals |= Basics ? LearningGoals.Basics : LearningGoals.None;
+        LearningGoals goals = GoalChoices.Combine(Conversation, WorkReading, Exams, Basics);
         settings.Update(s =>
         {
-            s.Level = (CefrLevel)LevelIndex;
+            s.Level = Choices.ValueAt(Levels, LevelIndex, s.Level);
             s.Goals = goals;
         });
     }

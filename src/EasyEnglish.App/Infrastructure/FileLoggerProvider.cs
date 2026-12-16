@@ -7,6 +7,7 @@ namespace EasyEnglish.App.Infrastructure;
 // Microsoft.Extensions.Logging ships no file provider; this one appends warnings and errors for diagnosis.
 public sealed class FileLoggerProvider(string path) : ILoggerProvider
 {
+    private const string PreviousLogSuffix = ".old";
     private const long MaxBytes = 1_000_000;
     private readonly Lock gate = new();
 
@@ -28,7 +29,7 @@ public sealed class FileLoggerProvider(string path) : ILoggerProvider
 
             if (File.Exists(path) && new FileInfo(path).Length > MaxBytes)
             {
-                File.Move(path, path + ".old", overwrite: true);
+                File.Move(path, path + PreviousLogSuffix, overwrite: true);
             }
 
             File.AppendAllText(path, line + Environment.NewLine);

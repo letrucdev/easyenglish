@@ -14,8 +14,7 @@ public sealed class SpeechService : IDisposable
 
     private readonly SpeechSynthesizer synthesizer = new();
     private readonly MediaPlayer player = new();
-
-    public static bool HasVoice(Accent accent) => FindVoice(accent) is not null;
+    private MediaSource? current;
 
     // Returns false when no voice for the accent is installed, so the caller can tell the user how to add one.
     public async Task<bool> SpeakAsync(string text, Accent accent)
@@ -28,7 +27,10 @@ public sealed class SpeechService : IDisposable
 
         synthesizer.Voice = voice;
         SpeechSynthesisStream stream = await synthesizer.SynthesizeTextToStreamAsync(text);
-        player.Source = MediaSource.CreateFromStream(stream, stream.ContentType);
+        MediaSource next = MediaSource.CreateFromStream(stream, stream.ContentType);
+        player.Source = next;
+        current?.Dispose();
+        current = next;
         player.Play();
         return true;
     }
@@ -37,6 +39,7 @@ public sealed class SpeechService : IDisposable
     {
         synthesizer.Dispose();
         player.Dispose();
+        current?.Dispose();
     }
 
     private static VoiceInformation? FindVoice(Accent accent)

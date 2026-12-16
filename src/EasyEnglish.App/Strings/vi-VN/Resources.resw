@@ -81,7 +81,6 @@
   <data name="BackButton.Content"><value>Quay lại</value></data>
 
   <!-- Word popup -->
-  <data name="MeaningsLabel.Text"><value>NGHĨA</value></data>
   <data name="ContextLabel.Text"><value>TRONG CÂU BẠN ĐANG ĐỌC</value></data>
   <data name="HookLabel.Text"><value>MẸO NHỚ</value></data>
   <data name="SaveItemCheck.Content"><value>Lưu vào sổ tay để ôn</value></data>
@@ -123,7 +122,7 @@
   <data name="ErrorBudgetExceeded"><value>Đã chạm hạn mức chi tiêu AI tháng này. Tăng hạn mức trong Cài đặt hoặc dùng Ollama.</value></data>
   <data name="ErrorUnreachable"><value>Không kết nối được dịch vụ AI. Kiểm tra Ollama hoặc kết nối mạng.</value></data>
   <data name="ErrorFailed"><value>Dịch vụ AI chưa trả lời được. Thử lại sau giây lát.</value></data>
-  <data name="MissingVoice"><value>Máy chưa có giọng đọc tiếng Anh này. Thêm giọng trong Settings › Time &amp; language › Speech.</value></data>
+  <data name="MissingVoice"><value>Máy chưa có giọng đọc tiếng Anh này. Thêm giọng trong Cài đặt › Thời gian &amp; ngôn ngữ › Giọng nói.</value></data>
   <data name="SpendValue"><value>{0} USD</value></data>
   <data name="SpendWithLimit"><value>Tháng này đã dùng {0} / {1} USD</value></data>
   <data name="SpendIncludesUnknownPrices"><value>{0} (chưa tính các model chưa rõ giá)</value></data>
@@ -165,9 +164,6 @@
   <data name="GoalBasics.Content"><value>Học lại từ đầu</value></data>
   <data name="OnboardingAiTitle.Text"><value>Kết nối dịch vụ AI</value></data>
   <data name="OnboardingAiHint.Text"><value>Từ và cụm từ được tra bằng từ điển offline trên máy. AI chỉ được gọi khi bạn bấm nút AI để dịch câu, giải thích theo ngữ cảnh hoặc phân tích ngữ pháp. Khóa API được mã hóa và chỉ lưu trên máy này.</value></data>
-  <data name="ProviderBox.Header"><value>Dịch vụ</value></data>
-  <data name="EndpointBox.Header"><value>Địa chỉ máy chủ (không bắt buộc)</value></data>
-  <data name="ApiKeyBox.Header"><value>Khóa API</value></data>
   <data name="TestConnectionButton.Content"><value>Kiểm tra kết nối</value></data>
   <data name="OnboardingDoneTitle.Text"><value>Xong rồi. Thử ngay nhé</value></data>
   <data name="OnboardingDoneHint.Text"><value>Mở một trang tiếng Anh bất kỳ, bôi đen một từ rồi bấm nút dịch hiện cạnh con trỏ. EasyEnglish chạy ẩn ở khay hệ thống, góc dưới bên phải màn hình.</value></data>
@@ -181,8 +177,8 @@
   <data name="GroupCapture.Text"><value>Dịch khi bôi đen</value></data>
   <data name="TriggerCard.Header"><value>Cách mở popup dịch</value></data>
   <data name="TriggerCard.Description"><value>Chọn điều gì xảy ra sau khi bạn bôi đen văn bản ở ứng dụng khác</value></data>
-  <data name="TriggerButton.Content"><value>Hiện nút dịch nhỏ cạnh con trỏ, bấm để xem (khuyến nghị)</value></data>
-  <data name="TriggerAuto.Content"><value>Tự động hiện popup ngay sau khi bôi đen</value></data>
+  <data name="TriggerButton"><value>Hiện nút dịch nhỏ cạnh con trỏ, bấm để xem (khuyến nghị)</value></data>
+  <data name="TriggerAuto"><value>Tự động hiện popup ngay sau khi bôi đen</value></data>
   <data name="TriggerHotkey"><value>Chỉ mở khi nhấn phím tắt {0}</value></data>
   <data name="AutoPronounceCard.Header"><value>Tự động phát âm khi tra từ</value></data>
   <data name="AutoPronounceCard.Description"><value>Đọc to từ vừa tra bằng giọng mặc định</value></data>
@@ -193,8 +189,8 @@
   <data name="GoalsCard.Description"><value>Giúp AI chọn ví dụ sát với bạn</value></data>
   <data name="AccentCard.Header"><value>Giọng mặc định</value></data>
   <data name="AccentCard.Description"><value>Dùng khi tự phát âm. Popup luôn có cả hai nút US và UK</value></data>
-  <data name="AccentUs.Content"><value>Mỹ (US)</value></data>
-  <data name="AccentUk.Content"><value>Anh (UK)</value></data>
+  <data name="AccentUs"><value>Mỹ (US)</value></data>
+  <data name="AccentUk"><value>Anh (UK)</value></data>
   <data name="GroupAi.Text"><value>Nhà cung cấp AI</value></data>
   <data name="ProvidersCard.Header"><value>Dịch vụ dùng để dịch câu và phân tích ngữ pháp</value></data>
   <data name="ProvidersCard.Description"><value>Chỉ dùng khi bạn bấm nút AI trong popup. Dịch vụ mặc định được thử trước, lỗi thì chuyển sang dịch vụ tiếp theo.</value></data>
@@ -238,8 +234,8 @@
   <data name="DictionarySourceNote"><value>Từ điển offline: Wiktionary tiếng Việt</value></data>
   <data name="NotInDictionary"><value>Không có trong từ điển offline. Bấm nút AI bên dưới nếu muốn dịch.</value></data>
   <data name="PhraseNotInDictionary"><value>Cụm này không có trong từ điển offline. Nghĩa từng từ:</value></data>
-  <data name="LookingUpText.Text"><value>Đang tra từ điển…</value></data>
-  <data name="AskingAiText.Text"><value>AI đang trả lời…</value></data>
+  <data name="LookingUp"><value>Đang tra từ điển…</value></data>
+  <data name="AskingAi"><value>AI đang trả lời…</value></data>
   <data name="AskAiWordText.Text"><value>Giải thích theo ngữ cảnh bằng AI</value></data>
   <data name="AskAiSentenceText.Text"><value>Dịch và phân tích câu bằng AI</value></data>
   <data name="AskAiParagraphText.Text"><value>Dịch cả đoạn bằng AI</value></data>
@@ -354,7 +350,7 @@
   <data name="ClearFiltersButton.Content"><value>Xóa bộ lọc</value></data>
   <data name="NoSelectionState.Title"><value>Chưa chọn mục nào</value></data>
   <data name="NoSelectionState.Description"><value>Chọn một mục trong danh sách để xem nghĩa, lịch ôn và các câu đã gặp.</value></data>
-  <data name="BackToListText.Text"><value>Danh sách</value></data>
+  <data name="BackToListText.Text"><value>Quay lại danh sách</value></data>
   <data name="DeleteItemButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Xóa khỏi sổ tay</value></data>
   <data name="DeleteItemButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Xóa khỏi sổ tay</value></data>
   <data name="DeleteItemTitle"><value>Xóa “{0}” khỏi sổ tay?</value></data>
@@ -377,6 +373,8 @@
   <data name="ContextsSection.Text"><value>Gặp trong câu</value></data>
   <data name="NoContextsText.Text"><value>Chưa lưu câu nào.</value></data>
   <data name="Pair"><value>{0} · {1}</value></data>
+  <data name="NumberedLine"><value>{0}. {1}</value></data>
+  <data name="MeaningPair"><value>{0}; {1}</value></data>
 
   <!-- Review page -->
   <data name="ReviewTitle.Text"><value>Ôn tập</value></data>

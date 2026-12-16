@@ -46,7 +46,7 @@ public sealed partial class WordRowViewModel : ObservableObject
     {
         if (ready)
         {
-            _ = onToggle(this, value);
+            onToggle(this, value).Forget();
         }
     }
 }
@@ -59,18 +59,14 @@ public sealed partial class SentencePopupViewModel(
     AnalysisService analysis,
     NotebookService notebook,
     SpeechService speech,
-    SettingsStore settings) : ObservableObject
+    SettingsStore settings) : AiPopupViewModel(speech, settings)
 {
     private readonly SaveSlot sentenceSlot = new(notebook);
     private readonly SaveSlot structureSlot = new(notebook);
     private readonly SaveSlot grammarSlot = new(notebook);
     private readonly SaveSlot tensesSlot = new(notebook);
     private readonly Dictionary<WordRowViewModel, SaveSlot> wordSlots = [];
-    private PopupRequest? request;
     private SentenceAnalysis? result;
-    private ExplanationDepth depth = ExplanationDepth.Standard;
-
-    public event EventHandler? ContentChanged;
 
     public ObservableCollection<WordRowViewModel> Words { get; } = [];
 
@@ -90,27 +86,13 @@ public sealed partial class SentencePopupViewModel(
     public partial string Pattern { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string Footnote { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string ErrorMessage { get; set; } = string.Empty;
-
-    [ObservableProperty]
     public partial string SaveStatus { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial bool IsLookingUp { get; set; }
 
     [ObservableProperty]
-    public partial bool IsAskingAi { get; set; }
-
-    [ObservableProperty]
-    public partial bool HasResult { get; set; }
-
-    [ObservableProperty]
     public partial string WordsSource { get; set; } = string.Empty;
-
-    public bool CanAskAi => !IsAskingAi && !HasResult;
 
     [ObservableProperty]
     public partial bool SaveSentence { get; set; }
@@ -124,15 +106,16 @@ public sealed partial class SentencePopupViewModel(
     [ObservableProperty]
     public partial bool SaveTenses { get; set; }
 
+    public string ClipboardText => Translation.Length > 0 ? Translation : Sentence;
+
     public async Task LoadAsync(PopupRequest popupRequest)
     {
         ArgumentNullException.ThrowIfNull(popupRequest);
-        request = popupRequest;
-        depth = ExplanationDepth.Standard;
+        Request = popupRequest;
         Sentence = popupRequest.Text;
         SaveSentence = SaveStructure = SaveGrammar = SaveTenses = false;
-        SaveStatus = ErrorMessage = Translation = Pattern = Footnote = string.Empty;
-        HasResult = false;
+        SaveStatus = Translation = Pattern = string.Empty;
+        ResetAi();
         result = null;
         Words.Clear();
         wordSlots.Clear();
@@ -142,75 +125,10 @@ public sealed partial class SentencePopupViewModel(
         await LookUpWordsAsync();
     }
 
-    public string ClipboardText => Translation.Length > 0 ? Translation : Sentence;
-
-    [RelayCommand]
-    private Task AskAiAsync() => AnalyzeAsync();
-
-    [RelayCommand]
-    private Task SimplerAsync() => ReanalyzeAsync(ExplanationDepth.Simpler);
-
-    [RelayCommand]
-    private Task MoreDetailAsync() => ReanalyzeAsync(ExplanationDepth.MoreDetail);
-
-    [RelayCommand]
-    private Task RetryAsync() => AnalyzeAsync();
-
-    [RelayCommand]
-    private async Task SpeakSentenceAsync()
+    protected override async Task AnalyzeAsync()
     {
-        if (!await speech.SpeakAsync(Sentence, settings.Current.DefaultAccent))
+        if (await AskAsync<SentenceAnalysis>((text, options) => analysis.AnalyzeSentenceAsync(text, options)) is not { Value: SentenceAnalysis value })
         {
-            ErrorMessage = Texts.MissingVoice;
-        }
-    }
-
-    partial void OnSaveSentenceChanged(bool value) => _ = ToggleAsync(sentenceSlot, value, SentenceEntries);
-
-    partial void OnSaveStructureChanged(bool value) => _ = ToggleAsync(structureSlot, value, StructureEntries);
-
-    partial void OnSaveGrammarChanged(bool value) => _ = ToggleAsync(grammarSlot, value, GrammarEntries);
-
-    partial void OnSaveTensesChanged(bool value) => _ = ToggleAsync(tensesSlot, value, TenseEntries);
-
-    partial void OnIsAskingAiChanged(bool value) => OnPropertyChanged(nameof(CanAskAi));
-
-    partial void OnHasResultChanged(bool value) => OnPropertyChanged(nameof(CanAskAi));
-
-    private async Task LookUpWordsAsync()
-    {
-        IsLookingUp = true;
-        ContentChanged?.Invoke(this, EventArgs.Empty);
-        IReadOnlyList<DictionaryWord> words = await dictionary.LookupWordsAsync(Sentence);
-        IsLookingUp = false;
-        FillWords(words.Select(w => new WordMeaning(w.Text, w.Headword, w.Meaning, w.PartOfSpeech.ToLowerInvariant())));
-        WordsSource = dictionary.IsAvailable ? Texts.DictionarySourceNote : Texts.DictionaryMissing;
-        ContentChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    private async Task ReanalyzeAsync(ExplanationDepth newDepth)
-    {
-        depth = newDepth;
-        await AnalyzeAsync();
-    }
-
-    private async Task AnalyzeAsync()
-    {
-        if (request is null)
-        {
-            return;
-        }
-
-        IsAskingAi = true;
-        ErrorMessage = string.Empty;
-        ContentChanged?.Invoke(this, EventArgs.Empty);
-        AnalysisResult<SentenceAnalysis> response = await analysis.AnalyzeSentenceAsync(request.Text, new AnalysisOptions(depth, request.PrivateSource));
-        IsAskingAi = false;
-
-        if (response.Value is not SentenceAnalysis value)
-        {
-            ErrorMessage = Texts.AnalysisError(response.Status);
-            ContentChanged?.Invoke(this, EventArgs.Empty);
             return;
         }
 
@@ -219,17 +137,37 @@ public sealed partial class SentencePopupViewModel(
         Pattern = value.Structure.Pattern;
         FillWords(value.Words);
         WordsSource = string.Empty;
-        Fill(Segments, value.Structure.Segments.Select(s => new SegmentRow(s.Text, s.Role, Texts.Role(s.Role))));
-        Fill(Grammar, value.Grammar);
-        Fill(Tenses, value.Tenses);
-        Footnote = $"{Texts.LevelNote(settings.Current.Level)} · {(response.FromCache ? Texts.FromCacheNote : Texts.ProviderNote(Texts.ProviderAndModel(response.Provider!)))}";
-        HasResult = true;
-        if (request.AutoSave)
+        Segments.Fill(value.Structure.Segments.Select(s => new SegmentRow(s.Text, s.Role, Texts.Role(s.Role))));
+        Grammar.Fill(value.Grammar);
+        Tenses.Fill(value.Tenses);
+        if (Request?.AutoSave == true)
         {
             SaveSentence = true;
         }
 
-        ContentChanged?.Invoke(this, EventArgs.Empty);
+        RaiseContentChanged();
+    }
+
+    [RelayCommand]
+    private Task SpeakSentenceAsync() => SpeakAsync(Sentence, Settings.Current.DefaultAccent);
+
+    partial void OnSaveSentenceChanged(bool value) => ToggleAsync(sentenceSlot, value, SentenceEntries).Forget();
+
+    partial void OnSaveStructureChanged(bool value) => ToggleAsync(structureSlot, value, StructureEntries).Forget();
+
+    partial void OnSaveGrammarChanged(bool value) => ToggleAsync(grammarSlot, value, GrammarEntries).Forget();
+
+    partial void OnSaveTensesChanged(bool value) => ToggleAsync(tensesSlot, value, TenseEntries).Forget();
+
+    private async Task LookUpWordsAsync()
+    {
+        IsLookingUp = true;
+        RaiseContentChanged();
+        IReadOnlyList<DictionaryWord> words = await dictionary.LookupWordsAsync(Sentence);
+        IsLookingUp = false;
+        FillWords(words.Select(w => new WordMeaning(w.Text, w.Headword, w.Meaning, w.PartOfSpeech.ToLowerInvariant())));
+        WordsSource = dictionary.IsAvailable ? Texts.DictionarySourceNote : Texts.DictionaryMissing;
+        RaiseContentChanged();
     }
 
     private async Task ToggleWordAsync(WordRowViewModel row, bool save)
@@ -240,7 +178,7 @@ public sealed partial class SentencePopupViewModel(
             wordSlots[row] = slot;
         }
 
-        await ToggleAsync(slot, save, () => [new NotebookEntry(KindOf(row.Lemma), row.Lemma, row.Meaning, null, Context(row.Text))]);
+        await ToggleAsync(slot, save, () => [new NotebookEntry(ItemKinds.ForTerm(row.Lemma), row.Lemma, row.Meaning, null, Context(row.Text))]);
     }
 
     private async Task ToggleAsync(SaveSlot slot, bool save, Func<IEnumerable<NotebookEntry>> entries)
@@ -297,16 +235,5 @@ public sealed partial class SentencePopupViewModel(
     private IEnumerable<NotebookEntry> TenseEntries() =>
         result!.Tenses.Select(t => new NotebookEntry(ItemKind.Tense, t.TenseName, t.Explanation, null, Context(t.VerbPhrase)));
 
-    private EntryContext Context(string? surfaceForm) => new(Sentence, surfaceForm, request?.ProcessName);
-
-    private static ItemKind KindOf(string lemma) => lemma.Trim().Contains(' ', StringComparison.Ordinal) ? ItemKind.Phrase : ItemKind.Word;
-
-    private static void Fill<T>(ObservableCollection<T> target, IEnumerable<T> items)
-    {
-        target.Clear();
-        foreach (T item in items)
-        {
-            target.Add(item);
-        }
-    }
+    private EntryContext Context(string? surfaceForm) => new(Sentence, surfaceForm, Request?.ProcessName);
 }

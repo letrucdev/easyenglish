@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="EasyEnglish.App.Popup.PopupWindowButtons"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <StackPanel Orientation="Horizontal" Spacing="4">
+        <ToggleButton x:Name="PinButton" x:Uid="PinButton" Style="{StaticResource PopupToggleButtonStyle}" Click="OnPinClick" AutomationProperties.AutomationId="PopupPinButton">
+            <FontIcon Glyph="&#xE718;" Style="{StaticResource SmallIconStyle}" />
+        </ToggleButton>
+        <Button x:Uid="CopyButton" Style="{StaticResource PopupIconButtonStyle}" Click="OnCopyClick" AutomationProperties.AutomationId="PopupCopyButton">
+            <FontIcon Glyph="&#xE8C8;" Style="{StaticResource SmallIconStyle}" />
+        </Button>
+        <Button x:Uid="CloseButton" Style="{StaticResource PopupIconButtonStyle}" Click="OnCloseClick" AutomationProperties.AutomationId="PopupCloseButton">
+            <FontIcon Glyph="&#xE711;" Style="{StaticResource SmallIconStyle}" />
+        </Button>
+    </StackPanel>
+</UserControl>
