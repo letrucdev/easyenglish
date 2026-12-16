@@ -35,12 +35,12 @@
             PaneDisplayMode="Auto"
             SelectionChanged="OnNavigationSelectionChanged">
             <NavigationView.MenuItems>
-                <NavigationViewItem x:Name="HomeItem" x:Uid="NavHome" Tag="Home">
+                <NavigationViewItem x:Name="HomeItem" AutomationProperties.AutomationId="HomeItem" x:Uid="NavHome">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE80F;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="ReviewItem" x:Uid="NavReview" Tag="Review">
+                <NavigationViewItem x:Name="ReviewItem" AutomationProperties.AutomationId="ReviewItem" x:Uid="NavReview">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8EE;" />
                     </NavigationViewItem.Icon>
@@ -48,14 +48,14 @@
                         <InfoBadge x:Name="DueBadge" Visibility="Collapsed" />
                     </NavigationViewItem.InfoBadge>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="NotebookItem" x:Uid="NavNotebook" Tag="Notebook">
+                <NavigationViewItem x:Name="NotebookItem" AutomationProperties.AutomationId="NotebookItem" x:Uid="NavNotebook">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8F1;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
-                <NavigationViewItem x:Name="SettingsItem" x:Uid="NavSettings" Tag="Settings">
+                <NavigationViewItem x:Name="SettingsItem" AutomationProperties.AutomationId="SettingsItem" x:Uid="NavSettings">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE713;" />
                     </NavigationViewItem.Icon>

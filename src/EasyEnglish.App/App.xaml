@@ -65,6 +65,15 @@
             <Style x:Key="IconStyle" TargetType="FontIcon">
                 <Setter Property="FontSize" Value="16" />
             </Style>
+            <Style x:Key="TinyIconStyle" TargetType="FontIcon">
+                <Setter Property="FontSize" Value="12" />
+            </Style>
+            <Style x:Key="LargeIconStyle" TargetType="FontIcon">
+                <Setter Property="FontSize" Value="20" />
+            </Style>
+            <Style x:Key="HeroIconStyle" TargetType="FontIcon">
+                <Setter Property="FontSize" Value="40" />
+            </Style>
             <Style x:Key="SmallIconStyle" TargetType="FontIcon">
                 <Setter Property="FontSize" Value="14" />
             </Style>
@@ -77,7 +86,7 @@
             </Style>
             <Style x:Key="PopupTextButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
                 <Setter Property="MinHeight" Value="28" />
-                <Setter Property="Padding" Value="10,2" />
+                <Setter Property="Padding" Value="12,4" />
                 <Setter Property="Background" Value="{ThemeResource SubtleFillColorTransparentBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource SubtleFillColorTransparentBrush}" />
             </Style>
@@ -89,21 +98,29 @@
                 <Setter Property="BorderBrush" Value="{ThemeResource SubtleFillColorTransparentBrush}" />
             </Style>
             <Style x:Key="PillBorderStyle" TargetType="Border">
-                <Setter Property="Padding" Value="8,1" />
-                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Padding" Value="8,4" />
+                <Setter Property="CornerRadius" Value="12" />
                 <Setter Property="Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
             </Style>
+            <Thickness x:Key="CardPadding">16,12</Thickness>
             <Style x:Key="CardBorderStyle" TargetType="Border">
-                <Setter Property="Padding" Value="16,14" />
-                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="{StaticResource CardPadding}" />
+                <Setter Property="CornerRadius" Value="{ThemeResource OverlayCornerRadius}" />
                 <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
             </Style>
+            <!-- Larger cards for the main content of Home and Review. -->
+            <Style x:Key="ContentCardBorderStyle" TargetType="Border" BasedOn="{StaticResource CardBorderStyle}">
+                <Setter Property="Padding" Value="20,16" />
+            </Style>
+            <Style x:Key="ReviewCardBorderStyle" TargetType="Border" BasedOn="{StaticResource CardBorderStyle}">
+                <Setter Property="Padding" Value="24,20" />
+            </Style>
             <!-- "Often forgotten" tag (D22): the critical colours of the system, readable in light, dark and high contrast. -->
             <Style x:Key="LeechPillStyle" TargetType="Border">
-                <Setter Property="Padding" Value="8,1" />
-                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Padding" Value="8,4" />
+                <Setter Property="CornerRadius" Value="12" />
                 <Setter Property="Background" Value="{ThemeResource SystemFillColorCriticalBackgroundBrush}" />
             </Style>
             <Style x:Key="LeechTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
@@ -113,7 +130,7 @@
                 <Setter Property="TextWrapping" Value="Wrap" />
             </Style>
             <Style x:Key="QuoteBorderStyle" TargetType="Border">
-                <Setter Property="Padding" Value="12,10" />
+                <Setter Property="Padding" Value="12,8" />
                 <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
                 <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
             </Style>

@@ -77,9 +77,9 @@
                     </Grid.ColumnDefinitions>
                     <ComboBox x:Uid="KindFilter" HorizontalAlignment="Stretch" ItemsSource="{x:Bind vm:NotebookViewModel.KindFilters}"
                               SelectedIndex="{x:Bind ViewModel.KindIndex, Mode=TwoWay}" />
-                    <ToggleButton Grid.Column="1" IsChecked="{x:Bind ViewModel.OnlyLeeches, Mode=TwoWay}">
+                    <ToggleButton x:Uid="OnlyLeechesToggle" AutomationProperties.AutomationId="OnlyLeechesToggle" Grid.Column="1" IsChecked="{x:Bind ViewModel.OnlyLeeches, Mode=TwoWay}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE7BA;" FontSize="14" />
+                            <FontIcon Glyph="&#xE7BA;" Style="{StaticResource SmallIconStyle}" />
                             <TextBlock x:Uid="OnlyLeechesText" />
                         </StackPanel>
                     </ToggleButton>
@@ -128,7 +128,7 @@
                             <StackPanel x:Name="DetailContent" Padding="24,20,24,24" Spacing="12">
                                 <Button x:Name="BackButton" x:Uid="BackToListButton" Style="{StaticResource PopupTextButtonStyle}" Padding="8,4" Margin="-8,0,0,0" Visibility="Collapsed" Click="OnBackClick">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xE72B;" FontSize="14" />
+                                        <FontIcon Glyph="&#xE72B;" Style="{StaticResource SmallIconStyle}" />
                                         <TextBlock x:Uid="BackToListText" />
                                     </StackPanel>
                                 </Button>
@@ -142,10 +142,10 @@
                                     <TextBlock Text="{x:Bind ViewModel.DetailTerm}" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                                     <Button x:Uid="SpeakButton" Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource PopupIconButtonStyle}"
                                             Command="{x:Bind ViewModel.SpeakCommand}" Visibility="{x:Bind infra:Ui.Show(ViewModel.CanSpeak)}">
-                                        <FontIcon Glyph="&#xE767;" FontSize="16" />
+                                        <FontIcon Glyph="&#xE767;" Style="{StaticResource IconStyle}" />
                                     </Button>
-                                    <Button x:Uid="DeleteItemButton" Grid.Column="2" VerticalAlignment="Top" Style="{StaticResource PopupIconButtonStyle}" Click="OnDeleteClick">
-                                        <FontIcon Glyph="&#xE74D;" FontSize="16" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                                    <Button x:Uid="DeleteItemButton" AutomationProperties.AutomationId="DeleteItemButton" Grid.Column="2" VerticalAlignment="Top" Style="{StaticResource PopupIconButtonStyle}" Click="OnDeleteClick">
+                                        <FontIcon Glyph="&#xE74D;" Style="{StaticResource IconStyle}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
                                     </Button>
                                 </Grid>
 
@@ -167,7 +167,7 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBox x:Uid="MeaningBox" Text="{x:Bind ViewModel.EditableMeaning, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" MaxLength="{x:Bind vm:NotebookViewModel.MeaningMaxLength}" />
-                                    <Button x:Uid="SaveMeaningButton" Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource AccentButtonStyle}"
+                                    <Button x:Uid="SaveMeaningButton" AutomationProperties.AutomationId="SaveMeaningButton" Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource AccentButtonStyle}"
                                             Command="{x:Bind ViewModel.SaveMeaningCommand}" IsEnabled="{x:Bind ViewModel.CanSaveMeaning}" />
                                 </Grid>
                                 <TextBlock Text="{x:Bind ViewModel.MeaningStatus}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.MeaningStatus)}" />
@@ -204,9 +204,9 @@
                                         </ItemsRepeater>
                                         <!-- D56, D82: a new hook from a new angle is offered for items tagged "Often forgotten". -->
                                         <StackPanel Orientation="Horizontal" Spacing="12" Visibility="{x:Bind infra:Ui.Show(ViewModel.DetailIsLeech)}">
-                                            <Button Command="{x:Bind ViewModel.GenerateHookCommand}" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsGeneratingHook)}">
+                                            <Button x:Uid="NewHookButton" AutomationProperties.AutomationId="NewHookButton" Command="{x:Bind ViewModel.GenerateHookCommand}" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsGeneratingHook)}">
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                                    <FontIcon Glyph="&#xE945;" FontSize="14" />
+                                                    <FontIcon Glyph="&#xE945;" Style="{StaticResource SmallIconStyle}" />
                                                     <TextBlock x:Uid="NewHookText" />
                                                 </StackPanel>
                                             </Button>

@@ -22,7 +22,7 @@ public sealed partial class HomePage : ResponsivePage
     {
         base.OnNavigatedTo(e);
         await ViewModel.RefreshAsync();
-        await App.RefreshDueCountAsync();
+        await App.Services.GetRequiredService<DueCount>().RefreshAsync();
     }
 
     private void OnOpenSettingsClick(object sender, RoutedEventArgs e) => App.ShowMainWindow(typeof(SettingsPage));

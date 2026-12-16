@@ -29,7 +29,7 @@ Product decisions are recorded in [docs/decisions.md](docs/decisions.md); the cu
 ## Build, run and test
 
 ```powershell
-.\tools\build-dictionary.ps1                       # once: downloads and builds the offline dictionary (16 MB)
+.\tools\build-dictionary.ps1                       # once, and again when the dictionary format changes (16 MB)
 dotnet build EasyEnglish.slnx -p:Platform=x64      # never AnyCPU for the app
 winapp run src\EasyEnglish.App\EasyEnglish.App.csproj --detach   # packaged run with MSIX identity
 dotnet test tests\EasyEnglish.Core.Tests
@@ -62,4 +62,5 @@ Everything stays on this computer, in the app's package folder
 Settings > Data exports the notebook, its review schedule and history to a JSON file you choose.
 
 Words are looked up in the offline dictionary on this computer. Selected text is sent to an AI provider only when you press an AI button in a popup. Password managers and password fields are never
-read; apps you mark as private are analysed only by a local Ollama.
+read; apps you mark as private, and apps whose name cannot be read, are analysed only by an Ollama server on this
+computer, never by an Ollama cloud model. An endpoint on another computer must use `https`.

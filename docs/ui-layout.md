@@ -15,7 +15,8 @@ looking, using the checklist at the end.
   `ScrollViewer` can place it from its desired width and cut it off. To cap a field's width, give it a Grid column
   or a fixed `Width` with an explicit `HorizontalAlignment`.
 - Deliberate exceptions (onboarding, the empty-state control) carry `<!-- layout-exception: why -->` within three lines
-  above the `MaxWidth`.
+  above the `MaxWidth`. The comment excuses that `MaxWidth` only: an excepted page still has a narrow layout and
+  the shared padding (rules 2 and 3).
 
 ## 2. Every page has a narrow layout
 
@@ -49,7 +50,10 @@ looking, using the checklist at the end.
 - The control area of a `SettingsCard` holds a single control (or a button with its icon). Secondary information,
   such as the amount already spent, goes into the card's `Description`. The card then puts the control on the right
   edge when wide and under the header when narrow; a stack of controls of different widths drifts instead.
-- Value controls (ComboBox, NumberBox, Slider) are 200 px wide, so their edges line up from card to card.
+- Value controls (ComboBox, NumberBox, Slider) are 200 px wide, so their edges line up from card to card. The
+  provider and model pickers and the endpoint box are 320 px, because model ids and addresses are long (D79).
+- The fields of a provider row are one control each but compound: the saved key with Change and Remove (D45) and
+  the model picker with its reload button (D48). They live in `Controls/` and are the same in onboarding and Settings.
 
 ## 6. One empty state at a time
 

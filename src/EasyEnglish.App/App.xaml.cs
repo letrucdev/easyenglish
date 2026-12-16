@@ -51,14 +51,6 @@ public partial class App : Application
 
     public static void FinishOnboarding() => ShowMainWindow(typeof(HomePage));
 
-    // Updates the count of items to review on the navigation badge and in the tray (D25).
-    public static async Task RefreshDueCountAsync()
-    {
-        ReviewCounts counts = await Services.GetRequiredService<ReviewService>().GetCountsAsync();
-        mainWindow?.SetDueCount(counts.Total);
-        Services.GetRequiredService<TrayIconHost>().SetDueCount(counts.Total);
-    }
-
     public static void ExitApp()
     {
         Services.GetRequiredService<TrayIconHost>().Dispose();
@@ -78,7 +70,7 @@ public partial class App : Application
 
         DispatcherQueue dispatcher = DispatcherQueue.GetForCurrentThread();
         Services.GetRequiredService<TrayIconHost>().Create();
-        await RefreshDueCountAsync();
+        await Services.GetRequiredService<DueCount>().RefreshAsync();
         Services.GetRequiredService<PopupCoordinator>().Start();
         await Services.GetRequiredService<SelectionCaptureService>().StartAsync(dispatcher);
 
@@ -128,6 +120,7 @@ public partial class App : Application
         services.AddSingleton<SelectionCaptureService>();
         services.AddSingleton<SpeechService>();
         services.AddSingleton<PopupCoordinator>();
+        services.AddSingleton<DueCount>();
         services.AddSingleton<TrayIconHost>();
         services.AddSingleton<ReminderStateStore>();
         services.AddSingleton<ReviewNotifications>();

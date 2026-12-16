@@ -10,7 +10,7 @@
     <!-- layout-exception: an empty state is centred where it stands and keeps its text to a readable width.
          One message in place of content that is not there: an icon, a title, a hint and at most one action. -->
     <StackPanel MaxWidth="400" Spacing="8" Padding="8,24">
-        <FontIcon Glyph="{x:Bind Glyph, Mode=OneWay}" FontSize="40" HorizontalAlignment="Center" Margin="0,0,0,8"
+        <FontIcon Glyph="{x:Bind Glyph, Mode=OneWay}" Style="{StaticResource HeroIconStyle}" HorizontalAlignment="Center" Margin="0,0,0,8"
                   Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
         <TextBlock Text="{x:Bind Title, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" TextAlignment="Center" TextWrapping="Wrap"
                    Visibility="{x:Bind infra:Ui.ShowText(Title), Mode=OneWay}" />

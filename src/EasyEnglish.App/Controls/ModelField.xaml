@@ -31,10 +31,10 @@
         </ComboBox>
         <TextBox x:Uid="OllamaModelBox" Width="320" Text="{x:Bind Row.Model, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}"
                  Visibility="{x:Bind infra:Ui.Show(Row.TypesModel), FallbackValue=Collapsed}" />
-        <ProgressRing Grid.Column="1" Margin="10,0,4,0" IsActive="{x:Bind Row.IsLoadingModels, FallbackValue=False}" Visibility="{x:Bind infra:Ui.Show(Row.IsLoadingModels), FallbackValue=Collapsed}" Width="18" Height="18" />
+        <ProgressRing Grid.Column="1" Margin="8,0,4,0" IsActive="{x:Bind Row.IsLoadingModels, FallbackValue=False}" Visibility="{x:Bind infra:Ui.Show(Row.IsLoadingModels), FallbackValue=Collapsed}" Width="16" Height="16" />
         <Button x:Uid="RefreshModelsButton" Grid.Column="1" Margin="4,0,0,0" Style="{StaticResource PopupIconButtonStyle}" Command="{x:Bind Row.RefreshModelsCommand, FallbackValue={x:Null}}"
                 Visibility="{x:Bind infra:Ui.Show(Row.ShowsRefreshModels), FallbackValue=Collapsed}">
-            <FontIcon Glyph="&#xE72C;" FontSize="14" />
+            <FontIcon Glyph="&#xE72C;" Style="{StaticResource SmallIconStyle}" />
         </Button>
     </Grid>
 </UserControl>

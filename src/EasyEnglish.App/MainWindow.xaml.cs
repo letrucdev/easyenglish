@@ -1,6 +1,7 @@
 using EasyEnglish.App.Infrastructure;
 using EasyEnglish.App.Pages;
 
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -19,23 +20,21 @@ public sealed partial class MainWindow : Window
     private const double MinWidthDip = 420;
     private const double MinHeightDip = 480;
 
-    private static readonly Dictionary<string, Type> Pages = new(StringComparer.Ordinal)
-    {
-        ["Home"] = typeof(HomePage),
-        ["Review"] = typeof(ReviewPage),
-        ["Notebook"] = typeof(NotebookPage),
-        ["Settings"] = typeof(SettingsPage),
-    };
-
+    private readonly Dictionary<NavigationViewItem, Type> pages;
     private object? pendingParameter;
 
     public MainWindow()
     {
         InitializeComponent();
+        pages = new() { [HomeItem] = typeof(HomePage), [ReviewItem] = typeof(ReviewPage), [NotebookItem] = typeof(NotebookPage), [SettingsItem] = typeof(SettingsPage) };
         Title = Texts.AppDisplayName;
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppWindow.SetIcon(AppPaths.AppIconFile);
+
+        DueCount dueCount = App.Services.GetRequiredService<DueCount>();
+        SetDueCount(dueCount.Current);
+        dueCount.Changed += (_, count) => SetDueCount(count);
 
         double scale = WindowStyling.Scale(this);
         AppWindow.Resize(new SizeInt32((int)(WidthDip * scale), (int)(HeightDip * scale)));
@@ -76,7 +75,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    public void SetDueCount(int count)
+    private void SetDueCount(int count)
     {
         DueBadge.Value = count;
         DueBadge.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -84,16 +83,11 @@ public sealed partial class MainWindow : Window
 
     private void OnPaneToggleRequested(TitleBar sender, object args) => Navigation.IsPaneOpen = !Navigation.IsPaneOpen;
 
-    private NavigationViewItem ItemFor(Type page) =>
-        page == typeof(SettingsPage) ? SettingsItem
-        : page == typeof(ReviewPage) ? ReviewItem
-        : page == typeof(NotebookPage) ? NotebookItem
-        : HomeItem;
+    private NavigationViewItem ItemFor(Type page) => pages.FirstOrDefault(p => p.Value == page).Key ?? HomeItem;
 
     private void OnNavigationSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
-        string tag = (args.SelectedItem as NavigationViewItem)?.Tag as string ?? "Home";
-        Type page = Pages.GetValueOrDefault(tag, typeof(HomePage));
+        Type page = args.SelectedItem is NavigationViewItem item ? pages.GetValueOrDefault(item, typeof(HomePage)) : typeof(HomePage);
         object? parameter = pendingParameter;
         pendingParameter = null;
         if (ContentFrame.CurrentSourcePageType != page || parameter is not null)

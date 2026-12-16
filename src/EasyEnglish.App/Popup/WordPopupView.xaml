@@ -111,7 +111,7 @@
         <InfoBar Severity="Informational" IsClosable="False" IsOpen="{x:Bind infra:Ui.HasText(ViewModel.ExistingNotice), Mode=OneWay}" Message="{x:Bind ViewModel.ExistingNotice, Mode=OneWay}" />
 
         <StackPanel Spacing="4" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0" Visibility="{x:Bind infra:Ui.Show(ViewModel.CanSave), Mode=OneWay}">
-            <CheckBox x:Uid="SaveItemCheck" IsChecked="{x:Bind ViewModel.SaveItem, Mode=TwoWay}" />
+            <CheckBox x:Uid="SaveItemCheck" AutomationProperties.AutomationId="SaveItemCheck" IsChecked="{x:Bind ViewModel.SaveItem, Mode=TwoWay}" />
             <CheckBox x:Uid="SaveContextCheck" IsChecked="{x:Bind ViewModel.SaveContext, Mode=TwoWay}" Margin="28,0,0,0"
                       Visibility="{x:Bind infra:Ui.ShowText(ViewModel.ContextSentence), Mode=OneWay}" />
             <TextBlock Text="{x:Bind ViewModel.SaveStatus, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource SystemFillColorSuccessBrush}"

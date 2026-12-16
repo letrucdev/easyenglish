@@ -65,26 +65,27 @@ public sealed partial class SettingsPage : ResponsivePage
         }
     }
 
-    private async void OnRemovePrivateAppClick(object sender, RoutedEventArgs e) =>
-        await RemoveAppAsync(sender, Texts.RemovePrivateAppQuestion, ViewModel.RemovePrivateAppCommand.Execute);
-
-    private async void OnRemoveExcludedAppClick(object sender, RoutedEventArgs e) =>
-        await RemoveAppAsync(sender, Texts.RemoveExcludedAppQuestion, ViewModel.RemoveExcludedAppCommand.Execute);
-
-    private async void OnClearCacheClick(object sender, RoutedEventArgs e)
+    // One row template serves both app lists (D49); the list that holds the row decides the question and the removal.
+    private async void OnRemoveAppClick(object sender, RoutedEventArgs e)
     {
-        if (await Confirmation.AskAsync(XamlRoot, Texts.ClearCacheTitle, Texts.ClearCacheQuestion, Texts.ClearCacheConfirm))
+        if (((FrameworkElement)sender).Tag is not AppRowViewModel app)
         {
-            await ViewModel.ClearCacheCommand.ExecuteAsync(null);
+            return;
+        }
+
+        bool isPrivate = ViewModel.PrivateApps.Contains(app);
+        string question = isPrivate ? Texts.RemovePrivateAppQuestion : Texts.RemoveExcludedAppQuestion;
+        if (await Confirmation.AskAsync(XamlRoot, Texts.RemoveAppTitle(app.DisplayName), question, Texts.RemoveAppConfirm))
+        {
+            (isPrivate ? ViewModel.RemovePrivateAppCommand : ViewModel.RemoveExcludedAppCommand).Execute(app);
         }
     }
 
-    private async Task RemoveAppAsync(object sender, string question, Action<AppRowViewModel> remove)
+    private async void OnClearCacheClick(object sender, RoutedEventArgs e)
     {
-        if (((FrameworkElement)sender).Tag is AppRowViewModel app
-            && await Confirmation.AskAsync(XamlRoot, Texts.RemoveAppTitle(app.DisplayName), question, Texts.RemoveAppConfirm))
+        if (await Confirmation.AskAsync(XamlRoot, Texts.ClearCacheTitle, Texts.ClearCacheQuestion, Texts.RemoveConfirm))
         {
-            remove(app);
+            await ViewModel.ClearCacheCommand.ExecuteAsync(null);
         }
     }
 
@@ -99,17 +100,8 @@ public sealed partial class SettingsPage : ResponsivePage
     private async Task<IReadOnlyList<AppIdentity>> PickRunningAppsAsync()
     {
         RunningAppsPanel panel = new();
-        ContentDialog dialog = new()
-        {
-            XamlRoot = XamlRoot,
-            Style = (Style)Application.Current.Resources["DefaultContentDialogStyle"],
-            Title = Texts.RunningAppsTitle,
-            Content = panel,
-            PrimaryButtonText = Texts.AddSelectedAppsButton,
-            CloseButtonText = Texts.CancelButtonText,
-            DefaultButton = ContentDialogButton.Primary,
-            IsPrimaryButtonEnabled = false,
-        };
+        ContentDialog dialog = Dialogs.Create(XamlRoot, Texts.RunningAppsTitle, panel, Texts.AddSelectedAppsButton, ContentDialogButton.Primary);
+        dialog.IsPrimaryButtonEnabled = false;
         panel.SelectionCountChanged += (_, count) => dialog.IsPrimaryButtonEnabled = count > 0;
         return await dialog.ShowAsync() == ContentDialogResult.Primary ? panel.SelectedApps : [];
     }
@@ -152,7 +144,7 @@ public sealed partial class SettingsPage : ResponsivePage
         PickFileResult? file = await picker.PickSingleFileAsync();
         if (file is not null && await ViewModel.ImportAsync(file.Path))
         {
-            await App.RefreshDueCountAsync();
+            await App.Services.GetRequiredService<DueCount>().RefreshAsync();
         }
     }
 }

@@ -71,7 +71,7 @@
                         </controls:EmptyState.Action>
                     </controls:EmptyState>
 
-                    <Border x:Name="QuestionCard" Style="{StaticResource CardBorderStyle}" Padding="24,20" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsQuestion)}">
+                    <Border x:Name="QuestionCard" Style="{StaticResource ReviewCardBorderStyle}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsQuestion)}">
                         <StackPanel Spacing="14">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Border Style="{StaticResource PillBorderStyle}" VerticalAlignment="Center">
@@ -94,7 +94,7 @@
                                      IsSpellCheckEnabled="False" IsReadOnly="{x:Bind ViewModel.IsRevealed}" KeyDown="OnAnswerKeyDown"
                                      Visibility="{x:Bind infra:Ui.Show(ViewModel.NeedsTypedAnswer)}" />
 
-                            <Button x:Name="RevealButton" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Left" Command="{x:Bind ViewModel.RevealCommand}"
+                            <Button x:Name="RevealButton" AutomationProperties.AutomationId="RevealButton" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Left" Command="{x:Bind ViewModel.RevealCommand}"
                                     Visibility="{x:Bind infra:Ui.Show(ViewModel.IsAsking)}">
                                 <TextBlock Text="{x:Bind ViewModel.RevealText}" />
                             </Button>
@@ -103,8 +103,8 @@
                                 <MenuFlyoutSeparator Margin="-4,0" />
                                 <StackPanel Spacing="4" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.Verdict)}">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsVerdictGood)}" />
-                                        <FontIcon Glyph="&#xE7BA;" FontSize="14" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind infra:Ui.Hide(ViewModel.IsVerdictGood)}" />
+                                        <FontIcon Glyph="&#xE73E;" Style="{StaticResource SmallIconStyle}" Foreground="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsVerdictGood)}" />
+                                        <FontIcon Glyph="&#xE7BA;" Style="{StaticResource SmallIconStyle}" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind infra:Ui.Hide(ViewModel.IsVerdictGood)}" />
                                         <TextBlock Text="{x:Bind ViewModel.Verdict}" Style="{StaticResource BodyStrongTextBlockStyle}" />
                                     </StackPanel>
                                     <ItemsControl ItemsSource="{x:Bind ViewModel.DiffSegments}">
@@ -136,7 +136,7 @@
                                     </StackPanel>
                                     <Button x:Uid="SpeakButton" Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource PopupIconButtonStyle}"
                                             Command="{x:Bind ViewModel.SpeakCommand}" Visibility="{x:Bind infra:Ui.Show(ViewModel.CanSpeak)}">
-                                        <FontIcon Glyph="&#xE767;" FontSize="16" />
+                                        <FontIcon Glyph="&#xE767;" Style="{StaticResource IconStyle}" />
                                     </Button>
                                 </Grid>
                                 <Border Style="{StaticResource QuoteBorderStyle}" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.AnswerSentence)}">
@@ -147,7 +147,7 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <FontIcon Glyph="&#xEA80;" FontSize="14" VerticalAlignment="Top" Margin="0,3,0,0" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                    <FontIcon Glyph="&#xEA80;" Style="{StaticResource SmallIconStyle}" VerticalAlignment="Top" Margin="0,3,0,0" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                     <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.MemoryHook}" TextWrapping="Wrap" />
                                 </Grid>
 
@@ -215,7 +215,7 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Style="{StaticResource CardBorderStyle}" Padding="24,20" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsDone)}">
+                    <Border Style="{StaticResource ReviewCardBorderStyle}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsDone)}">
                         <StackPanel Spacing="16">
                             <StackPanel Spacing="4">
                                 <TextBlock x:Uid="ReviewDoneTitle" Style="{StaticResource SubtitleTextBlockStyle}" />

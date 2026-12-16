@@ -89,10 +89,10 @@ public sealed partial class NotebookPage : ResponsivePage
 
     private async void OnDeleteClick(object sender, RoutedEventArgs e)
     {
-        if (await Confirmation.AskAsync(XamlRoot, Texts.DeleteItemTitle(ViewModel.DetailTerm), Texts.DeleteItemQuestion, Texts.DeleteItemConfirm)
+        if (await Confirmation.AskAsync(XamlRoot, Texts.DeleteItemTitle(ViewModel.DetailTerm), Texts.DeleteItemQuestion, Texts.RemoveConfirm)
             && await ViewModel.DeleteSelectedAsync())
         {
-            await App.RefreshDueCountAsync();
+            await App.Services.GetRequiredService<DueCount>().RefreshAsync();
         }
     }
 }

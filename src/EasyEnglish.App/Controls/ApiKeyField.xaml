@@ -11,19 +11,19 @@
         <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind infra:Ui.Show(Row.ShowsStoredKey), FallbackValue=Collapsed}">
             <Border Padding="10,5" CornerRadius="{ThemeResource ControlCornerRadius}" Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
+                    <FontIcon Glyph="&#xE73E;" Style="{StaticResource SmallIconStyle}" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
                     <TextBlock Text="{x:Bind Row.StoredKeyHint, FallbackValue=''}" VerticalAlignment="Center" />
                 </StackPanel>
             </Border>
             <Button x:Uid="ChangeKeyButton" Command="{x:Bind Row.ChangeKeyCommand, FallbackValue={x:Null}}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon Glyph="&#xE70F;" FontSize="14" />
+                    <FontIcon Glyph="&#xE70F;" Style="{StaticResource SmallIconStyle}" />
                     <TextBlock x:Uid="ChangeKeyText" />
                 </StackPanel>
             </Button>
             <Button x:Name="RemoveKeyButton" x:Uid="RemoveKeyButton" Click="OnRemoveKeyClick">
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon Glyph="&#xE74D;" FontSize="14" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                    <FontIcon Glyph="&#xE74D;" Style="{StaticResource SmallIconStyle}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
                     <TextBlock x:Uid="RemoveKeyText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
                 </StackPanel>
             </Button>
@@ -31,10 +31,10 @@
 
         <!-- No key yet, or changing it: type, then save explicitly. -->
         <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind infra:Ui.Show(Row.ShowsKeyInput), FallbackValue=Collapsed}">
-            <PasswordBox x:Uid="ApiKeyInput" Width="212" Password="{x:Bind Row.NewKey, Mode=TwoWay, FallbackValue=''}" />
+            <PasswordBox x:Uid="ApiKeyInput" Width="200" Password="{x:Bind Row.NewKey, Mode=TwoWay, FallbackValue=''}" />
             <Button x:Uid="SaveKeyButton" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind Row.SaveKeyCommand, FallbackValue={x:Null}}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon Glyph="&#xE74E;" FontSize="14" />
+                    <FontIcon Glyph="&#xE74E;" Style="{StaticResource SmallIconStyle}" />
                     <TextBlock x:Uid="SaveKeyText" />
                 </StackPanel>
             </Button>

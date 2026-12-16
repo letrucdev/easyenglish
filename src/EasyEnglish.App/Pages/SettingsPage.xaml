@@ -13,6 +13,34 @@
         <Style x:Key="GroupHeaderStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
             <Setter Property="Margin" Value="0,20,0,4" />
         </Style>
+        <Style x:Key="ExpanderFooterTextStyle" TargetType="TextBlock">
+            <Setter Property="Padding" Value="56,12,16,12" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <!-- One row of the private and the excluded app lists (D49). -->
+        <DataTemplate x:Key="AppRowTemplate" x:DataType="vm:AppRowViewModel">
+            <toolkit:SettingsCard>
+                <!-- The app icon, with a generic glyph until it is loaded (or when the .exe is gone). -->
+                <toolkit:SettingsCard.Header>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="24" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE7C4;" Style="{StaticResource LargeIconStyle}" Visibility="{x:Bind infra:Ui.Hide(HasIcon), Mode=OneWay}" />
+                        <Image Width="24" Height="24" Source="{x:Bind Icon, Mode=OneWay}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind DisplayName, Mode=OneTime}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{x:Bind FileName, Mode=OneTime}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+                </toolkit:SettingsCard.Header>
+
+                <Button x:Uid="RemoveAppButton" Style="{StaticResource PopupIconButtonStyle}" Tag="{x:Bind}" Click="OnRemoveAppClick">
+                    <FontIcon Glyph="&#xE74D;" Style="{StaticResource SmallIconStyle}" />
+                </Button>
+            </toolkit:SettingsCard>
+        </DataTemplate>
     </infra:ResponsivePage.Resources>
 
     <Grid x:Name="LayoutRoot">
@@ -86,9 +114,9 @@
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE950;" />
                 </toolkit:SettingsCard.HeaderIcon>
-                <Button x:Uid="AddProviderButton" Command="{x:Bind ViewModel.AddProviderCommand}">
+                <Button x:Uid="AddProviderButton" AutomationProperties.AutomationId="AddProviderButton" Command="{x:Bind ViewModel.AddProviderCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE710;" FontSize="14" />
+                        <FontIcon Glyph="&#xE710;" Style="{StaticResource SmallIconStyle}" />
                         <TextBlock x:Uid="AddProviderText" />
                     </StackPanel>
                 </Button>
@@ -107,7 +135,7 @@
                                     <TextBlock x:Uid="DefaultProviderBadge" Style="{StaticResource CaptionTextBlockStyle}" />
                                 </Border>
                                 <Button x:Uid="ProviderMenuButton" Style="{StaticResource PopupIconButtonStyle}">
-                                    <FontIcon Glyph="&#xE712;" FontSize="14" />
+                                    <FontIcon Glyph="&#xE712;" Style="{StaticResource SmallIconStyle}" />
                                     <Button.Flyout>
                                         <MenuFlyout Placement="BottomEdgeAlignedRight">
                                             <MenuFlyoutItem x:Uid="MakeDefaultItem" Tag="{x:Bind}" Click="OnMakeDefaultClick" IsEnabled="{x:Bind infra:Ui.Not(IsDefault), Mode=OneWay}">
@@ -132,7 +160,7 @@
                             </StackPanel>
                             <toolkit:SettingsExpander.Items>
                                 <toolkit:SettingsCard x:Uid="ProviderKindCard">
-                                    <ComboBox Width="320" ItemsSource="{x:Bind vm:ProviderRowViewModel.Options, Mode=OneTime}" SelectedIndex="{x:Bind ProviderIndex, Mode=TwoWay}" />
+                                    <controls:ProviderKindField Row="{x:Bind}" />
                                 </toolkit:SettingsCard>
                                 <toolkit:SettingsCard x:Uid="ModelCard" Description="{x:Bind ModelDescription, Mode=OneWay}">
                                     <controls:ModelField Row="{x:Bind}" />
@@ -141,7 +169,7 @@
                                     <controls:ApiKeyField Row="{x:Bind}" />
                                 </toolkit:SettingsCard>
                                 <toolkit:SettingsCard x:Uid="EndpointCard" Visibility="{x:Bind infra:Ui.Show(AcceptsEndpoint), Mode=OneWay}">
-                                    <TextBox x:Uid="EndpointInput" Width="320" Text="{x:Bind Endpoint, Mode=TwoWay}" Description="{x:Bind EndpointError, Mode=OneWay}" />
+                                    <controls:EndpointField Row="{x:Bind}" />
                                 </toolkit:SettingsCard>
                             </toolkit:SettingsExpander.Items>
                         </toolkit:SettingsExpander>
@@ -178,32 +206,32 @@
                                    Visibility="{x:Bind infra:Ui.ShowText(ViewModel.CacheStatus), Mode=OneWay}" />
                     </StackPanel>
                 </toolkit:SettingsCard.Description>
-                <Button Click="OnClearCacheClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.ClearCacheCommand.IsRunning), Mode=OneWay, FallbackValue=True}">
+                <Button x:Uid="ClearCacheButton" AutomationProperties.AutomationId="ClearCacheButton" Click="OnClearCacheClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.ClearCacheCommand.IsRunning), Mode=OneWay, FallbackValue=True}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                        <FontIcon Glyph="&#xE74D;" Style="{StaticResource SmallIconStyle}" />
                         <TextBlock x:Uid="ClearCacheButtonText" />
                     </StackPanel>
                 </Button>
             </toolkit:SettingsCard>
 
             <TextBlock x:Uid="GroupPrivacy" Style="{StaticResource GroupHeaderStyle}" />
-            <toolkit:SettingsExpander x:Uid="PrivateAppsCard" ItemsSource="{x:Bind ViewModel.PrivateApps}">
+            <toolkit:SettingsExpander x:Uid="PrivateAppsCard" ItemsSource="{x:Bind ViewModel.PrivateApps}" ItemTemplate="{StaticResource AppRowTemplate}">
                 <toolkit:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE72E;" />
                 </toolkit:SettingsExpander.HeaderIcon>
                 <DropDownButton x:Uid="AddPrivateAppButton">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE710;" FontSize="14" />
-                        <TextBlock x:Uid="AddPrivateAppText" />
+                        <FontIcon Glyph="&#xE710;" Style="{StaticResource SmallIconStyle}" />
+                        <TextBlock x:Uid="AddAppText" />
                     </StackPanel>
                     <DropDownButton.Flyout>
                         <MenuFlyout Placement="BottomEdgeAlignedRight">
-                            <MenuFlyoutItem x:Uid="FromRunningPrivateItem" Click="OnAddPrivateFromRunningClick">
+                            <MenuFlyoutItem x:Uid="FromRunningItem" Click="OnAddPrivateFromRunningClick">
                                 <MenuFlyoutItem.Icon>
                                     <FontIcon Glyph="&#xE7C4;" />
                                 </MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
-                            <MenuFlyoutItem x:Uid="FromExePrivateItem" Click="OnAddPrivateFromExeClick">
+                            <MenuFlyoutItem x:Uid="FromExeItem" Click="OnAddPrivateFromExeClick">
                                 <MenuFlyoutItem.Icon>
                                     <FontIcon Glyph="&#xE8E5;" />
                                 </MenuFlyoutItem.Icon>
@@ -211,53 +239,28 @@
                         </MenuFlyout>
                     </DropDownButton.Flyout>
                 </DropDownButton>
-                <toolkit:SettingsExpander.ItemTemplate>
-                    <DataTemplate x:DataType="vm:AppRowViewModel">
-                        <toolkit:SettingsCard>
-                            <!-- The app icon, with a generic glyph until it is loaded (or when the .exe is gone). -->
-                            <toolkit:SettingsCard.Header>
-                                <Grid ColumnSpacing="16">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="24" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <FontIcon Glyph="&#xE7C4;" FontSize="20" Visibility="{x:Bind infra:Ui.Hide(HasIcon), Mode=OneWay}" />
-                                    <Image Width="24" Height="24" Source="{x:Bind Icon, Mode=OneWay}" />
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="{x:Bind DisplayName, Mode=OneTime}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{x:Bind FileName, Mode=OneTime}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    </StackPanel>
-                                </Grid>
-                            </toolkit:SettingsCard.Header>
-
-                            <Button x:Uid="RemoveAppButton" Style="{StaticResource PopupIconButtonStyle}" Tag="{x:Bind}" Click="OnRemovePrivateAppClick">
-                                <FontIcon Glyph="&#xE74D;" FontSize="14" />
-                            </Button>
-                        </toolkit:SettingsCard>
-                    </DataTemplate>
-                </toolkit:SettingsExpander.ItemTemplate>
                 <toolkit:SettingsExpander.ItemsFooter>
-                    <TextBlock x:Uid="NoPrivateAppsText" Padding="58,14,16,14" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    <TextBlock x:Uid="NoAppsText" Style="{StaticResource ExpanderFooterTextStyle}"
                                Visibility="{x:Bind infra:Ui.Show(ViewModel.HasNoPrivateApps), Mode=OneWay}" />
                 </toolkit:SettingsExpander.ItemsFooter>
             </toolkit:SettingsExpander>
-            <toolkit:SettingsExpander x:Uid="ExcludedAppsCard" ItemsSource="{x:Bind ViewModel.ExcludedApps}">
+            <toolkit:SettingsExpander x:Uid="ExcludedAppsCard" ItemsSource="{x:Bind ViewModel.ExcludedApps}" ItemTemplate="{StaticResource AppRowTemplate}">
                 <toolkit:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE8D8;" />
                 </toolkit:SettingsExpander.HeaderIcon>
                 <DropDownButton x:Uid="AddExcludedAppButton">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE710;" FontSize="14" />
-                        <TextBlock x:Uid="AddExcludedAppText" />
+                        <FontIcon Glyph="&#xE710;" Style="{StaticResource SmallIconStyle}" />
+                        <TextBlock x:Uid="AddAppText" />
                     </StackPanel>
                     <DropDownButton.Flyout>
                         <MenuFlyout Placement="BottomEdgeAlignedRight">
-                            <MenuFlyoutItem x:Uid="FromRunningExcludedItem" Click="OnAddExcludedFromRunningClick">
+                            <MenuFlyoutItem x:Uid="FromRunningItem" Click="OnAddExcludedFromRunningClick">
                                 <MenuFlyoutItem.Icon>
                                     <FontIcon Glyph="&#xE7C4;" />
                                 </MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
-                            <MenuFlyoutItem x:Uid="FromExeExcludedItem" Click="OnAddExcludedFromExeClick">
+                            <MenuFlyoutItem x:Uid="FromExeItem" Click="OnAddExcludedFromExeClick">
                                 <MenuFlyoutItem.Icon>
                                     <FontIcon Glyph="&#xE8E5;" />
                                 </MenuFlyoutItem.Icon>
@@ -265,33 +268,8 @@
                         </MenuFlyout>
                     </DropDownButton.Flyout>
                 </DropDownButton>
-                <toolkit:SettingsExpander.ItemTemplate>
-                    <DataTemplate x:DataType="vm:AppRowViewModel">
-                        <toolkit:SettingsCard>
-                            <!-- The app icon, with a generic glyph until it is loaded (or when the .exe is gone). -->
-                            <toolkit:SettingsCard.Header>
-                                <Grid ColumnSpacing="16">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="24" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <FontIcon Glyph="&#xE7C4;" FontSize="20" Visibility="{x:Bind infra:Ui.Hide(HasIcon), Mode=OneWay}" />
-                                    <Image Width="24" Height="24" Source="{x:Bind Icon, Mode=OneWay}" />
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="{x:Bind DisplayName, Mode=OneTime}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{x:Bind FileName, Mode=OneTime}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    </StackPanel>
-                                </Grid>
-                            </toolkit:SettingsCard.Header>
-
-                            <Button x:Uid="RemoveAppButton" Style="{StaticResource PopupIconButtonStyle}" Tag="{x:Bind}" Click="OnRemoveExcludedAppClick">
-                                <FontIcon Glyph="&#xE74D;" FontSize="14" />
-                            </Button>
-                        </toolkit:SettingsCard>
-                    </DataTemplate>
-                </toolkit:SettingsExpander.ItemTemplate>
                 <toolkit:SettingsExpander.ItemsFooter>
-                    <TextBlock x:Uid="NoExcludedAppsText" Padding="58,14,16,14" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    <TextBlock x:Uid="NoAppsText" Style="{StaticResource ExpanderFooterTextStyle}"
                                Visibility="{x:Bind infra:Ui.Show(ViewModel.HasNoExcludedApps), Mode=OneWay}" />
                 </toolkit:SettingsExpander.ItemsFooter>
             </toolkit:SettingsExpander>
@@ -336,27 +314,14 @@
                 <toolkit:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE823;" />
                 </toolkit:SettingsExpander.HeaderIcon>
-                <Button Command="{x:Bind Reminders.AddTimeCommand}">
+                <Button x:Uid="AddReminderTimeButton" AutomationProperties.AutomationId="AddReminderTimeButton" Command="{x:Bind Reminders.AddTimeCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE710;" FontSize="14" />
+                        <FontIcon Glyph="&#xE710;" Style="{StaticResource SmallIconStyle}" />
                         <TextBlock x:Uid="AddReminderTimeText" />
                     </StackPanel>
                 </Button>
-                <toolkit:SettingsExpander.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ReminderTimeRow">
-                        <toolkit:SettingsCard>
-                            <toolkit:SettingsCard.Header>
-                                <TimePicker x:Uid="ReminderTimePicker" ClockIdentifier="24HourClock" MinuteIncrement="5"
-                                            Time="{x:Bind Time, Mode=TwoWay}" />
-                            </toolkit:SettingsCard.Header>
-                            <Button x:Uid="RemoveReminderTimeButton" Style="{StaticResource PopupIconButtonStyle}" Tag="{x:Bind}" Click="OnRemoveReminderTimeClick">
-                                <FontIcon Glyph="&#xE74D;" FontSize="16" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
-                            </Button>
-                        </toolkit:SettingsCard>
-                    </DataTemplate>
-                </toolkit:SettingsExpander.ItemTemplate>
                 <toolkit:SettingsExpander.ItemsFooter>
-                    <TextBlock x:Uid="NoReminderTimesText" Padding="58,14,16,14" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    <TextBlock x:Uid="NoReminderTimesText" Style="{StaticResource ExpanderFooterTextStyle}"
                                Visibility="{x:Bind infra:Ui.Show(Reminders.HasNoTimes), Mode=OneWay}" />
                 </toolkit:SettingsExpander.ItemsFooter>
             </toolkit:SettingsExpander>
@@ -372,7 +337,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:WeekdayToggle">
-                            <ToggleButton Width="40" Padding="0,5,0,6" Content="{x:Bind Label}" IsChecked="{x:Bind IsOn, Mode=TwoWay}" />
+                            <ToggleButton Width="40" Padding="0,4" Content="{x:Bind Label}" IsChecked="{x:Bind IsOn, Mode=TwoWay}" />
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -387,9 +352,9 @@
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE724;" />
                 </toolkit:SettingsCard.HeaderIcon>
-                <Button Command="{x:Bind Reminders.SendTestCommand}" IsEnabled="{x:Bind infra:Ui.Not(Reminders.IsSendingTest), Mode=OneWay}">
+                <Button x:Uid="TestReminderButton" AutomationProperties.AutomationId="TestReminderButton" Command="{x:Bind Reminders.SendTestCommand}" IsEnabled="{x:Bind infra:Ui.Not(Reminders.IsSendingTest), Mode=OneWay}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE724;" FontSize="14" />
+                        <FontIcon Glyph="&#xE724;" Style="{StaticResource SmallIconStyle}" />
                         <TextBlock x:Uid="TestReminderButtonText" />
                     </StackPanel>
                 </Button>
@@ -419,9 +384,9 @@
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xEDE1;" />
                 </toolkit:SettingsCard.HeaderIcon>
-                <Button Click="OnExportClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsTransferring), Mode=OneWay}">
+                <Button x:Uid="ExportButton" AutomationProperties.AutomationId="ExportButton" Click="OnExportClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsTransferring), Mode=OneWay}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE74E;" FontSize="14" />
+                        <FontIcon Glyph="&#xE74E;" Style="{StaticResource SmallIconStyle}" />
                         <TextBlock x:Uid="ExportButtonText" />
                     </StackPanel>
                 </Button>
@@ -430,9 +395,9 @@
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8B5;" />
                 </toolkit:SettingsCard.HeaderIcon>
-                <Button Click="OnImportClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsTransferring), Mode=OneWay}">
+                <Button x:Uid="ImportButton" AutomationProperties.AutomationId="ImportButton" Click="OnImportClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsTransferring), Mode=OneWay}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE8E5;" FontSize="14" />
+                        <FontIcon Glyph="&#xE8E5;" Style="{StaticResource SmallIconStyle}" />
                         <TextBlock x:Uid="ImportButtonText" />
                     </StackPanel>
                 </Button>

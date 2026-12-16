@@ -55,7 +55,7 @@
                     </InfoBar>
 
                     <!-- Today's review: the main thing to do on this page. -->
-                    <Border Style="{StaticResource CardBorderStyle}" Padding="20,18">
+                    <Border Style="{StaticResource ContentCardBorderStyle}">
                         <Grid ColumnSpacing="16">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -73,10 +73,10 @@
                                 </StackPanel>
                                 <TextBlock Text="{x:Bind ViewModel.DueDetail}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
-                            <Button x:Name="ReviewButton" Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource AccentButtonStyle}"
+                            <Button x:Uid="StartReviewButton" AutomationProperties.AutomationId="StartReviewButton" x:Name="ReviewButton" Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource AccentButtonStyle}"
                                     IsEnabled="{x:Bind ViewModel.CanReview}" Click="OnStartReviewClick">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE768;" FontSize="14" />
+                                    <FontIcon Glyph="&#xE768;" Style="{StaticResource SmallIconStyle}" />
                                     <TextBlock x:Uid="StartReviewText" />
                                 </StackPanel>
                             </Button>
@@ -92,14 +92,14 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <Button x:Name="SavedCard" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="16,14" CornerRadius="8" Click="OnOpenNotebookClick">
+                        <Button x:Name="SavedCard" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="{StaticResource CardPadding}" CornerRadius="{ThemeResource OverlayCornerRadius}" Click="OnOpenNotebookClick">
                             <Grid>
                                 <StackPanel Spacing="6">
                                     <TextBlock x:Uid="SavedCountLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     <TextBlock Text="{x:Bind ViewModel.SavedCount}" Style="{StaticResource TitleTextBlockStyle}" />
                                     <TextBlock Text="{x:Bind ViewModel.LeechText}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.LeechText)}" />
                                 </StackPanel>
-                                <FontIcon Glyph="&#xE76C;" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <FontIcon Glyph="&#xE76C;" Style="{StaticResource TinyIconStyle}" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </Grid>
                         </Button>
                         <Border x:Name="SpendCard" Grid.Column="1" Style="{StaticResource CardBorderStyle}">
@@ -111,10 +111,10 @@
                     </Grid>
 
                     <!-- This week (D67): the numbers of the Sunday report, so far. -->
-                    <Border Style="{StaticResource CardBorderStyle}" Padding="20,16">
+                    <Border Style="{StaticResource ContentCardBorderStyle}">
                         <StackPanel Spacing="12">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE9D2;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <FontIcon Glyph="&#xE9D2;" Style="{StaticResource IconStyle}" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                 <TextBlock x:Uid="ThisWeekTitle" Style="{StaticResource BodyStrongTextBlockStyle}" />
                             </StackPanel>
                             <Grid x:Name="WeekGrid" ColumnSpacing="12" RowSpacing="12">
@@ -150,10 +150,10 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Style="{StaticResource CardBorderStyle}" Padding="20,16">
+                    <Border Style="{StaticResource ContentCardBorderStyle}">
                         <StackPanel Spacing="12">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xEA80;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <FontIcon Glyph="&#xEA80;" Style="{StaticResource IconStyle}" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                 <TextBlock x:Uid="HowToTitle" Style="{StaticResource BodyStrongTextBlockStyle}" />
                             </StackPanel>
                             <Grid ColumnSpacing="12" RowSpacing="12">

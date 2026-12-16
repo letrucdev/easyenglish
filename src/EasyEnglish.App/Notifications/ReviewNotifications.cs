@@ -27,6 +27,7 @@ public sealed partial class ReviewNotifications(
     ReviewService review,
     WeeklyReportService reports,
     ReminderStateStore reminderState,
+    DueCount dueCount,
     TimeProvider clock,
     ILogger<ReviewNotifications> logger)
 {
@@ -199,7 +200,7 @@ public sealed partial class ReviewNotifications(
         if (await review.GetDueQuestionAsync(itemId, type) is not null)
         {
             await review.AnswerAsync(itemId, rating, type);
-            await App.RefreshDueCountAsync();
+            await dueCount.RefreshAsync();
         }
 
         await ShowNextAsync(done + 1);

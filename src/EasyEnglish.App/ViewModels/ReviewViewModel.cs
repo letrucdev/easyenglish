@@ -27,7 +27,8 @@ public sealed partial class ReviewViewModel(
     ReviewService review,
     NotebookService notebook,
     SpeechService speech,
-    SettingsStore settings) : ObservableObject
+    SettingsStore settings,
+    DueCount dueCount) : ObservableObject
 {
     private readonly List<ReviewQuestion> queue = [];
     private readonly HashSet<long> reviewedItems = [];
@@ -252,7 +253,7 @@ public sealed partial class ReviewViewModel(
             IsSaving = false;
         }
 
-        await App.RefreshDueCountAsync();
+        await dueCount.RefreshAsync();
         if (position < queue.Count)
         {
             ShowCurrent();

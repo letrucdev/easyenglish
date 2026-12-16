@@ -11,15 +11,11 @@ public static partial class Texts
 
     public static string CheckAnswerText => Get(nameof(CheckAnswerText));
 
-    public static string ClearCacheConfirm => Get(nameof(ClearCacheConfirm));
-
     public static string ClearCacheQuestion => Get(nameof(ClearCacheQuestion));
 
     public static string ClearCacheTitle => Get(nameof(ClearCacheTitle));
 
     public static string ConnectionTestSample => Get(nameof(ConnectionTestSample));
-
-    public static string DeleteItemConfirm => Get(nameof(DeleteItemConfirm));
 
     public static string DeleteItemQuestion => Get(nameof(DeleteItemQuestion));
 
@@ -164,4 +160,6 @@ public static partial class Texts
     public static string AccentUs => Get(nameof(AccentUs));
 
     public static string AccentUk => Get(nameof(AccentUk));
+
+    public static string NoAppsFound => Get(nameof(NoAppsFound));
 }

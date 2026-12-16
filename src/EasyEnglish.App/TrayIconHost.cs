@@ -13,7 +13,7 @@ using Microsoft.UI.Xaml.Media.Imaging;
 namespace EasyEnglish.App;
 
 // The notification-area icon and its menu (decision D25).
-public sealed partial class TrayIconHost(SelectionCaptureService capture, ReminderHost reminders, ILogger<TrayIconHost> logger) : IDisposable
+public sealed partial class TrayIconHost(SelectionCaptureService capture, ReminderHost reminders, DueCount dueCount, ILogger<TrayIconHost> logger) : IDisposable
 {
     private static readonly TimeSpan HalfHour = TimeSpan.FromMinutes(30);
     private static readonly TimeSpan OneHour = TimeSpan.FromHours(1);
@@ -22,7 +22,7 @@ public sealed partial class TrayIconHost(SelectionCaptureService capture, Remind
     private MenuFlyoutSubItem? pauseMenu;
     private MenuFlyoutItem? resumeItem;
     private MenuFlyoutItem? reviewItem;
-    private int dueCount;
+    private int dueItems;
 
     public void Create()
     {
@@ -55,12 +55,13 @@ public sealed partial class TrayIconHost(SelectionCaptureService capture, Remind
         };
         icon.ForceCreate(enablesEfficiencyMode: false);
         reminders.Checked += OnRemindersChecked;
+        dueCount.Changed += OnDueCountChanged;
     }
 
     // D25: the tray shows how many items are waiting, in the menu and the tooltip.
-    public void SetDueCount(int count)
+    private void OnDueCountChanged(object? sender, int count)
     {
-        dueCount = count;
+        dueItems = count;
         if (reviewItem is not null)
         {
             reviewItem.Text = count > 0 ? Texts.TrayReviewDue(count) : Texts.TrayReview;
@@ -72,6 +73,7 @@ public sealed partial class TrayIconHost(SelectionCaptureService capture, Remind
     public void Dispose()
     {
         reminders.Checked -= OnRemindersChecked;
+        dueCount.Changed -= OnDueCountChanged;
         icon?.Dispose();
     }
 
@@ -85,7 +87,7 @@ public sealed partial class TrayIconHost(SelectionCaptureService capture, Remind
             return;
         }
 
-        string due = dueCount > 0 ? Texts.TrayToolTipDue(dueCount) : Texts.TrayToolTip;
+        string due = dueItems > 0 ? Texts.TrayToolTipDue(dueItems) : Texts.TrayToolTip;
         icon.ToolTipText = reminders.NextReminder() is DateTimeOffset next ? Texts.Pair(due, Texts.TrayNextReminder(next)) : due;
     }
 
@@ -93,7 +95,7 @@ public sealed partial class TrayIconHost(SelectionCaptureService capture, Remind
     {
         try
         {
-            await App.RefreshDueCountAsync();
+            await dueCount.RefreshAsync();
         }
 #pragma warning disable CA1031 // Opening the tray menu must never end the tray app; the count is refreshed next time.
         catch (Exception ex)

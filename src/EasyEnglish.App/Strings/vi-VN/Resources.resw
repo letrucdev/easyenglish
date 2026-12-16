@@ -213,6 +213,7 @@
   <data name="ThemeDark"><value>Tối</value></data>
   <data name="ClearCacheCard.Header"><value>Kết quả AI đã lưu</value></data>
   <data name="ClearCacheDescription.Text"><value>Xóa để AI phân tích lại từ đầu</value></data>
+  <data name="ClearCacheButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Xóa kết quả đã lưu</value></data>
   <data name="ClearCacheButtonText.Text"><value>Xóa kết quả đã lưu</value></data>
 
   <data name="ModelPicker.PlaceholderText"><value>Chọn model</value></data>
@@ -277,18 +278,14 @@
   <data name="ApiKeyInput.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Khóa API</value></data>
   <data name="EndpointInput.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Địa chỉ máy chủ</value></data>
 
-  <data name="AddPrivateAppText.Text"><value>Thêm ứng dụng</value></data>
-  <data name="AddExcludedAppText.Text"><value>Thêm ứng dụng</value></data>
+  <data name="AddAppText.Text"><value>Thêm ứng dụng</value></data>
   <data name="AddPrivateAppButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Thêm ứng dụng riêng tư</value></data>
   <data name="AddExcludedAppButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Thêm ứng dụng không đọc văn bản</value></data>
-  <data name="FromRunningPrivateItem.Text"><value>Từ ứng dụng đang chạy…</value></data>
-  <data name="FromRunningExcludedItem.Text"><value>Từ ứng dụng đang chạy…</value></data>
-  <data name="FromExePrivateItem.Text"><value>Chọn file .exe…</value></data>
-  <data name="FromExeExcludedItem.Text"><value>Chọn file .exe…</value></data>
+  <data name="FromRunningItem.Text"><value>Từ ứng dụng đang chạy…</value></data>
+  <data name="FromExeItem.Text"><value>Chọn file .exe…</value></data>
   <data name="RemoveAppButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Gỡ khỏi danh sách</value></data>
   <data name="RemoveAppButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Gỡ khỏi danh sách</value></data>
-  <data name="NoPrivateAppsText.Text"><value>Chưa có ứng dụng nào.</value></data>
-  <data name="NoExcludedAppsText.Text"><value>Chưa có ứng dụng nào.</value></data>
+  <data name="NoAppsText.Text"><value>Chưa có ứng dụng nào.</value></data>
   <data name="RunningAppsTitle"><value>Chọn ứng dụng đang chạy</value></data>
   <data name="AddSelectedAppsButton"><value>Thêm</value></data>
   <data name="CancelButtonText"><value>Hủy</value></data>
@@ -296,7 +293,7 @@
   <data name="AppSearchBox.PlaceholderText"><value>Tìm theo tên ứng dụng hoặc file .exe</value></data>
   <data name="AppSearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tìm ứng dụng</value></data>
   <data name="FindingAppsText.Text"><value>Đang tìm ứng dụng đang chạy…</value></data>
-  <data name="NoAppsFoundText.Text"><value>Không tìm thấy ứng dụng nào.</value></data>
+  <data name="NoAppsFound"><value>Không tìm thấy ứng dụng nào.</value></data>
 
   <data name="RemoveConfirm"><value>Xóa</value></data>
   <data name="RemoveKeyTitle"><value>Xóa khóa API đã lưu?</value></data>
@@ -308,12 +305,12 @@
   <data name="RemoveExcludedAppQuestion"><value>EasyEnglish sẽ lại đọc vùng chọn trong ứng dụng này.</value></data>
   <data name="ClearCacheTitle"><value>Xóa kết quả AI đã lưu?</value></data>
   <data name="ClearCacheQuestion"><value>Những từ và câu đã hỏi AI sẽ phải hỏi lại từ đầu, và có thể tốn phí.</value></data>
-  <data name="ClearCacheConfirm"><value>Xóa</value></data>
 
   <!-- Phase 2: navigation and home -->
   <data name="NavReview.Content"><value>Ôn tập</value></data>
   <data name="NavNotebook.Content"><value>Sổ tay</value></data>
   <data name="DueTodayLabel.Text"><value>Hôm nay cần ôn</value></data>
+  <data name="StartReviewButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Bắt đầu ôn tập</value></data>
   <data name="StartReviewText.Text"><value>Bắt đầu ôn tập</value></data>
   <data name="DueBreakdown"><value>{0} mục đến hạn ôn, {1} mục mới</value></data>
   <data name="DueEmptyNotebook"><value>Lưu từ hoặc câu trong popup dịch để bắt đầu ôn tập.</value></data>
@@ -338,6 +335,7 @@
   <data name="NotebookSearch.PlaceholderText"><value>Tìm từ hoặc nghĩa</value></data>
   <data name="NotebookSearch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tìm trong sổ tay</value></data>
   <data name="KindFilter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Loại mục</value></data>
+  <data name="OnlyLeechesToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Hay quên</value></data>
   <data name="OnlyLeechesText.Text"><value>Hay quên</value></data>
   <data name="LeechTag.Text"><value>Hay quên</value></data>
   <data name="ItemCount"><value>{0} mục</value></data>
@@ -355,7 +353,6 @@
   <data name="DeleteItemButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Xóa khỏi sổ tay</value></data>
   <data name="DeleteItemTitle"><value>Xóa “{0}” khỏi sổ tay?</value></data>
   <data name="DeleteItemQuestion"><value>Mục này, các câu đã lưu kèm và lịch sử ôn tập của nó sẽ bị xóa.</value></data>
-  <data name="DeleteItemConfirm"><value>Xóa</value></data>
   <data name="SavedOn"><value>Lưu ngày {0}</value></data>
   <data name="MeaningSection.Text"><value>Nghĩa</value></data>
   <data name="MeaningBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Nghĩa</value></data>
@@ -368,6 +365,7 @@
   <data name="ReviewStats"><value>Đã ôn {0} lần · Quên {1} lần</value></data>
   <data name="HookSection.Text"><value>Mẹo nhớ</value></data>
   <data name="NoHookText.Text"><value>Chưa có mẹo nhớ.</value></data>
+  <data name="NewHookButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tạo mẹo nhớ mới (AI)</value></data>
   <data name="NewHookText.Text"><value>Tạo mẹo nhớ mới (AI)</value></data>
   <data name="LeechMessage"><value>Bạn đã quên mục này {0} lần. Thử một mẹo nhớ khác với cách cũ.</value></data>
   <data name="ContextsSection.Text"><value>Gặp trong câu</value></data>
@@ -423,9 +421,11 @@
   <data name="GroupData.Text"><value>Dữ liệu</value></data>
   <data name="ExportCard.Header"><value>Xuất sổ tay</value></data>
   <data name="ExportCard.Description"><value>Lưu toàn bộ sổ tay, lịch ôn và lịch sử ôn vào một file JSON.</value></data>
+  <data name="ExportButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Xuất ra file</value></data>
   <data name="ExportButtonText.Text"><value>Xuất ra file</value></data>
   <data name="ImportCard.Header"><value>Nhập sổ tay</value></data>
   <data name="ImportCard.Description"><value>Thêm các mục từ một file đã xuất. Mục đã có giữ nguyên lịch ôn và được thêm các câu còn thiếu.</value></data>
+  <data name="ImportButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Chọn file để nhập</value></data>
   <data name="ImportButtonText.Text"><value>Chọn file để nhập</value></data>
   <data name="ExportDone"><value>Đã xuất {0} mục.</value></data>
   <data name="ImportDone"><value>Đã thêm {0} mục mới, gộp {1} mục đã có.</value></data>
@@ -446,6 +446,7 @@
   <data name="NoNextReminder"><value>Chưa có lần nhắc nào: hãy bật nhắc, thêm giờ và chọn ngày.</value></data>
   <data name="ReminderTimesCard.Header"><value>Giờ nhắc</value></data>
   <data name="ReminderTimesCard.Description"><value>Tối đa 6 lần mỗi ngày</value></data>
+  <data name="AddReminderTimeButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Thêm giờ</value></data>
   <data name="AddReminderTimeText.Text"><value>Thêm giờ</value></data>
   <data name="ReminderTimePicker.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Giờ nhắc</value></data>
   <data name="RemoveReminderTimeButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Xóa giờ nhắc</value></data>
@@ -459,6 +460,7 @@
   <data name="WeeklyReportCard.Description"><value>Tối Chủ nhật lúc 20:00: số mục mới học, lượt ôn, tỉ lệ nhớ và những mục hay quên</value></data>
   <data name="TestReminderCard.Header"><value>Thử lời nhắc</value></data>
   <data name="TestReminderCard.Description"><value>Gửi ngay một lời nhắc để xem nó trông thế nào</value></data>
+  <data name="TestReminderButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Gửi thử</value></data>
   <data name="TestReminderButtonText.Text"><value>Gửi thử</value></data>
   <data name="NotificationsBlockedInfo.Title"><value>Thông báo đang bị tắt</value></data>
   <data name="NotificationsBlockedInfo.Message"><value>Windows đang chặn thông báo của EasyEnglish, nên lời nhắc sẽ không hiện.</value></data>
