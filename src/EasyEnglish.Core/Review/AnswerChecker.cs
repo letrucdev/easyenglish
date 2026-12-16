@@ -1,3 +1,6 @@
+using DiffPlex;
+using DiffPlex.Model;
+
 using EasyEnglish.Core.Notebook;
 
 namespace EasyEnglish.Core.Review;
@@ -17,9 +20,15 @@ public sealed record DiffSegment(string Text, DiffKind Kind);
 
 public sealed record AnswerCheck(bool IsExact, bool IsClose, IReadOnlyList<DiffSegment> Segments);
 
-// Typed answers are shown against the expected one and rated by the learner (phase 2, Q5); nothing is graded here.
+// Typed answers are shown against the expected one and rated by the learner (D55); nothing is graded here.
 public static class AnswerChecker
 {
+    // "Close" allows one wrong letter in five, and always at least one, so a single typo in a short word is close.
+    private const int LettersPerAllowedEdit = 5;
+    private const int MinAllowedEdits = 1;
+
+    private static readonly char[] EndPunctuation = ['.', ',', '!', '?', ';', ':'];
+
     public static AnswerCheck Check(string expected, string typed)
     {
         ArgumentNullException.ThrowIfNull(expected);
@@ -33,60 +42,45 @@ public static class AnswerChecker
 
         IReadOnlyList<DiffSegment> segments = Diff(want, got);
         int edits = segments.Where(s => s.Kind != DiffKind.Same).Sum(s => s.Text.Length);
-        bool isClose = got.Length > 0 && edits <= Math.Max(1, want.Length / 5);
+        bool isClose = got.Length > 0 && edits <= Math.Max(MinAllowedEdits, want.Length / LettersPerAllowedEdit);
         return new AnswerCheck(false, isClose, segments);
     }
 
     // Case, repeated spaces, curly quotes and end punctuation do not make an answer wrong.
-    public static string Normalize(string text) => TermNormalizer.Normalize(text).TrimEnd('.', ',', '!', '?', ';', ':').TrimEnd();
+    public static string Normalize(string text) => TermNormalizer.Normalize(text).TrimEnd(EndPunctuation).TrimEnd();
 
+    // Letter-by-letter difference from DiffPlex (D78): https://github.com/mmanela/diffplex
     private static List<DiffSegment> Diff(string expected, string typed)
     {
-        // Longest common subsequence over characters; answers are short, so the table stays small.
-        int[,] lcs = new int[expected.Length + 1, typed.Length + 1];
-        for (int i = expected.Length - 1; i >= 0; i--)
-        {
-            for (int j = typed.Length - 1; j >= 0; j--)
-            {
-                lcs[i, j] = expected[i] == typed[j] ? lcs[i + 1, j + 1] + 1 : Math.Max(lcs[i + 1, j], lcs[i, j + 1]);
-            }
-        }
-
+        DiffResult result = Differ.Instance.CreateCharacterDiffs(expected, typed, ignoreWhitespace: false);
         List<DiffSegment> segments = [];
-        int a = 0;
-        int b = 0;
-        while (a < expected.Length || b < typed.Length)
+        int position = 0;
+        foreach (DiffBlock block in result.DiffBlocks)
         {
-            if (a < expected.Length && b < typed.Length && expected[a] == typed[b])
-            {
-                Append(segments, expected[a], DiffKind.Same);
-                a++;
-                b++;
-            }
-            else if (b < typed.Length && (a == expected.Length || lcs[a, b + 1] >= lcs[a + 1, b]))
-            {
-                Append(segments, typed[b], DiffKind.Extra);
-                b++;
-            }
-            else
-            {
-                Append(segments, expected[a], DiffKind.Missing);
-                a++;
-            }
+            Add(segments, expected[position..block.DeleteStartA], DiffKind.Same);
+            Add(segments, expected.Substring(block.DeleteStartA, block.DeleteCountA), DiffKind.Missing);
+            Add(segments, typed.Substring(block.InsertStartB, block.InsertCountB), DiffKind.Extra);
+            position = block.DeleteStartA + block.DeleteCountA;
         }
 
+        Add(segments, expected[position..], DiffKind.Same);
         return segments;
     }
 
-    private static void Append(List<DiffSegment> segments, char character, DiffKind kind)
+    private static void Add(List<DiffSegment> segments, string text, DiffKind kind)
     {
+        if (text.Length == 0)
+        {
+            return;
+        }
+
         if (segments.Count > 0 && segments[^1].Kind == kind)
         {
-            segments[^1] = segments[^1] with { Text = segments[^1].Text + character };
+            segments[^1] = segments[^1] with { Text = segments[^1].Text + text };
         }
         else
         {
-            segments.Add(new DiffSegment(character.ToString(), kind));
+            segments.Add(new DiffSegment(text, kind));
         }
     }
 }

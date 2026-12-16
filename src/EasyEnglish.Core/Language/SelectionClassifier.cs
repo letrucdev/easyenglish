@@ -20,7 +20,7 @@ public static partial class SelectionClassifier
 
     public static ClassifiedSelection Classify(string? selection)
     {
-        string text = Whitespace().Replace(selection ?? string.Empty, " ").Trim();
+        string text = TextRules.CollapseWhitespace(selection ?? string.Empty);
         if (!Letter().IsMatch(text))
         {
             return new ClassifiedSelection(SelectionKind.Empty, string.Empty, []);
@@ -32,7 +32,7 @@ public static partial class SelectionClassifier
             return new ClassifiedSelection(SelectionKind.Paragraph, text, sentences);
         }
 
-        int words = WordToken().Count(text);
+        int words = TextRules.CountWords(text);
         bool endsLikeSentence = SentenceEnd().IsMatch(text);
         SelectionKind kind = words switch
         {
@@ -40,20 +40,12 @@ public static partial class SelectionClassifier
             <= MaxPhraseWords when !endsLikeSentence => SelectionKind.Phrase,
             _ => SelectionKind.Sentence,
         };
-        string trimmed = kind is SelectionKind.Word or SelectionKind.Phrase ? text.Trim(TrimmedForWords) : text;
+        string trimmed = kind is SelectionKind.Word or SelectionKind.Phrase ? text.Trim(TextRules.WordEdgePunctuation) : text;
         return new ClassifiedSelection(kind, trimmed, [text]);
     }
 
-    private static readonly char[] TrimmedForWords = ['.', ',', ';', ':', '!', '?', '"', '\'', '(', ')', '[', ']', '“', '”', '‘', '’'];
-
-    [GeneratedRegex(@"\s+")]
-    private static partial Regex Whitespace();
-
     [GeneratedRegex(@"\p{L}")]
     private static partial Regex Letter();
-
-    [GeneratedRegex(@"[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*")]
-    private static partial Regex WordToken();
 
     [GeneratedRegex(@"[.!?][""'”’)]*$")]
     private static partial Regex SentenceEnd();

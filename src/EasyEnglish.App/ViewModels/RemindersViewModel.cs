@@ -18,13 +18,6 @@ public sealed partial class RemindersViewModel : ObservableObject
     private static readonly TimeOnly FirstAddedTime = new(18, 0);
     private static readonly Uri NotificationSettings = new("ms-settings:notifications");
 
-    // Monday first, as Vietnamese calendars show the week.
-    private static readonly DayOfWeek[] WeekOrder =
-    [
-        DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday,
-        DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday,
-    ];
-
     private readonly SettingsStore settings;
     private readonly ReminderHost host;
     private readonly ReviewNotifications notifications;
@@ -44,7 +37,7 @@ public sealed partial class RemindersViewModel : ObservableObject
             Times.Add(Track(new ReminderTimeRow(time)));
         }
 
-        Days = WeekOrder.Select(d => Track(new WeekdayToggle(d, Texts.Get($"Weekday{d}"), plan.Days.Contains(d)))).ToList();
+        Days = Texts.WeekInOrder.Select(d => Track(new WeekdayToggle(d, Texts.Weekday(d), plan.Days.Contains(d)))).ToList();
         Times.CollectionChanged += (_, _) => OnTimesChanged();
         loading = false;
         NextReminderText = Texts.NextReminder(host.NextReminder());
@@ -73,7 +66,7 @@ public sealed partial class RemindersViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsSendingTest { get; set; }
 
-    public void Load() => NotificationsBlocked = !ReviewNotifications.IsEnabled;
+    public void RefreshNotificationState() => NotificationsBlocked = !ReviewNotifications.IsEnabled;
 
     // A new time one hour after the latest one, so two rows never start equal.
     [RelayCommand(CanExecute = nameof(CanAddTime))]

@@ -72,7 +72,7 @@ public sealed partial class ParagraphPopupViewModel(AnalysisService analysis, Sp
     {
         if (request is not null && !await speech.SpeakAsync(request.Text, settings.Current.DefaultAccent))
         {
-            ErrorMessage = Texts.Get("MissingVoice");
+            ErrorMessage = Texts.MissingVoice;
         }
     }
 

@@ -161,7 +161,7 @@ public sealed partial class SentencePopupViewModel(
     {
         if (!await speech.SpeakAsync(Sentence, settings.Current.DefaultAccent))
         {
-            ErrorMessage = Texts.Get("MissingVoice");
+            ErrorMessage = Texts.MissingVoice;
         }
     }
 
@@ -184,7 +184,7 @@ public sealed partial class SentencePopupViewModel(
         IReadOnlyList<DictionaryWord> words = await dictionary.LookupWordsAsync(Sentence);
         IsLookingUp = false;
         FillWords(words.Select(w => new WordMeaning(w.Text, w.Headword, w.Meaning, w.PartOfSpeech.ToLowerInvariant())));
-        WordsSource = Texts.Get(dictionary.IsAvailable ? "DictionarySourceNote" : "DictionaryMissing");
+        WordsSource = dictionary.IsAvailable ? Texts.DictionarySourceNote : Texts.DictionaryMissing;
         ContentChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -222,7 +222,7 @@ public sealed partial class SentencePopupViewModel(
         Fill(Segments, value.Structure.Segments.Select(s => new SegmentRow(s.Text, s.Role, Texts.Role(s.Role))));
         Fill(Grammar, value.Grammar);
         Fill(Tenses, value.Tenses);
-        Footnote = $"{Texts.LevelNote(settings.Current.Level)} · {(response.FromCache ? Texts.Get("FromCacheNote") : Texts.ProviderNote(Texts.ProviderAndModel(response.Provider!)))}";
+        Footnote = $"{Texts.LevelNote(settings.Current.Level)} · {(response.FromCache ? Texts.FromCacheNote : Texts.ProviderNote(Texts.ProviderAndModel(response.Provider!)))}";
         HasResult = true;
         if (request.AutoSave)
         {
@@ -247,7 +247,7 @@ public sealed partial class SentencePopupViewModel(
     {
         bool done = save ? await slot.SaveAsync(entries()) : await slot.UndoAsync();
         int saved = sentenceSlot.Count + structureSlot.Count + grammarSlot.Count + tensesSlot.Count + wordSlots.Values.Sum(s => s.Count);
-        SaveStatus = !done ? Texts.Get("SaveFailed") : saved == 0 ? string.Empty : Texts.SavedCountStatus(saved);
+        SaveStatus = !done ? Texts.SaveFailed : saved == 0 ? string.Empty : Texts.SavedCountStatus(saved);
     }
 
     // The AI lists the words again: a word already ticked keeps its tick and its save (D10), and a ticked word the AI

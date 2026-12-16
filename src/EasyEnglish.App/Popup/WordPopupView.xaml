@@ -42,14 +42,14 @@
             <Button x:Name="SpeakUsButton" x:Uid="SpeakUsButton" Style="{StaticResource PopupIconButtonStyle}" Width="Auto" Padding="6,0,8,0" Command="{x:Bind ViewModel.SpeakAmericanCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <FontIcon Glyph="&#xE767;" FontSize="14" />
-                    <TextBlock Text="US" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock x:Uid="AccentUsLabel" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" VerticalAlignment="Center" />
                     <TextBlock Text="{x:Bind ViewModel.IpaUs, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
             <Button x:Name="SpeakUkButton" x:Uid="SpeakUkButton" Style="{StaticResource PopupIconButtonStyle}" Width="Auto" Padding="6,0,8,0" Command="{x:Bind ViewModel.SpeakBritishCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <FontIcon Glyph="&#xE767;" FontSize="14" />
-                    <TextBlock Text="UK" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock x:Uid="AccentUkLabel" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" VerticalAlignment="Center" />
                     <TextBlock Text="{x:Bind ViewModel.IpaUk, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>

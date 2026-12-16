@@ -107,6 +107,42 @@
                 <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
                 <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
             </Style>
+            <!-- Sentence-structure chips: the brushes are theme resources, so a theme switch recolours them. -->
+            <Style x:Key="RoleChipStyle" TargetType="ContentPresenter">
+                <Setter Property="Padding" Value="8,4" />
+                <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Background" Value="{ThemeResource RoleNeutralBackgroundBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource RoleNeutralForegroundBrush}" />
+            </Style>
+            <Style x:Key="RoleSubjectChipStyle" TargetType="ContentPresenter" BasedOn="{StaticResource RoleChipStyle}">
+                <Setter Property="Background" Value="{ThemeResource RoleSubjectBackgroundBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource RoleSubjectForegroundBrush}" />
+            </Style>
+            <Style x:Key="RoleVerbChipStyle" TargetType="ContentPresenter" BasedOn="{StaticResource RoleChipStyle}">
+                <Setter Property="Background" Value="{ThemeResource RoleVerbBackgroundBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource RoleVerbForegroundBrush}" />
+            </Style>
+            <Style x:Key="RoleObjectChipStyle" TargetType="ContentPresenter" BasedOn="{StaticResource RoleChipStyle}">
+                <Setter Property="Background" Value="{ThemeResource RoleObjectBackgroundBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource RoleObjectForegroundBrush}" />
+            </Style>
+            <Style x:Key="RoleAdverbialChipStyle" TargetType="ContentPresenter" BasedOn="{StaticResource RoleChipStyle}">
+                <Setter Property="Background" Value="{ThemeResource RoleAdverbialBackgroundBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource RoleAdverbialForegroundBrush}" />
+            </Style>
+            <!-- Typed answers (D55): letters to add in green and underlined, letters to remove struck through in red. -->
+            <Style x:Key="DiffSameTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyLargeTextBlockStyle}" />
+            <Style x:Key="DiffMissingTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyLargeTextBlockStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+                <Setter Property="TextDecorations" Value="Underline" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <Style x:Key="DiffExtraTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyLargeTextBlockStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+                <Setter Property="TextDecorations" Value="Strikethrough" />
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

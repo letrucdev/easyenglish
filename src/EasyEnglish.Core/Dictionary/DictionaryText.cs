@@ -1,5 +1,6 @@
-using System.Text.RegularExpressions;
 
+
+using EasyEnglish.Core.Language;
 using EasyEnglish.Core.Notebook;
 
 namespace EasyEnglish.Core.Dictionary;
@@ -25,13 +26,13 @@ public static partial class DictionaryText
     public static string Normalize(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        return TermNormalizer.Normalize(text).Trim(TrimmedPunctuation);
+        return TermNormalizer.Normalize(text).Trim(TextRules.WordEdgePunctuation);
     }
 
     public static IReadOnlyList<string> Words(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        return WordToken().Matches(TermNormalizer.Normalize(text)).Select(m => m.Value).ToList();
+        return TextRules.Words(TermNormalizer.Normalize(text));
     }
 
     public static bool IsFunctionWord(string word) => FunctionWords.Contains(word);
@@ -92,8 +93,4 @@ public static partial class DictionaryText
         return forms;
     }
 
-    private static readonly char[] TrimmedPunctuation = ['.', ',', ';', ':', '!', '?', '"', '\'', '(', ')', '[', ']', '-'];
-
-    [GeneratedRegex(@"\p{L}+(?:['-]\p{L}+)*")]
-    private static partial Regex WordToken();
 }

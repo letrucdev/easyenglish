@@ -16,7 +16,7 @@ public static class Confirmation
             Title = title,
             Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
             PrimaryButtonText = confirmText,
-            CloseButtonText = Texts.Get("CancelButtonText"),
+            CloseButtonText = Texts.CancelButtonText,
             DefaultButton = ContentDialogButton.Close,
         };
         return await dialog.ShowAsync() == ContentDialogResult.Primary;

@@ -43,7 +43,7 @@
                         <RadioButtons SelectedIndex="{x:Bind ViewModel.TriggerIndex, Mode=TwoWay}">
                             <RadioButton x:Uid="TriggerButton" />
                             <RadioButton x:Uid="TriggerAuto" />
-                            <RadioButton x:Uid="TriggerHotkey" />
+                            <RadioButton Content="{x:Bind infra:Texts.TriggerHotkey, Mode=OneTime}" />
                         </RadioButtons>
                     </toolkit:SettingsCard>
                 </toolkit:SettingsExpander.Items>
@@ -304,7 +304,7 @@
 
 
             <TextBlock x:Uid="GroupReview" Style="{StaticResource GroupHeaderStyle}" />
-            <toolkit:SettingsCard x:Uid="RetentionCard">
+            <toolkit:SettingsCard x:Uid="RetentionCard" Description="{x:Bind infra:Texts.RetentionDescription, Mode=OneTime}">
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE9D9;" />
                 </toolkit:SettingsCard.HeaderIcon>
@@ -332,8 +332,7 @@
                 </InfoBar.ActionButton>
             </InfoBar>
             <InfoBar x:Uid="RemindersNeedStartupInfo" Severity="Informational" IsClosable="False" Margin="0,0,0,4"
-                     IsOpen="{x:Bind Reminders.Enabled, Mode=OneWay}"
-                     Visibility="{x:Bind infra:Ui.ShowUnless(Reminders.Enabled, ViewModel.StartWithWindows), Mode=OneWay}" />
+                     IsOpen="{x:Bind ViewModel.NeedsStartupWarning, Mode=OneWay}" />
             <toolkit:SettingsCard x:Uid="RemindersCard" Description="{x:Bind Reminders.NextReminderText, Mode=OneWay}">
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xEA8F;" />

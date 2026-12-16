@@ -88,12 +88,12 @@ public sealed partial class ProviderRowViewModel : ObservableObject
 
     public string ProviderName => Texts.Provider(Provider);
 
-    public string ModelDescription => ModelsMessage.Length > 0 ? ModelsMessage : Texts.Get(TypesModel ? "ModelTypedHint" : "ModelPickHint");
+    public string ModelDescription => ModelsMessage.Length > 0 ? ModelsMessage : (TypesModel ? Texts.ModelTypedHint : Texts.ModelPickHint);
 
     // One line under the provider name: which model, and whether it can be used yet.
     public string Summary => string.Join(" · ", new[] { Model, KeyStatus }.Where(s => s.Length > 0));
 
-    private string KeyStatus => !NeedsKey ? Texts.Get("ProviderRunsLocally") : HasStoredKey ? Texts.Get("ProviderKeySaved") : Texts.Get("ProviderKeyMissing");
+    private string KeyStatus => !NeedsKey ? Texts.ProviderRunsLocally : HasStoredKey ? Texts.ProviderKeySaved : Texts.ProviderKeyMissing;
 
     public int ProviderIndex
     {
@@ -135,8 +135,8 @@ public sealed partial class ProviderRowViewModel : ObservableObject
     // Shown under the endpoint box; a row with a bad endpoint is not used until it is fixed.
     public string EndpointError => ProviderEndpoint.Parse(Endpoint, out _) switch
     {
-        EndpointCheck.Invalid => Texts.Get("EndpointInvalid"),
-        EndpointCheck.NeedsHttps => Texts.Get("EndpointNeedsHttps"),
+        EndpointCheck.Invalid => Texts.EndpointInvalid,
+        EndpointCheck.NeedsHttps => Texts.EndpointNeedsHttps,
         _ => string.Empty,
     };
 
@@ -205,7 +205,7 @@ public sealed partial class ProviderRowViewModel : ObservableObject
         if (!provider.ListsModelsWithoutKey() && key is null)
         {
             FillModels([]);
-            ModelsMessage = Texts.Get("ModelsNeedKey");
+            ModelsMessage = Texts.ModelsNeedKey;
             return;
         }
 
@@ -225,7 +225,7 @@ public sealed partial class ProviderRowViewModel : ObservableObject
             if (loadNumber == modelsLoadNumber)
             {
                 FillModels([]);
-                ModelsMessage = Texts.Get("ModelsLoadFailed");
+                ModelsMessage = Texts.ModelsLoadFailed;
             }
         }
         finally

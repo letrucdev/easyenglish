@@ -1,8 +1,8 @@
 using EasyEnglish.Core.Ai.Analysis;
+using EasyEnglish.Core.Review;
 
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 
 namespace EasyEnglish.App.Infrastructure;
 
@@ -12,8 +12,6 @@ public static class Ui
     public static Visibility Show(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
 
     public static Visibility Hide(bool value) => value ? Visibility.Collapsed : Visibility.Visible;
-
-    public static Visibility ShowUnless(bool show, bool unless) => show && !unless ? Visibility.Visible : Visibility.Collapsed;
 
     public static Visibility ShowText(string? value) => string.IsNullOrWhiteSpace(value) ? Visibility.Collapsed : Visibility.Visible;
 
@@ -25,18 +23,22 @@ public static class Ui
 
     public static bool Not(bool value) => !value;
 
-    public static Brush RoleBackground(SegmentRole role) => Brush($"{RoleKey(role)}BackgroundBrush");
-
-    public static Brush RoleForeground(SegmentRole role) => Brush($"{RoleKey(role)}ForegroundBrush");
-
-    private static string RoleKey(SegmentRole role) => role switch
+    // Styles hold {ThemeResource} brushes, so the chip follows the element's theme; a brush read here would not.
+    public static Style RoleChipStyle(SegmentRole role) => AppStyle(role switch
     {
-        SegmentRole.Subject => "RoleSubject",
-        SegmentRole.Verb => "RoleVerb",
-        SegmentRole.GrammaticalObject or SegmentRole.Complement => "RoleObject",
-        SegmentRole.Adverbial => "RoleAdverbial",
-        _ => "RoleNeutral",
-    };
+        SegmentRole.Subject => "RoleSubjectChipStyle",
+        SegmentRole.Verb => "RoleVerbChipStyle",
+        SegmentRole.GrammaticalObject or SegmentRole.Complement => "RoleObjectChipStyle",
+        SegmentRole.Adverbial => "RoleAdverbialChipStyle",
+        _ => "RoleChipStyle",
+    });
 
-    private static Brush Brush(string key) => (Brush)Application.Current.Resources[key];
+    public static Style DiffTextStyle(DiffKind kind) => AppStyle(kind switch
+    {
+        DiffKind.Missing => "DiffMissingTextStyle",
+        DiffKind.Extra => "DiffExtraTextStyle",
+        _ => "DiffSameTextStyle",
+    });
+
+    private static Style AppStyle(string key) => (Style)Application.Current.Resources[key];
 }

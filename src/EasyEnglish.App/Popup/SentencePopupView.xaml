@@ -102,9 +102,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <Border Padding="8,3" CornerRadius="4" HorizontalAlignment="Left" Background="{x:Bind infra:Ui.RoleBackground(Role)}">
-                                    <TextBlock Text="{x:Bind Text}" TextWrapping="Wrap" Foreground="{x:Bind infra:Ui.RoleForeground(Role)}" />
-                                </Border>
+                                <ContentPresenter Content="{x:Bind Text}" Style="{x:Bind infra:Ui.RoleChipStyle(Role)}" />
                                 <TextBlock Grid.Column="1" Text="{x:Bind RoleLabel}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                             </Grid>
                         </DataTemplate>

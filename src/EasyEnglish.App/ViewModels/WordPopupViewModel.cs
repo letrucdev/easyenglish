@@ -198,7 +198,7 @@ public sealed partial class WordPopupViewModel(
                 PhraseWords.Add(word);
             }
 
-            NotFoundMessage = Texts.Get(!dictionary.IsAvailable ? "DictionaryMissing" : words.Count > 0 ? "PhraseNotInDictionary" : "NotInDictionary");
+            NotFoundMessage = !dictionary.IsAvailable ? Texts.DictionaryMissing : words.Count > 0 ? Texts.PhraseNotInDictionary : Texts.NotInDictionary;
             ContentChanged?.Invoke(this, EventArgs.Empty);
             return;
         }
@@ -214,7 +214,7 @@ public sealed partial class WordPopupViewModel(
         }
 
         SelectedFormNote = FormNote(entry.Headword);
-        Footnote = Texts.Get("DictionarySourceNote");
+        Footnote = Texts.DictionarySourceNote;
         HasDictionaryResult = true;
         await ShowExistingAsync(entry.Headword);
         ContentChanged?.Invoke(this, EventArgs.Empty);
@@ -261,7 +261,7 @@ public sealed partial class WordPopupViewModel(
             await ShowExistingAsync(value.Lemma);
         }
 
-        Footnote = $"{Texts.LevelNote(settings.Current.Level)} · {(response.FromCache ? Texts.Get("FromCacheNote") : Texts.ProviderNote(Texts.ProviderAndModel(response.Provider!)))}";
+        Footnote = $"{Texts.LevelNote(settings.Current.Level)} · {(response.FromCache ? Texts.FromCacheNote : Texts.ProviderNote(Texts.ProviderAndModel(response.Provider!)))}";
         HasAiResult = true;
         if (SaveItem)
         {
@@ -286,7 +286,7 @@ public sealed partial class WordPopupViewModel(
     {
         if (!save)
         {
-            SaveStatus = await saveSlot.UndoAsync() ? string.Empty : Texts.Get("SaveFailed");
+            SaveStatus = await saveSlot.UndoAsync() ? string.Empty : Texts.SaveFailed;
             return;
         }
 
@@ -324,16 +324,16 @@ public sealed partial class WordPopupViewModel(
     }
 
     private void ShowSaveResult(bool saved) =>
-        SaveStatus = !saved ? Texts.Get("SaveFailed")
-            : saveSlot.LastOutcome == SaveOutcome.MergedIntoExisting ? Texts.Get("MergedStatus")
-            : Texts.Get("SavedStatus");
+        SaveStatus = !saved ? Texts.SaveFailed
+            : saveSlot.LastOutcome == SaveOutcome.MergedIntoExisting ? Texts.MergedStatus
+            : Texts.SavedStatus;
 
     private async Task SpeakAsync(Accent accent)
     {
         string text = Lemma.Length > 0 ? Lemma : Selected;
         if (!await speech.SpeakAsync(text, accent))
         {
-            ErrorMessage = Texts.Get("MissingVoice");
+            ErrorMessage = Texts.MissingVoice;
         }
     }
 

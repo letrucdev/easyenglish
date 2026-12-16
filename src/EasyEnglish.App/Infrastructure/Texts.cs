@@ -11,17 +11,18 @@ using Microsoft.Windows.ApplicationModel.Resources;
 namespace EasyEnglish.App.Infrastructure;
 
 // User-facing texts used from code; XAML reads the same Strings/vi-VN/Resources.resw through x:Uid.
-public static class Texts
+public static partial class Texts
 {
     private static readonly ResourceLoader Loader = new();
-    private const string DateFormat = "dd/MM/yyyy";
+    // The culture's short date and time (dd/MM/yyyy and HH:mm for vi-VN).
+    private const string DateFormat = "d";
     private const string DayMonthFormat = "dd/MM";
-    private const string TimeFormat = "HH:mm";
+    private const string TimeFormat = "t";
     private const string ListSeparator = ", ";
 
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
 
-    public static string Get(string key) => Loader.GetString(key);
+    private static string Get(string key) => Loader.GetString(key);
 
     public static string LevelNote(CefrLevel level) => Format("LevelNote", level);
 
@@ -141,7 +142,15 @@ public static class Texts
         return Format("NotifyIntervals", parts.Aggregate(Pair));
     }
 
-    public static string RatingWord(ReviewRating rating) => Get($"NotifyRate{rating}");
+    public static string RatingWord(ReviewRating rating) => Get($"Rating{rating}");
+
+    public static string RatingAgain => RatingWord(ReviewRating.Again);
+
+    public static string RatingHard => RatingWord(ReviewRating.Hard);
+
+    public static string RatingGood => RatingWord(ReviewRating.Good);
+
+    public static string RatingEasy => RatingWord(ReviewRating.Easy);
 
     public static string Verdict(AnswerCheck check)
     {
@@ -174,6 +183,25 @@ public static class Texts
     public static string Percent(double share) => share.ToString("0%", Vietnamese);
 
     public static string WeekDays(int days) => Format("WeekDaysValue", days, LocalCalendar.DaysPerWeek);
+
+    // The week as Vietnamese calendars show it (Monday first), with the culture's day labels ("T2" ... "CN").
+    public static IReadOnlyList<DayOfWeek> WeekInOrder { get; } = Enumerable.Range(0, LocalCalendar.DaysPerWeek)
+        .Select(offset => (DayOfWeek)(((int)Vietnamese.DateTimeFormat.FirstDayOfWeek + offset) % LocalCalendar.DaysPerWeek))
+        .ToList();
+
+    public static string Weekday(DayOfWeek day) => Vietnamese.DateTimeFormat.GetShortestDayName(day);
+
+    public static string ConnectionOk(string translation) => Format(nameof(ConnectionOk), translation);
+
+    public static string HowToStep2 => Format(nameof(HowToStep2), Capture.NativeInputThread.HotkeyText);
+
+    public static string HotkeyFailedTitle => Format(nameof(HotkeyFailedTitle), Capture.NativeInputThread.HotkeyText);
+
+    public static string TranslateToolTip => Format(nameof(TranslateToolTip), Capture.NativeInputThread.HotkeyText);
+
+    public static string TriggerHotkey => Format(nameof(TriggerHotkey), Capture.NativeInputThread.HotkeyText);
+
+    public static string RetentionDescription => Format(nameof(RetentionDescription), Percent(ReviewOptions.Default.DesiredRetention));
 
     public static string NextReminder(DateTimeOffset? time) => time is DateTimeOffset next ? Format("NextReminderAt", When(next)) : Get("NoNextReminder");
 

@@ -1,14 +1,10 @@
 using EasyEnglish.App.Infrastructure;
 using EasyEnglish.App.ViewModels;
-using EasyEnglish.Core.Review;
 
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 
 using Windows.System;
@@ -43,7 +39,6 @@ public sealed partial class ReviewPage : ResponsivePage
     private void OnQuestionShown(object? sender, EventArgs e)
     {
         Scroller.ChangeView(null, 0, null, disableAnimation: true);
-        DiffText.Inlines.Clear();
         // Focus where the next keystroke belongs: the answer box, or the button that shows the answer.
         DispatcherQueue.TryEnqueue(() =>
         {
@@ -58,33 +53,9 @@ public sealed partial class ReviewPage : ResponsivePage
         });
     }
 
-    // Typed answers: matching letters plain, letters to add in green and underlined, letters to remove struck through in red.
-    private void OnAnswerRevealed(object? sender, EventArgs e)
-    {
-        DiffText.Inlines.Clear();
-        foreach (DiffSegment segment in ViewModel.DiffSegments)
-        {
-            Run run = new() { Text = segment.Text };
-            switch (segment.Kind)
-            {
-                case DiffKind.Missing:
-                    run.Foreground = (Brush)Application.Current.Resources["SystemFillColorSuccessBrush"];
-                    run.TextDecorations = Windows.UI.Text.TextDecorations.Underline;
-                    run.FontWeight = FontWeights.SemiBold;
-                    break;
-                case DiffKind.Extra:
-                    run.Foreground = (Brush)Application.Current.Resources["SystemFillColorCriticalBrush"];
-                    run.TextDecorations = Windows.UI.Text.TextDecorations.Strikethrough;
-                    break;
-                default:
-                    break;
-            }
-
-            DiffText.Inlines.Add(run);
-        }
-
+    // The difference itself is drawn by the page from ViewModel.DiffSegments with theme-aware styles.
+    private void OnAnswerRevealed(object? sender, EventArgs e) =>
         DispatcherQueue.TryEnqueue(() => GoodButton.Focus(FocusState.Programmatic));
-    }
 
     private void OnAnswerKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -95,41 +66,15 @@ public sealed partial class ReviewPage : ResponsivePage
         }
     }
 
-    // Shortcuts: Space or Enter shows the answer; 1-4 rate it once it is shown.
-    private async void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
+    // Space or Enter shows the answer; 1-4 rate it through the rating buttons' keyboard accelerators. Space and Enter
+    // stay here because they also press whichever button has focus.
+    private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        if (!ViewModel.IsQuestion || e.OriginalSource is TextBox { IsReadOnly: false })
-        {
-            return;
-        }
-
-        if (!ViewModel.IsRevealed && e.Key is VirtualKey.Space or VirtualKey.Enter && !ViewModel.NeedsTypedAnswer)
+        if (ViewModel.IsQuestion && !ViewModel.IsRevealed && !ViewModel.NeedsTypedAnswer
+            && e.OriginalSource is not TextBox { IsReadOnly: false } && e.Key is VirtualKey.Space or VirtualKey.Enter)
         {
             ViewModel.Reveal();
             e.Handled = true;
-            return;
-        }
-
-        ReviewRating? rating = e.Key switch
-        {
-            VirtualKey.Number1 or VirtualKey.NumberPad1 => ReviewRating.Again,
-            VirtualKey.Number2 or VirtualKey.NumberPad2 => ReviewRating.Hard,
-            VirtualKey.Number3 or VirtualKey.NumberPad3 => ReviewRating.Good,
-            VirtualKey.Number4 or VirtualKey.NumberPad4 => ReviewRating.Easy,
-            _ => null,
-        };
-        if (ViewModel.IsRevealed && rating is ReviewRating chosen)
-        {
-            e.Handled = true;
-            await ViewModel.RateAsync(chosen);
-        }
-    }
-
-    private async void OnRateClick(object sender, RoutedEventArgs e)
-    {
-        if (((FrameworkElement)sender).Tag is string tag && Enum.TryParse(tag, out ReviewRating rating))
-        {
-            await ViewModel.RateAsync(rating);
         }
     }
 

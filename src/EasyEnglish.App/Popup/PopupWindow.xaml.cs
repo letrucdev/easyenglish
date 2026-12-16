@@ -32,6 +32,7 @@ public sealed partial class PopupWindow : Window, IPopupHost
     {
         this.services = services;
         InitializeComponent();
+        Title = Texts.AppDisplayName;
         WindowStyling.MakeFloating(this, takesFocus: true);
         fade = new WindowFade(this);
         Activated += OnActivated;

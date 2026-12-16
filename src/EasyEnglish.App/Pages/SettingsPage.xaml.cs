@@ -19,25 +19,25 @@ public sealed partial class SettingsPage : ResponsivePage
     public SettingsPage()
     {
         ViewModel = App.Services.GetRequiredService<SettingsViewModel>();
-        Reminders = App.Services.GetRequiredService<RemindersViewModel>();
+
         InitializeComponent();
     }
 
     public SettingsViewModel ViewModel { get; }
 
-    public RemindersViewModel Reminders { get; }
+    public RemindersViewModel Reminders => ViewModel.Reminders;
 
     protected override async void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        Reminders.Load();
+        Reminders.RefreshNotificationState();
         await ViewModel.LoadAsync();
     }
 
     private async void OnRemoveReminderTimeClick(object sender, RoutedEventArgs e)
     {
         if (((FrameworkElement)sender).Tag is ReminderTimeRow row
-            && await Confirmation.AskAsync(XamlRoot, Texts.RemoveReminderTimeTitle(row.Value), Texts.Get("RemoveReminderTimeQuestion"), Texts.Get("RemoveConfirm")))
+            && await Confirmation.AskAsync(XamlRoot, Texts.RemoveReminderTimeTitle(row.Value), Texts.RemoveReminderTimeQuestion, Texts.RemoveConfirm))
         {
             Reminders.RemoveTime(row);
         }
@@ -51,7 +51,7 @@ public sealed partial class SettingsPage : ResponsivePage
     private async void OnRemoveProviderClick(object sender, RoutedEventArgs e)
     {
         if (((FrameworkElement)sender).Tag is ProviderRowViewModel row
-            && await Confirmation.AskAsync(XamlRoot, Texts.RemoveProviderTitle(row.ProviderName), Texts.Get("RemoveProviderQuestion"), Texts.Get("RemoveConfirm")))
+            && await Confirmation.AskAsync(XamlRoot, Texts.RemoveProviderTitle(row.ProviderName), Texts.RemoveProviderQuestion, Texts.RemoveConfirm))
         {
             ViewModel.RemoveProviderCommand.Execute(row);
         }
@@ -66,23 +66,23 @@ public sealed partial class SettingsPage : ResponsivePage
     }
 
     private async void OnRemovePrivateAppClick(object sender, RoutedEventArgs e) =>
-        await RemoveAppAsync(sender, "RemovePrivateAppQuestion", ViewModel.RemovePrivateAppCommand.Execute);
+        await RemoveAppAsync(sender, Texts.RemovePrivateAppQuestion, ViewModel.RemovePrivateAppCommand.Execute);
 
     private async void OnRemoveExcludedAppClick(object sender, RoutedEventArgs e) =>
-        await RemoveAppAsync(sender, "RemoveExcludedAppQuestion", ViewModel.RemoveExcludedAppCommand.Execute);
+        await RemoveAppAsync(sender, Texts.RemoveExcludedAppQuestion, ViewModel.RemoveExcludedAppCommand.Execute);
 
     private async void OnClearCacheClick(object sender, RoutedEventArgs e)
     {
-        if (await Confirmation.AskAsync(XamlRoot, Texts.Get("ClearCacheTitle"), Texts.Get("ClearCacheQuestion"), Texts.Get("ClearCacheConfirm")))
+        if (await Confirmation.AskAsync(XamlRoot, Texts.ClearCacheTitle, Texts.ClearCacheQuestion, Texts.ClearCacheConfirm))
         {
             await ViewModel.ClearCacheCommand.ExecuteAsync(null);
         }
     }
 
-    private async Task RemoveAppAsync(object sender, string questionKey, Action<AppRowViewModel> remove)
+    private async Task RemoveAppAsync(object sender, string question, Action<AppRowViewModel> remove)
     {
         if (((FrameworkElement)sender).Tag is AppRowViewModel app
-            && await Confirmation.AskAsync(XamlRoot, Texts.RemoveAppTitle(app.DisplayName), Texts.Get(questionKey), Texts.Get("RemoveAppConfirm")))
+            && await Confirmation.AskAsync(XamlRoot, Texts.RemoveAppTitle(app.DisplayName), question, Texts.RemoveAppConfirm))
         {
             remove(app);
         }
@@ -103,10 +103,10 @@ public sealed partial class SettingsPage : ResponsivePage
         {
             XamlRoot = XamlRoot,
             Style = (Style)Application.Current.Resources["DefaultContentDialogStyle"],
-            Title = Texts.Get("RunningAppsTitle"),
+            Title = Texts.RunningAppsTitle,
             Content = panel,
-            PrimaryButtonText = Texts.Get("AddSelectedAppsButton"),
-            CloseButtonText = Texts.Get("CancelButtonText"),
+            PrimaryButtonText = Texts.AddSelectedAppsButton,
+            CloseButtonText = Texts.CancelButtonText,
             DefaultButton = ContentDialogButton.Primary,
             IsPrimaryButtonEnabled = false,
         };
@@ -119,7 +119,7 @@ public sealed partial class SettingsPage : ResponsivePage
         FileOpenPicker picker = new(XamlRoot.ContentIslandEnvironment.AppWindowId)
         {
             SuggestedStartFolder = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-            CommitButtonText = Texts.Get("PickExeCommit"),
+            CommitButtonText = Texts.PickExeCommit,
         };
         picker.FileTypeFilter.Add(ExeFilter);
         IReadOnlyList<PickFileResult> files = await picker.PickMultipleFilesAsync();
@@ -130,11 +130,11 @@ public sealed partial class SettingsPage : ResponsivePage
     {
         FileSavePicker picker = new(XamlRoot.ContentIslandEnvironment.AppWindowId)
         {
-            SuggestedFileName = $"{Texts.Get("ExportFileName")}-{DateTime.Now:yyyy-MM-dd}",
+            SuggestedFileName = $"{Texts.ExportFileName}-{DateTime.Now:yyyy-MM-dd}",
             DefaultFileExtension = JsonFilter,
             SuggestedStartFolder = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
         };
-        picker.FileTypeChoices.Add(Texts.Get("JsonFileType"), [JsonFilter]);
+        picker.FileTypeChoices.Add(Texts.JsonFileType, [JsonFilter]);
         PickFileResult? file = await picker.PickSaveFileAsync();
         if (file is not null)
         {

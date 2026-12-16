@@ -14,7 +14,7 @@ public sealed class ClipboardSelectionReader
     public static readonly TimeSpan SlowAppWait = TimeSpan.FromMilliseconds(1200);
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(20);
 
-    private const short KeyDownBit = unchecked((short)0x8000);
+
     private static readonly VIRTUAL_KEY[] ModifiersToRelease = [VIRTUAL_KEY.VK_MENU, VIRTUAL_KEY.VK_SHIFT, VIRTUAL_KEY.VK_LWIN, VIRTUAL_KEY.VK_RWIN];
 
     // Must run on the UI thread: the WinRT clipboard needs a thread with a dispatcher.
@@ -91,7 +91,7 @@ public sealed class ClipboardSelectionReader
         List<INPUT> inputs = [Key(VIRTUAL_KEY.VK_CONTROL, up: false)];
         foreach (VIRTUAL_KEY modifier in ModifiersToRelease)
         {
-            if ((PInvoke.GetAsyncKeyState((int)modifier) & KeyDownBit) != 0)
+            if ((PInvoke.GetAsyncKeyState((int)modifier) & KeyboardState.KeyDownBit) != 0)
             {
                 inputs.Add(Key(modifier, up: true));
             }

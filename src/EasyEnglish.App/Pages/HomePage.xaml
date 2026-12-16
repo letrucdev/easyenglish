@@ -48,7 +48,7 @@
                             <Button x:Uid="OpenSettingsButton" Click="OnOpenSettingsClick" />
                         </InfoBar.ActionButton>
                     </InfoBar>
-                    <InfoBar x:Uid="HotkeyInfo" Severity="Warning" IsClosable="True" IsOpen="{x:Bind ViewModel.HotkeyFailed, Mode=OneWay}" Visibility="{x:Bind infra:Ui.Show(ViewModel.HotkeyFailed), Mode=OneWay}" />
+                    <InfoBar x:Uid="HotkeyInfo" Title="{x:Bind infra:Texts.HotkeyFailedTitle, Mode=OneTime}" Severity="Warning" IsClosable="True" IsOpen="{x:Bind ViewModel.HotkeyFailed, Mode=OneWay}" Visibility="{x:Bind infra:Ui.Show(ViewModel.HotkeyFailed), Mode=OneWay}" />
                     <InfoBar x:Uid="PausedInfo" Severity="Informational" IsClosable="False" IsOpen="{x:Bind ViewModel.IsPaused, Mode=OneWay}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsPaused), Mode=OneWay}">
                         <InfoBar.ActionButton>
                             <Button x:Uid="ResumeButton" Command="{x:Bind ViewModel.ResumeCommand}" />
@@ -174,7 +174,7 @@
                                 <Border Grid.Row="1" Width="24" Height="24" CornerRadius="12" VerticalAlignment="Top" Background="{ThemeResource AccentFillColorDefaultBrush}">
                                     <TextBlock Text="2" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
                                 </Border>
-                                <TextBlock x:Uid="HowToStep2" Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <TextBlock Text="{x:Bind infra:Texts.HowToStep2, Mode=OneTime}" Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" />
                                 <Border Grid.Row="2" Width="24" Height="24" CornerRadius="12" VerticalAlignment="Top" Background="{ThemeResource AccentFillColorDefaultBrush}">
                                     <TextBlock Text="3" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
                                 </Border>

@@ -8,14 +8,17 @@ public sealed class DictionaryService(string path)
     // Longest multi-word unit tried when scanning a sentence, e.g. "look forward to".
     public const int MaxPhraseWords = 3;
 
-    private const string EntriesQuery = """
+    private const string HeadwordParameter = "$headword";
+    private const string FormParameter = "$form";
+
+    private const string EntriesQuery = $"""
         SELECT e.Headword, e.PartOfSpeech, e.PartOfSpeechLabel, e.IpaUs, e.IpaUk, s.Gloss
         FROM Entries e JOIN Senses s ON s.EntryId = e.Id
-        WHERE e.NormalizedHeadword = $headword
+        WHERE e.NormalizedHeadword = {HeadwordParameter}
         ORDER BY e.Id, s.Position;
         """;
 
-    private const string LemmasQuery = "SELECT Lemma FROM Forms WHERE Form = $form ORDER BY Lemma;";
+    private const string LemmasQuery = $"SELECT Lemma FROM Forms WHERE Form = {FormParameter} ORDER BY Lemma;";
 
     private readonly string connectionString = new SqliteConnectionStringBuilder
     {
@@ -145,7 +148,7 @@ public sealed class DictionaryService(string path)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText = LemmasQuery;
-        command.Parameters.AddWithValue("$form", word);
+        command.Parameters.AddWithValue(FormParameter, word);
         List<string> lemmas = [];
         using (SqliteDataReader reader = command.ExecuteReader())
         {
@@ -162,7 +165,7 @@ public sealed class DictionaryService(string path)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText = EntriesQuery;
-        command.Parameters.AddWithValue("$headword", headword);
+        command.Parameters.AddWithValue(HeadwordParameter, headword);
         using SqliteDataReader reader = command.ExecuteReader();
 
         string? shownHeadword = null;

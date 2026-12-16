@@ -47,7 +47,7 @@ public sealed partial class NotebookViewModel(
 
     // "All kinds" first, then the kinds in their enum order.
     public static IReadOnlyList<string> KindFilters { get; } =
-        [Texts.Get("KindAll"), .. Enum.GetValues<ItemKind>().Select(Texts.Kind)];
+        [Texts.KindAll, .. Enum.GetValues<ItemKind>().Select(Texts.Kind)];
 
     public ObservableCollection<NotebookRowViewModel> Rows { get; } = [];
 
@@ -219,7 +219,7 @@ public sealed partial class NotebookViewModel(
         await notebook.UpdateMeaningAsync(detail.Id, meaning);
         SavedMeaning = meaning;
         EditableMeaning = meaning;
-        MeaningStatus = Texts.Get("MeaningSavedStatus");
+        MeaningStatus = Texts.MeaningSavedStatus;
         if (Rows.FirstOrDefault(r => r.Id == detail.Id) is { } row)
         {
             row.Meaning = meaning;
@@ -269,7 +269,7 @@ public sealed partial class NotebookViewModel(
     {
         if (detail is not null && !await speech.SpeakAsync(detail.Term, settings.Current.DefaultAccent))
         {
-            SpeechError = Texts.Get("MissingVoice");
+            SpeechError = Texts.MissingVoice;
         }
     }
 

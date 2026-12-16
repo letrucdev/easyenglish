@@ -28,8 +28,12 @@ public sealed partial class NativeInputThread : IDisposable
     private const HOT_KEY_MODIFIERS HotkeyModifiers = HOT_KEY_MODIFIERS.MOD_CONTROL | HOT_KEY_MODIFIERS.MOD_ALT | HOT_KEY_MODIFIERS.MOD_NOREPEAT;
     private const VIRTUAL_KEY HotkeyKey = VIRTUAL_KEY.VK_E;
 
+    // How the keys above are written for the learner (D6, D83).
+    public const string HotkeyText = "Ctrl + Alt + E";
+    private static readonly TimeSpan StopWait = TimeSpan.FromSeconds(2);
+
     private const int HotkeyId = 1;
-    private const short KeyDownBit = unchecked((short)0x8000);
+
 
     private readonly Channel<NativeInput> events = Channel.CreateUnbounded<NativeInput>(new UnboundedChannelOptions { SingleReader = true });
     private readonly ILogger<NativeInputThread> logger;
@@ -62,7 +66,7 @@ public sealed partial class NativeInputThread : IDisposable
         if (threadId != 0)
         {
             PInvoke.PostThreadMessage(threadId, PInvoke.WM_QUIT, default, default);
-            thread.Join(TimeSpan.FromSeconds(2));
+            thread.Join(StopWait);
         }
 
         events.Writer.TryComplete();
@@ -120,7 +124,7 @@ public sealed partial class NativeInputThread : IDisposable
             }
             else if (message == PInvoke.WM_LBUTTONUP)
             {
-                bool shift = (PInvoke.GetAsyncKeyState((int)VIRTUAL_KEY.VK_SHIFT) & KeyDownBit) != 0;
+                bool shift = (PInvoke.GetAsyncKeyState((int)VIRTUAL_KEY.VK_SHIFT) & KeyboardState.KeyDownBit) != 0;
                 if (detector.OnLeftButtonUp(point, shift) is SelectionGesture gesture)
                 {
                     events.Writer.TryWrite(new NativeInput(NativeInputKind.Gesture, point, gesture));
@@ -153,6 +157,6 @@ public sealed partial class NativeInputThread : IDisposable
     [LoggerMessage(Level = LogLevel.Error, Message = "Installing the mouse hook failed (Win32 error {Error}).")]
     private partial void LogHookFailed(int error);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Registering the Ctrl+Alt+E hotkey failed (Win32 error {Error}); another app may own it.")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Registering the " + HotkeyText + " hotkey failed (Win32 error {Error}); another app may own it.")]
     private partial void LogHotkeyFailed(int error);
 }

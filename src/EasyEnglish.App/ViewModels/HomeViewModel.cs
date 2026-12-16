@@ -82,15 +82,15 @@ public sealed partial class HomeViewModel(
             DueTotal = counts.Total.ToString(CultureInfo.CurrentCulture);
             CanReview = counts.Total > 0;
             DueDetail = counts.Total > 0 ? Texts.DueBreakdown(counts.Due, counts.New)
-                : saved == 0 ? Texts.Get("DueEmptyNotebook")
+                : saved == 0 ? Texts.DueEmptyNotebook
                 : await review.GetNextDueAsync() is DateTimeOffset next ? Texts.NextReviewAt(next)
-                : Texts.Get("DueNothing");
+                : Texts.DueNothing;
             MonthSpend = Texts.SpendValue(await analysis.GetMonthlySpendAsync());
 
             WeeklyReport week = await reports.GetAsync(reports.CurrentWeekStart());
             WeekLearned = week.ItemsLearned.ToString(CultureInfo.CurrentCulture);
             WeekReviews = week.Reviews.ToString(CultureInfo.CurrentCulture);
-            WeekRetention = week.Retention is double share ? Texts.Percent(share) : Texts.Get("NoRetentionYet");
+            WeekRetention = week.Retention is double share ? Texts.Percent(share) : Texts.NoRetentionYet;
             WeekDays = Texts.WeekDays(week.DaysStudied);
             WeekForgotten = week.MostForgotten.Count > 0 ? Texts.NotifyWeeklyForgotten(week.MostForgotten) : string.Empty;
         }

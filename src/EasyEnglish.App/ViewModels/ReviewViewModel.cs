@@ -180,7 +180,7 @@ public sealed partial class ReviewViewModel(
         queue.AddRange(await review.BuildQueueAsync());
         if (queue.Count == 0)
         {
-            EmptyTitle = Texts.Get(await notebook.CountAsync() == 0 ? "ReviewEmptyNotebook" : "ReviewNothingDue");
+            EmptyTitle = await notebook.CountAsync() == 0 ? Texts.ReviewEmptyNotebook : Texts.ReviewNothingDue;
             NextReviewText = await NextReviewTextAsync();
             Mode = ReviewMode.Empty;
             return;
@@ -212,6 +212,7 @@ public sealed partial class ReviewViewModel(
         AnswerRevealed?.Invoke(this, EventArgs.Empty);
     }
 
+    [RelayCommand]
     public async Task RateAsync(ReviewRating rating)
     {
         if (current is null || !IsRevealed || IsSaving)
@@ -239,7 +240,7 @@ public sealed partial class ReviewViewModel(
         catch (Exception exception) when (exception is DbException or DbUpdateException)
         {
             // The rating was not stored; the question stays so the learner can rate it again.
-            ErrorMessage = Texts.Get("RatingFailed");
+            ErrorMessage = Texts.RatingFailed;
             return;
         }
         finally
@@ -263,7 +264,7 @@ public sealed partial class ReviewViewModel(
     {
         if (current is not null && !await speech.SpeakAsync(current.Term, settings.Current.DefaultAccent))
         {
-            ErrorMessage = Texts.Get("MissingVoice");
+            ErrorMessage = Texts.MissingVoice;
         }
     }
 
@@ -281,8 +282,8 @@ public sealed partial class ReviewViewModel(
         IsLargePrompt = current.Type == QuestionType.Meaning && current.Kind is ItemKind.Word or ItemKind.Phrase;
         QuestionSentence = current.Type == QuestionType.Meaning ? current.Sentence ?? string.Empty : string.Empty;
         NeedsTypedAnswer = current.NeedsTypedAnswer;
-        RevealText = Texts.Get(current.NeedsTypedAnswer ? "CheckAnswerText" : "ShowAnswerText");
-        ShortcutHint = Texts.Get(current.NeedsTypedAnswer ? "ReviewShortcutTyped" : "ReviewShortcutRecall");
+        RevealText = current.NeedsTypedAnswer ? Texts.CheckAnswerText : Texts.ShowAnswerText;
+        ShortcutHint = current.NeedsTypedAnswer ? Texts.ReviewShortcutTyped : Texts.ReviewShortcutRecall;
         TypedAnswer = string.Empty;
         IsLeech = current.IsLeech;
 

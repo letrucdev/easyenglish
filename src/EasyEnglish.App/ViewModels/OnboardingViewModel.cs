@@ -82,9 +82,9 @@ public sealed partial class OnboardingViewModel(SettingsStore settings, Analysis
         IsTesting = true;
         TestStatus = string.Empty;
         AnalysisResult<Core.Ai.Analysis.ParagraphTranslation> result =
-            await analysis.TranslateParagraphAsync(Texts.Get("ConnectionTestSample"), new AnalysisOptions(ExplanationDepth.Standard, PrivateSource: false));
+            await analysis.TranslateParagraphAsync(Texts.ConnectionTestSample, new AnalysisOptions(ExplanationDepth.Standard, PrivateSource: false));
         IsTesting = false;
-        TestStatus = result.Value is null ? Texts.AnalysisError(result.Status) : $"{Texts.Get("ConnectionOk")} {result.Value.Translation}";
+        TestStatus = result.Value is null ? Texts.AnalysisError(result.Status) : Texts.ConnectionOk(result.Value.Translation);
     }
 
     [RelayCommand]

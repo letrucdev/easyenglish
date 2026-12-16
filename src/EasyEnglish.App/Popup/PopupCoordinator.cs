@@ -91,7 +91,7 @@ public sealed class PopupCoordinator(
         ClassifiedSelection classified = SelectionClassifier.Classify(text);
         if (classified.Kind == SelectionKind.Empty)
         {
-            popup.ShowMessage(Texts.Get("SelectionUnreadable"), selection.Point);
+            popup.ShowMessage(Texts.SelectionUnreadable, selection.Point);
             return;
         }
 

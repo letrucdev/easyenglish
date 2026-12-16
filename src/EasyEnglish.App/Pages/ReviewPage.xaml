@@ -6,6 +6,7 @@
     x:DefaultBindMode="OneWay"
     xmlns:controls="using:EasyEnglish.App.Controls"
     xmlns:infra="using:EasyEnglish.App.Infrastructure"
+    xmlns:review="using:EasyEnglish.Core.Review"
     KeyDown="OnPageKeyDown">
 
     <infra:ResponsivePage.Resources>
@@ -114,7 +115,18 @@
                                         <FontIcon Glyph="&#xE7BA;" FontSize="14" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind infra:Ui.Hide(ViewModel.IsVerdictGood)}" />
                                         <TextBlock Text="{x:Bind ViewModel.Verdict}" Style="{StaticResource BodyStrongTextBlockStyle}" />
                                     </StackPanel>
-                                    <TextBlock x:Name="DiffText" TextWrapping="Wrap" FontSize="16" />
+                                    <ItemsControl ItemsSource="{x:Bind ViewModel.DiffSegments}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="review:DiffSegment">
+                                                <TextBlock Text="{x:Bind Text, Mode=OneTime}" Style="{x:Bind infra:Ui.DiffTextStyle(Kind), Mode=OneTime}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
                                     <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
                                         <Run x:Uid="ExpectedAnswerLabel" />
                                         <Run Text="{x:Bind ViewModel.ExpectedAnswer}" FontWeight="SemiBold" />
@@ -159,27 +171,47 @@
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
-                                    <Button x:Name="AgainButton" Style="{StaticResource RatingButtonStyle}" Tag="Again" Click="OnRateClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsSaving)}">
+                                    <Button x:Name="AgainButton" Style="{StaticResource RatingButtonStyle}" Command="{x:Bind ViewModel.RateCommand}" CommandParameter="{x:Bind review:ReviewRating.Again, Mode=OneTime}"
+                                            AutomationProperties.Name="{x:Bind infra:Texts.RatingAgain, Mode=OneTime}" AutomationProperties.AutomationId="RateAgainButton" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsSaving)}">
+                                        <Button.KeyboardAccelerators>
+                                            <KeyboardAccelerator Key="Number1" />
+                                            <KeyboardAccelerator Key="NumberPad1" />
+                                        </Button.KeyboardAccelerators>
                                         <StackPanel>
-                                            <TextBlock x:Uid="RateAgainText" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{x:Bind infra:Texts.RatingAgain, Mode=OneTime}" HorizontalAlignment="Center" />
                                             <TextBlock Text="{x:Bind ViewModel.AgainInterval}" Style="{StaticResource RatingIntervalStyle}" />
                                         </StackPanel>
                                     </Button>
-                                    <Button x:Name="HardButton" Grid.Column="1" Style="{StaticResource RatingButtonStyle}" Tag="Hard" Click="OnRateClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsSaving)}">
+                                    <Button x:Name="HardButton" Grid.Column="1" Style="{StaticResource RatingButtonStyle}" Command="{x:Bind ViewModel.RateCommand}" CommandParameter="{x:Bind review:ReviewRating.Hard, Mode=OneTime}"
+                                            AutomationProperties.Name="{x:Bind infra:Texts.RatingHard, Mode=OneTime}" AutomationProperties.AutomationId="RateHardButton" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsSaving)}">
+                                        <Button.KeyboardAccelerators>
+                                            <KeyboardAccelerator Key="Number2" />
+                                            <KeyboardAccelerator Key="NumberPad2" />
+                                        </Button.KeyboardAccelerators>
                                         <StackPanel>
-                                            <TextBlock x:Uid="RateHardText" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{x:Bind infra:Texts.RatingHard, Mode=OneTime}" HorizontalAlignment="Center" />
                                             <TextBlock Text="{x:Bind ViewModel.HardInterval}" Style="{StaticResource RatingIntervalStyle}" />
                                         </StackPanel>
                                     </Button>
-                                    <Button x:Name="GoodButton" Grid.Column="2" Style="{StaticResource RatingButtonStyle}" Tag="Good" Click="OnRateClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsSaving)}">
+                                    <Button x:Name="GoodButton" Grid.Column="2" Style="{StaticResource RatingButtonStyle}" Command="{x:Bind ViewModel.RateCommand}" CommandParameter="{x:Bind review:ReviewRating.Good, Mode=OneTime}"
+                                            AutomationProperties.Name="{x:Bind infra:Texts.RatingGood, Mode=OneTime}" AutomationProperties.AutomationId="RateGoodButton" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsSaving)}">
+                                        <Button.KeyboardAccelerators>
+                                            <KeyboardAccelerator Key="Number3" />
+                                            <KeyboardAccelerator Key="NumberPad3" />
+                                        </Button.KeyboardAccelerators>
                                         <StackPanel>
-                                            <TextBlock x:Uid="RateGoodText" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{x:Bind infra:Texts.RatingGood, Mode=OneTime}" HorizontalAlignment="Center" />
                                             <TextBlock Text="{x:Bind ViewModel.GoodInterval}" Style="{StaticResource RatingIntervalStyle}" />
                                         </StackPanel>
                                     </Button>
-                                    <Button x:Name="EasyButton" Grid.Column="3" Style="{StaticResource RatingButtonStyle}" Tag="Easy" Click="OnRateClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsSaving)}">
+                                    <Button x:Name="EasyButton" Grid.Column="3" Style="{StaticResource RatingButtonStyle}" Command="{x:Bind ViewModel.RateCommand}" CommandParameter="{x:Bind review:ReviewRating.Easy, Mode=OneTime}"
+                                            AutomationProperties.Name="{x:Bind infra:Texts.RatingEasy, Mode=OneTime}" AutomationProperties.AutomationId="RateEasyButton" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsSaving)}">
+                                        <Button.KeyboardAccelerators>
+                                            <KeyboardAccelerator Key="Number4" />
+                                            <KeyboardAccelerator Key="NumberPad4" />
+                                        </Button.KeyboardAccelerators>
                                         <StackPanel>
-                                            <TextBlock x:Uid="RateEasyText" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{x:Bind infra:Texts.RatingEasy, Mode=OneTime}" HorizontalAlignment="Center" />
                                             <TextBlock Text="{x:Bind ViewModel.EasyInterval}" Style="{StaticResource RatingIntervalStyle}" />
                                         </StackPanel>
                                     </Button>
@@ -207,19 +239,19 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <TextBlock Text="{x:Bind ViewModel.AgainCount}" Style="{StaticResource SummaryNumberStyle}" />
-                                    <TextBlock x:Uid="RateAgainText" Style="{StaticResource RatingIntervalStyle}" />
+                                    <TextBlock Text="{x:Bind infra:Texts.RatingAgain, Mode=OneTime}" Style="{StaticResource RatingIntervalStyle}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1">
                                     <TextBlock Text="{x:Bind ViewModel.HardCount}" Style="{StaticResource SummaryNumberStyle}" />
-                                    <TextBlock x:Uid="RateHardText" Style="{StaticResource RatingIntervalStyle}" />
+                                    <TextBlock Text="{x:Bind infra:Texts.RatingHard, Mode=OneTime}" Style="{StaticResource RatingIntervalStyle}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="{x:Bind ViewModel.GoodCount}" Style="{StaticResource SummaryNumberStyle}" />
-                                    <TextBlock x:Uid="RateGoodText" Style="{StaticResource RatingIntervalStyle}" />
+                                    <TextBlock Text="{x:Bind infra:Texts.RatingGood, Mode=OneTime}" Style="{StaticResource RatingIntervalStyle}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="3">
                                     <TextBlock Text="{x:Bind ViewModel.EasyCount}" Style="{StaticResource SummaryNumberStyle}" />
-                                    <TextBlock x:Uid="RateEasyText" Style="{StaticResource RatingIntervalStyle}" />
+                                    <TextBlock Text="{x:Bind infra:Texts.RatingEasy, Mode=OneTime}" Style="{StaticResource RatingIntervalStyle}" />
                                 </StackPanel>
                             </Grid>
                             <TextBlock Text="{x:Bind ViewModel.NextReviewText}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.NextReviewText)}" />

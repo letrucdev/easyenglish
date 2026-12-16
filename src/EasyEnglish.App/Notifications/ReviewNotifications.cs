@@ -66,7 +66,7 @@ public sealed partial class ReviewNotifications(
     {
         if (!await ShowReminderAsync(repeat: false))
         {
-            Show(new AppNotificationBuilder().AddText(Texts.Get("NotifyTestTitle")).AddText(Texts.Get("NotifyTestNothingDue")), ReviewTag, followUp: false);
+            Show(new AppNotificationBuilder().AddText(Texts.NotifyTestTitle).AddText(Texts.NotifyTestNothingDue), ReviewTag, followUp: false);
         }
     }
 
@@ -82,7 +82,7 @@ public sealed partial class ReviewNotifications(
             builder.AddText(Texts.NotifyWeeklyForgotten(report.MostForgotten));
         }
 
-        builder.AddButton(new AppNotificationButton(Texts.Get("NotifyWeeklyOpen")).AddArgument(ActionKey, nameof(NotificationAction.OpenHome)));
+        builder.AddButton(new AppNotificationButton(Texts.NotifyWeeklyOpen).AddArgument(ActionKey, nameof(NotificationAction.OpenHome)));
         Show(builder, ReportTag, followUp: false);
     }
 
@@ -242,7 +242,7 @@ public sealed partial class ReviewNotifications(
         }
         else
         {
-            closing.AddText(Texts.Get("NotifyAllDone"));
+            closing.AddText(Texts.NotifyAllDone);
         }
 
         Show(closing, ReviewTag, followUp: false, muted: true);
@@ -253,7 +253,7 @@ public sealed partial class ReviewNotifications(
         AppNotificationBuilder builder = new AppNotificationBuilder()
             .AddArgument(ActionKey, nameof(NotificationAction.OpenReview))
             .AddText(header);
-        AppNotificationButton answer = new AppNotificationButton(Texts.Get(question.NeedsTypedAnswer ? "NotifyCheck" : "NotifyShowAnswer"))
+        AppNotificationButton answer = new AppNotificationButton(question.NeedsTypedAnswer ? Texts.NotifyCheck : Texts.NotifyShowAnswer)
             .AddArgument(ActionKey, nameof(NotificationAction.Answer))
             .AddArgument(ItemKey, Invariant(question.ItemId))
             .AddArgument(TypeKey, question.Type.ToString())
@@ -263,7 +263,7 @@ public sealed partial class ReviewNotifications(
         {
             builder.AddText(Texts.Instruction(question.Type, question.Kind));
             builder.AddText(question.Prompt);
-            builder.AddTextBox(AnswerInput, Texts.Get("NotifyAnswerPlaceholder"), string.Empty);
+            builder.AddTextBox(AnswerInput, Texts.NotifyAnswerPlaceholder, string.Empty);
             answer.SetInputId(AnswerInput);
         }
         else
@@ -279,7 +279,7 @@ public sealed partial class ReviewNotifications(
     }
 
     private static AppNotificationButton OpenAppButton() =>
-        new AppNotificationButton(Texts.Get("NotifyOpenApp")).AddArgument(ActionKey, nameof(NotificationAction.OpenReview));
+        new AppNotificationButton(Texts.NotifyOpenApp).AddArgument(ActionKey, nameof(NotificationAction.OpenReview));
 
     // Steps that follow a click stay on screen until acted on (Reminder scenario) and make no sound; they only
     // follow the learner's own click, so they never break into a quiet time.

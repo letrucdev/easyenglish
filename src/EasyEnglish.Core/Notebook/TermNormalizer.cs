@@ -1,9 +1,10 @@
 using System.Text;
-using System.Text.RegularExpressions;
+
+using EasyEnglish.Core.Language;
 
 namespace EasyEnglish.Core.Notebook;
 
-public static partial class TermNormalizer
+public static class TermNormalizer
 {
     public static string Normalize(string term)
     {
@@ -16,9 +17,6 @@ public static partial class TermNormalizer
             .Replace('”', '"')
             .Normalize(NormalizationForm.FormC);
 
-        return Whitespace().Replace(unified, " ").Trim().ToLowerInvariant();
+        return TextRules.CollapseWhitespace(unified).ToLowerInvariant();
     }
-
-    [GeneratedRegex(@"\s+")]
-    private static partial Regex Whitespace();
 }

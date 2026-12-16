@@ -30,6 +30,7 @@ public sealed partial class SelectionButtonWindow : Window
     public SelectionButtonWindow()
     {
         InitializeComponent();
+        Title = Texts.AppDisplayName;
         WindowStyling.MakeFloating(this, takesFocus: false);
         fade = new WindowFade(this);
         hideTimer = DispatcherQueue.CreateTimer();

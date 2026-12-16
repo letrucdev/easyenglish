@@ -3,7 +3,7 @@
     x:Class="EasyEnglish.App.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="EasyEnglish">
+>
     <Window.SystemBackdrop>
         <MicaBackdrop />
     </Window.SystemBackdrop>
@@ -15,7 +15,7 @@
         </Grid.RowDefinitions>
 
         <!-- The pane button lives in the title bar, so it never covers page content in the narrow (minimal) layout. -->
-        <TitleBar x:Name="AppTitleBar" Title="EasyEnglish" IsPaneToggleButtonVisible="True" PaneToggleRequested="OnPaneToggleRequested">
+        <TitleBar x:Name="AppTitleBar" x:Uid="AppTitleBar" IsPaneToggleButtonVisible="True" PaneToggleRequested="OnPaneToggleRequested">
             <TitleBar.IconSource>
                 <ImageIconSource>
                     <ImageIconSource.ImageSource>

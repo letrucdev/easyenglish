@@ -26,7 +26,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly NotebookTransfer transfer;
     private bool loading;
 
-    public SettingsViewModel(SettingsStore settings, AnalysisService analysis, IChatClientFactory clients, IModelCatalog catalog, DpapiKeyStore keys, DictionaryService dictionary, NotebookTransfer transfer)
+    public SettingsViewModel(SettingsStore settings, AnalysisService analysis, IChatClientFactory clients, IModelCatalog catalog, DpapiKeyStore keys, DictionaryService dictionary, NotebookTransfer transfer, RemindersViewModel reminders)
     {
         this.settings = settings;
         this.analysis = analysis;
@@ -34,7 +34,15 @@ public sealed partial class SettingsViewModel : ObservableObject
         this.catalog = catalog;
         this.keys = keys;
         this.transfer = transfer;
-        DictionaryStatus = Texts.Get(dictionary.IsAvailable ? "DictionaryInstalled" : "DictionaryMissing");
+        Reminders = reminders;
+        reminders.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(RemindersViewModel.Enabled))
+            {
+                OnPropertyChanged(nameof(NeedsStartupWarning));
+            }
+        };
+        DictionaryStatus = dictionary.IsAvailable ? Texts.DictionaryInstalled : Texts.DictionaryMissing;
         loading = true;
         AppSettings current = settings.Current;
         TriggerIndex = (int)current.Trigger;
@@ -77,7 +85,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public static IReadOnlyList<LevelOption> Levels => OnboardingViewModel.Levels;
 
-    public static IReadOnlyList<string> Themes { get; } = [Texts.Get("ThemeSystem"), Texts.Get("ThemeLight"), Texts.Get("ThemeDark")];
+    public static IReadOnlyList<string> Themes { get; } = [Texts.ThemeSystem, Texts.ThemeLight, Texts.ThemeDark];
 
     public ObservableCollection<ProviderRowViewModel> Providers { get; } = [];
 
@@ -132,6 +140,11 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool StartWithWindows { get; set; }
+
+    public RemindersViewModel Reminders { get; }
+
+    // Reminders are timed inside the running app (D68), so they need it to start with Windows.
+    public bool NeedsStartupWarning => Reminders.Enabled && !StartWithWindows;
 
     [ObservableProperty]
     public partial bool StartupAvailable { get; set; }
@@ -194,12 +207,12 @@ public sealed partial class SettingsViewModel : ObservableObject
         catch (InvalidDataException)
         {
             TransferFailed = true;
-            TransferStatus = Texts.Get("ImportFailed");
+            TransferStatus = Texts.ImportFailed;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             TransferFailed = true;
-            TransferStatus = Texts.Get("TransferFailed");
+            TransferStatus = Texts.TransferFailed;
         }
         finally
         {
@@ -298,7 +311,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         CacheStatus = string.Empty;
         await analysis.ClearCacheAsync();
-        CacheStatus = Texts.Get("CacheClearedStatus");
+        CacheStatus = Texts.CacheClearedStatus;
     }
 
     partial void OnTriggerIndexChanged(int value) => Save(s => s.Trigger = (TriggerMode)value);
@@ -334,6 +347,12 @@ public sealed partial class SettingsViewModel : ObservableObject
         Save(s => s.MonthlyLimitMicroUsd = double.IsNaN(value) || value < 0 ? null : (long)Math.Round(value * Pricing.MicroUsdPerUsd));
 
     partial void OnStartWithWindowsChanged(bool value)
+    {
+        OnPropertyChanged(nameof(NeedsStartupWarning));
+        ApplyStartupChange(value);
+    }
+
+    private void ApplyStartupChange(bool value)
     {
         if (!loading)
         {

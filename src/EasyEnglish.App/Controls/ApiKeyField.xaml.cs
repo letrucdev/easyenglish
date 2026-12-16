@@ -24,7 +24,7 @@ public sealed partial class ApiKeyField : UserControl
 
     private async void OnRemoveKeyClick(object sender, RoutedEventArgs e)
     {
-        if (Row is not null && await Confirmation.AskAsync(XamlRoot, Texts.Get("RemoveKeyTitle"), Texts.Get("RemoveKeyQuestion"), Texts.Get("RemoveConfirm")))
+        if (Row is not null && await Confirmation.AskAsync(XamlRoot, Texts.RemoveKeyTitle, Texts.RemoveKeyQuestion, Texts.RemoveConfirm))
         {
             Row.RemoveKeyCommand.Execute(null);
         }

@@ -34,6 +34,9 @@
 
   <!-- Shell -->
   <data name="AppDisplayName"><value>EasyEnglish</value></data>
+  <data name="AppTitleBar.Title"><value>EasyEnglish</value></data>
+  <data name="AccentUsLabel.Text"><value>US</value></data>
+  <data name="AccentUkLabel.Text"><value>UK</value></data>
   <data name="NavHome.Content"><value>Trang chủ</value></data>
   <data name="NavSettings.Content"><value>Cài đặt</value></data>
 
@@ -41,21 +44,21 @@
   <data name="HomeTitle.Text"><value>Trang chủ</value></data>
   <data name="HowToTitle.Text"><value>Cách dùng</value></data>
   <data name="HowToStep1.Text"><value>Bôi đen một từ hoặc một câu tiếng Anh ở bất kỳ ứng dụng nào.</value></data>
-  <data name="HowToStep2.Text"><value>Bấm nút dịch hiện cạnh con trỏ, hoặc nhấn Ctrl + Alt + E.</value></data>
+  <data name="HowToStep2"><value>Bấm nút dịch hiện cạnh con trỏ, hoặc nhấn {0}.</value></data>
   <data name="HowToStep3.Text"><value>Tích vào mục muốn nhớ để lưu vào sổ tay, rồi ôn lại ở trang Ôn tập khi đến hạn.</value></data>
   <data name="SavedCountLabel.Text"><value>Mục đã lưu</value></data>
   <data name="MonthSpendLabel.Text"><value>Chi phí AI tháng này</value></data>
   <data name="NoProviderInfo.Title"><value>Chưa kết nối dịch vụ AI</value></data>
   <data name="NoProviderInfo.Message"><value>Thêm khóa API trong Cài đặt để dịch câu và phân tích ngữ pháp.</value></data>
   <data name="OpenSettingsButton.Content"><value>Mở cài đặt</value></data>
-  <data name="HotkeyInfo.Title"><value>Không đăng ký được phím tắt Ctrl + Alt + E</value></data>
+  <data name="HotkeyFailedTitle"><value>Không đăng ký được phím tắt {0}</value></data>
   <data name="HotkeyInfo.Message"><value>Có thể một ứng dụng khác đang dùng tổ hợp phím này. Bạn vẫn dùng được nút dịch cạnh con trỏ.</value></data>
   <data name="PausedInfo.Title"><value>Đang tạm dừng bắt văn bản</value></data>
   <data name="ResumeButton.Content"><value>Tiếp tục</value></data>
 
   <!-- Selection button -->
   <data name="TranslateButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Dịch</value></data>
-  <data name="TranslateButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Dịch (Ctrl + Alt + E)</value></data>
+  <data name="TranslateToolTip"><value>Dịch ({0})</value></data>
   <data name="QuickSaveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Lưu nhanh vào sổ tay</value></data>
   <data name="QuickSaveButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Lưu nhanh vào sổ tay</value></data>
   <data name="SpeakButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Phát âm</value></data>
@@ -140,7 +143,7 @@
   <data name="LevelB1"><value>B1 · Trung cấp</value></data>
   <data name="LevelB2"><value>B2 · Trung cao cấp</value></data>
   <data name="LevelC1"><value>C1 · Nâng cao</value></data>
-  <data name="ConnectionOk"><value>Kết nối thành công.</value></data>
+  <data name="ConnectionOk"><value>Kết nối thành công. {0}</value></data>
   <data name="ConnectionTestSample"><value>Hello, how are you?</value></data>
 
   <!-- Tray -->
@@ -180,7 +183,7 @@
   <data name="TriggerCard.Description"><value>Chọn điều gì xảy ra sau khi bạn bôi đen văn bản ở ứng dụng khác</value></data>
   <data name="TriggerButton.Content"><value>Hiện nút dịch nhỏ cạnh con trỏ, bấm để xem (khuyến nghị)</value></data>
   <data name="TriggerAuto.Content"><value>Tự động hiện popup ngay sau khi bôi đen</value></data>
-  <data name="TriggerHotkey.Content"><value>Chỉ mở khi nhấn phím tắt Ctrl + Alt + E</value></data>
+  <data name="TriggerHotkey"><value>Chỉ mở khi nhấn phím tắt {0}</value></data>
   <data name="AutoPronounceCard.Header"><value>Tự động phát âm khi tra từ</value></data>
   <data name="AutoPronounceCard.Description"><value>Đọc to từ vừa tra bằng giọng mặc định</value></data>
   <data name="GroupLevel.Text"><value>Trình độ và phát âm</value></data>
@@ -399,10 +402,6 @@
   <data name="VerdictWrong"><value>Chưa đúng</value></data>
   <data name="ExpectedAnswerLabel.Text"><value>Đáp án:</value></data>
   <data name="RateQuestion.Text"><value>Bạn nhớ mục này thế nào?</value></data>
-  <data name="RateAgainText.Text"><value>Quên</value></data>
-  <data name="RateHardText.Text"><value>Khó</value></data>
-  <data name="RateGoodText.Text"><value>Được</value></data>
-  <data name="RateEasyText.Text"><value>Dễ</value></data>
   <data name="IntervalMinutes"><value>{0} phút</value></data>
   <data name="IntervalHours"><value>{0} giờ</value></data>
   <data name="IntervalDays"><value>{0} ngày</value></data>
@@ -418,7 +417,7 @@
   <!-- Settings: review and data -->
   <data name="GroupReview.Text"><value>Ôn tập</value></data>
   <data name="RetentionCard.Header"><value>Tỉ lệ nhớ mong muốn</value></data>
-  <data name="RetentionCard.Description"><value>Cao hơn thì nhớ chắc hơn nhưng phải ôn nhiều hơn. Mặc định 90%.</value></data>
+  <data name="RetentionDescription"><value>Cao hơn thì nhớ chắc hơn nhưng phải ôn nhiều hơn. Mặc định {0}.</value></data>
   <data name="RetentionSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tỉ lệ nhớ mong muốn</value></data>
   <data name="NewPerDayCard.Header"><value>Mục mới mỗi ngày</value></data>
   <data name="NewPerDayCard.Description"><value>Số mục chưa ôn lần nào được đưa vào mỗi ngày. Mục đến hạn thì luôn được ôn hết.</value></data>
@@ -458,13 +457,6 @@
   <data name="NoReminderTimesText.Text"><value>Chưa có giờ nhắc nào.</value></data>
   <data name="ReminderDaysCard.Header"><value>Ngày nhắc</value></data>
   <data name="ReminderDaysCard.Description"><value>Các ngày trong tuần được nhắc</value></data>
-  <data name="WeekdayMonday"><value>T2</value></data>
-  <data name="WeekdayTuesday"><value>T3</value></data>
-  <data name="WeekdayWednesday"><value>T4</value></data>
-  <data name="WeekdayThursday"><value>T5</value></data>
-  <data name="WeekdayFriday"><value>T6</value></data>
-  <data name="WeekdaySaturday"><value>T7</value></data>
-  <data name="WeekdaySunday"><value>CN</value></data>
   <data name="WeeklyReportCard.Header"><value>Báo cáo tuần</value></data>
   <data name="WeeklyReportCard.Description"><value>Tối Chủ nhật lúc 20:00: số mục mới học, lượt ôn, tỉ lệ nhớ và những mục hay quên</value></data>
   <data name="TestReminderCard.Header"><value>Thử lời nhắc</value></data>
@@ -486,10 +478,10 @@
   <data name="NotifyTermMeaning"><value>{0}: {1}</value></data>
   <data name="NotifyInterval"><value>{0} {1}</value></data>
   <data name="NotifyIntervals"><value>Lần ôn sau: {0}</value></data>
-  <data name="NotifyRateAgain"><value>Quên</value></data>
-  <data name="NotifyRateHard"><value>Khó</value></data>
-  <data name="NotifyRateGood"><value>Được</value></data>
-  <data name="NotifyRateEasy"><value>Dễ</value></data>
+  <data name="RatingAgain"><value>Quên</value></data>
+  <data name="RatingHard"><value>Khó</value></data>
+  <data name="RatingGood"><value>Được</value></data>
+  <data name="RatingEasy"><value>Dễ</value></data>
   <data name="NotifyDoneTitle"><value>Đã ôn {0} mục</value></data>
   <data name="NotifyMoreDue"><value>Còn {0} mục đến hạn, ôn tiếp trong app khi bạn rảnh.</value></data>
   <data name="NotifyAllDone"><value>Không còn mục nào đến hạn. Làm tốt lắm!</value></data>
