@@ -24,12 +24,14 @@ public sealed partial class SelectionButtonWindow : Window
     private static readonly TimeSpan AutoHideAfter = TimeSpan.FromSeconds(6);
 
     private readonly DispatcherQueueTimer hideTimer;
+    private readonly WindowFade fade;
     private RectInt32 bounds;
 
     public SelectionButtonWindow()
     {
         InitializeComponent();
         WindowStyling.MakeFloating(this, takesFocus: false);
+        fade = new WindowFade(this);
         hideTimer = DispatcherQueue.CreateTimer();
         hideTimer.Interval = AutoHideAfter;
         hideTimer.IsRepeating = false;
@@ -42,10 +44,12 @@ public sealed partial class SelectionButtonWindow : Window
 
     public void ShowAt(ScreenPoint cursor)
     {
-        SetBusy(false);
-        WindowStyling.PlaceNear(this, cursor, ToolbarWidth, ToolbarHeight, CursorOffset);
-        bounds = new RectInt32(AppWindow.Position.X, AppWindow.Position.Y, AppWindow.Size.Width, AppWindow.Size.Height);
-        AppWindow.Show(activateWindow: false);
+        fade.Show(() =>
+        {
+            SetBusy(false);
+            Place(cursor);
+            AppWindow.Show(activateWindow: false);
+        });
         IsShown = true;
         hideTimer.Stop();
         hideTimer.Start();
@@ -55,14 +59,16 @@ public sealed partial class SelectionButtonWindow : Window
     public void ShowBusy(ScreenPoint cursor)
     {
         bool wasShown = IsShown;
-        SetBusy(true);
-        if (!wasShown)
+        fade.Show(() =>
         {
-            WindowStyling.PlaceNear(this, cursor, ToolbarWidth, ToolbarHeight, CursorOffset);
-            bounds = new RectInt32(AppWindow.Position.X, AppWindow.Position.Y, AppWindow.Size.Width, AppWindow.Size.Height);
-        }
+            SetBusy(true);
+            if (!wasShown)
+            {
+                Place(cursor);
+            }
 
-        AppWindow.Show(activateWindow: false);
+            AppWindow.Show(activateWindow: false);
+        });
         IsShown = true;
         hideTimer.Stop();
     }
@@ -70,9 +76,12 @@ public sealed partial class SelectionButtonWindow : Window
     public void HideToolbar()
     {
         hideTimer.Stop();
-        SetBusy(false);
-        AppWindow.Hide();
         IsShown = false;
+        fade.Hide(() =>
+        {
+            AppWindow.Hide();
+            SetBusy(false);
+        });
     }
 
     public bool Contains(ScreenPoint point) =>
@@ -87,6 +96,12 @@ public sealed partial class SelectionButtonWindow : Window
     private void OnSpeakClick(object sender, RoutedEventArgs e) => Invoke(SelectionAction.Speak);
 
     private void Invoke(SelectionAction action) => ActionInvoked?.Invoke(this, action);
+
+    private void Place(ScreenPoint cursor)
+    {
+        WindowStyling.PlaceNear(this, cursor, ToolbarWidth, ToolbarHeight, CursorOffset);
+        bounds = new RectInt32(AppWindow.Position.X, AppWindow.Position.Y, AppWindow.Size.Width, AppWindow.Size.Height);
+    }
 
     private void SetBusy(bool busy)
     {

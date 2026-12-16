@@ -34,6 +34,13 @@ public sealed class PopupCoordinator(
         {
             button.HideToolbar();
         }
+
+        // A popup opened by a selection in another app does not get focus (Windows keeps it with that app), so it never
+        // hears that the user clicked away; the mouse hook closes it instead, before the next selection starts.
+        if (popup is { IsOpen: true, IsPinned: false } && !popup.Contains(point) && button?.Contains(point) != true)
+        {
+            popup.ClosePopup();
+        }
     }
 
     private void OnSelectionCaptured(object? sender, CapturedSelection selection)

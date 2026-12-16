@@ -53,3 +53,4 @@ CWMO_FLAGS
 INFINITE
 SHQueryUserNotificationState
 QUERY_USER_NOTIFICATION_STATE
+SetLayeredWindowAttributes
