@@ -5,16 +5,15 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace EasyEnglish.App.Controls;
 
-// Provider, model, API key and endpoint fields of one AI provider, shared by Settings and onboarding.
-public sealed partial class ProviderEditor : UserControl
+public sealed partial class ModelField : UserControl
 {
     public static readonly DependencyProperty RowProperty = DependencyProperty.Register(
         nameof(Row),
         typeof(ProviderRowViewModel),
-        typeof(ProviderEditor),
-        new PropertyMetadata(null, (d, _) => ((ProviderEditor)d).Bindings.Update()));
+        typeof(ModelField),
+        new PropertyMetadata(null, (d, _) => ((ModelField)d).Bindings.Update()));
 
-    public ProviderEditor() => InitializeComponent();
+    public ModelField() => InitializeComponent();
 
     public ProviderRowViewModel? Row
     {

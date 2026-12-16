@@ -37,11 +37,7 @@ public static class Texts
 
     public static string Provider(AiProvider provider) => Get($"Provider{provider}");
 
-    public static string ModelLabel(ModelOption model)
-    {
-        ArgumentNullException.ThrowIfNull(model);
-        return $"{model.Id} · {Get($"ModelTier{model.Tier}")}";
-    }
+    public static string ModelTier(ModelTier tier) => Get($"ModelTier{tier}");
 
     // Shows only the last characters of a saved key, enough to tell which key it is.
     public static string StoredKeyHint(string? key)

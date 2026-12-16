@@ -6,6 +6,7 @@
     x:DefaultBindMode="OneWay"
     xmlns:infra="using:EasyEnglish.App.Infrastructure"
     xmlns:controls="using:EasyEnglish.App.Controls"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
     xmlns:vm="using:EasyEnglish.App.ViewModels">
 
     <Grid MaxWidth="760" Padding="24,32" RowSpacing="24">
@@ -42,7 +43,21 @@
                         <TextBlock x:Uid="OnboardingAiTitle" Style="{StaticResource TitleTextBlockStyle}" />
                         <TextBlock x:Uid="OnboardingAiHint" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
-                    <controls:ProviderEditor MaxWidth="640" HorizontalAlignment="Stretch" Row="{x:Bind ViewModel.Provider}" />
+                    <StackPanel Spacing="4">
+                        <toolkit:SettingsCard x:Uid="ProviderKindCard">
+                            <ComboBox Width="320" ItemsSource="{x:Bind vm:ProviderRowViewModel.Options, Mode=OneTime}" DisplayMemberPath="Label" SelectedIndex="{x:Bind ViewModel.Provider.ProviderIndex, Mode=TwoWay, FallbackValue=0}" />
+                        </toolkit:SettingsCard>
+                        <toolkit:SettingsCard x:Uid="ModelCard" Description="{x:Bind ViewModel.Provider.ModelDescription, Mode=OneWay, FallbackValue=''}">
+                            <controls:ModelField Row="{x:Bind ViewModel.Provider}" />
+                        </toolkit:SettingsCard>
+                        <toolkit:SettingsCard x:Uid="ApiKeyCard" Visibility="{x:Bind infra:Ui.Show(ViewModel.Provider.NeedsKey), Mode=OneWay}">
+                            <controls:ApiKeyField Row="{x:Bind ViewModel.Provider}" />
+                        </toolkit:SettingsCard>
+                        <toolkit:SettingsCard x:Uid="EndpointCard" Visibility="{x:Bind infra:Ui.Show(ViewModel.Provider.AcceptsEndpoint), Mode=OneWay}">
+                            <TextBox x:Uid="EndpointInput" Width="320" Text="{x:Bind ViewModel.Provider.Endpoint, Mode=TwoWay, FallbackValue=''}" />
+                        </toolkit:SettingsCard>
+                    </StackPanel>
+
                     <StackPanel Orientation="Horizontal" Spacing="12">
                         <Button x:Uid="TestConnectionButton" Command="{x:Bind ViewModel.TestConnectionCommand}" />
                         <ProgressRing IsActive="{x:Bind ViewModel.IsTesting, Mode=OneWay}" Width="20" Height="20" />

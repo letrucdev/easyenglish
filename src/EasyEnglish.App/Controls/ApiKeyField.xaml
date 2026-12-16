@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="EasyEnglish.App.Controls.ApiKeyField"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:DefaultBindMode="OneWay"
+    xmlns:infra="using:EasyEnglish.App.Infrastructure">
+
+    <Grid>
+        <!-- Saved: a clear status with icon buttons; nothing to type again. -->
+        <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind infra:Ui.Show(Row.ShowsStoredKey), FallbackValue=Collapsed}">
+            <Border Padding="10,5" CornerRadius="{ThemeResource ControlCornerRadius}" Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
+                    <TextBlock Text="{x:Bind Row.StoredKeyHint, FallbackValue=''}" VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
+            <Button x:Uid="ChangeKeyButton" Command="{x:Bind Row.ChangeKeyCommand, FallbackValue={x:Null}}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE70F;" FontSize="14" />
+                    <TextBlock x:Uid="ChangeKeyText" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="RemoveKeyButton" x:Uid="RemoveKeyButton">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE74D;" FontSize="14" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                    <TextBlock x:Uid="RemoveKeyText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                </StackPanel>
+                <Button.Flyout>
+                    <Flyout x:Name="RemoveKeyFlyout">
+                        <StackPanel Spacing="12" MaxWidth="280">
+                            <TextBlock x:Uid="RemoveKeyQuestion" TextWrapping="Wrap" />
+                            <Button x:Uid="RemoveKeyConfirm" Click="OnRemoveKeyConfirmed" Background="{ThemeResource SystemFillColorCriticalBrush}" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+        </StackPanel>
+
+        <!-- No key yet, or changing it: type, then save explicitly. -->
+        <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind infra:Ui.Show(Row.ShowsKeyInput), FallbackValue=Collapsed}">
+            <PasswordBox x:Uid="ApiKeyInput" Width="212" Password="{x:Bind Row.NewKey, Mode=TwoWay, FallbackValue=''}" />
+            <Button x:Uid="SaveKeyButton" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind Row.SaveKeyCommand, FallbackValue={x:Null}}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE74E;" FontSize="14" />
+                    <TextBlock x:Uid="SaveKeyText" />
+                </StackPanel>
+            </Button>
+            <Button x:Uid="CancelKeyChangeButton" Command="{x:Bind Row.CancelKeyChangeCommand, FallbackValue={x:Null}}" Visibility="{x:Bind infra:Ui.Show(Row.IsChangingKey), FallbackValue=Collapsed}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

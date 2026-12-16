@@ -11,8 +11,11 @@ namespace EasyEnglish.App.ViewModels;
 
 public sealed record ProviderOption(AiProvider Provider, string Label);
 
-// One entry of the model picker; Label adds the tier so the fast, cheap models stand out.
-public sealed record ModelChoice(string Id, string Label);
+// One entry of the model picker; the tier label makes the fast, cheap models stand out.
+public sealed record ModelChoice(string Id, string TierLabel)
+{
+    public override string ToString() => Id;
+}
 
 // One configured AI provider in Settings or onboarding. The key is written only when the user types a new one.
 public sealed partial class ProviderRowViewModel : ObservableObject
@@ -70,6 +73,21 @@ public sealed partial class ProviderRowViewModel : ObservableObject
     [ObservableProperty]
     public partial string ModelsMessage { get; set; } = string.Empty;
 
+    [ObservableProperty]
+    public partial bool IsDefault { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsExpanded { get; set; }
+
+    public string ProviderName => Texts.Provider(Provider);
+
+    public string ModelDescription => ModelsMessage.Length > 0 ? ModelsMessage : Texts.Get(TypesModel ? "ModelTypedHint" : "ModelPickHint");
+
+    // One line under the provider name: which model, and whether it can be used yet.
+    public string Summary => string.Join(" · ", new[] { Model, KeyStatus }.Where(s => s.Length > 0));
+
+    private string KeyStatus => !NeedsKey ? Texts.Get("ProviderRunsLocally") : HasStoredKey ? Texts.Get("ProviderKeySaved") : Texts.Get("ProviderKeyMissing");
+
     public int ProviderIndex
     {
         get => (int)Provider;
@@ -114,6 +132,7 @@ public sealed partial class ProviderRowViewModel : ObservableObject
         Endpoint = string.IsNullOrWhiteSpace(Endpoint) ? null : Endpoint.Trim(),
     };
 
+    [RelayCommand]
     public void SaveKey()
     {
         if (!string.IsNullOrWhiteSpace(NewKey))
@@ -205,12 +224,12 @@ public sealed partial class ProviderRowViewModel : ObservableObject
         Models.Clear();
         foreach (ModelOption model in models)
         {
-            Models.Add(new ModelChoice(model.Id, Texts.ModelLabel(model)));
+            Models.Add(new ModelChoice(model.Id, Texts.ModelTier(model.Tier)));
         }
 
         if (current.Length > 0 && PicksModel && Models.All(m => m.Id != current))
         {
-            Models.Add(new ModelChoice(current, current));
+            Models.Add(new ModelChoice(current, string.Empty));
         }
 
         if (current.Length == 0 && PicksModel && Models.Count > 0)
@@ -228,6 +247,10 @@ public sealed partial class ProviderRowViewModel : ObservableObject
         StoredKeyHint = HasStoredKey ? Texts.StoredKeyHint(new DpapiKeyStore().GetKey(Provider)) : string.Empty;
     }
 
+    partial void OnModelChanged(string value) => OnPropertyChanged(nameof(Summary));
+
+    partial void OnModelsMessageChanged(string value) => OnPropertyChanged(nameof(ModelDescription));
+
     partial void OnSelectedModelIndexChanged(int value)
     {
         if (value >= 0 && value < Models.Count)
@@ -238,6 +261,9 @@ public sealed partial class ProviderRowViewModel : ObservableObject
 
     partial void OnProviderChanged(AiProvider value)
     {
+        OnPropertyChanged(nameof(ProviderName));
+        OnPropertyChanged(nameof(ModelDescription));
+        OnPropertyChanged(nameof(Summary));
         OnPropertyChanged(nameof(NeedsKey));
         OnPropertyChanged(nameof(AcceptsEndpoint));
         OnPropertyChanged(nameof(TypesModel));
@@ -256,6 +282,7 @@ public sealed partial class ProviderRowViewModel : ObservableObject
 
     partial void OnHasStoredKeyChanged(bool value)
     {
+        OnPropertyChanged(nameof(Summary));
         OnPropertyChanged(nameof(ShowsKeyInput));
         OnPropertyChanged(nameof(ShowsStoredKey));
     }

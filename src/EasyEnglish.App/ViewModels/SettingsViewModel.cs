@@ -43,8 +43,13 @@ public sealed partial class SettingsViewModel : ObservableObject
         MonthlyLimitUsd = current.MonthlyLimitMicroUsd is long limit ? limit / (double)Pricing.MicroUsdPerUsd : double.NaN;
         foreach (ProviderSetting provider in current.Providers)
         {
-            Providers.Add(new ProviderRowViewModel(provider, catalog));
+            ProviderRowViewModel row = new(provider, catalog);
+            row.IsExpanded = row.NeedsKey && !row.HasStoredKey;
+            Track(row);
+            Providers.Add(row);
         }
+
+        PersistProviders();
 
         foreach (string app in current.PrivateApps)
         {
@@ -103,9 +108,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     public partial string SpendText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string ProvidersStatus { get; set; } = string.Empty;
-
-    [ObservableProperty]
     public partial string CacheStatus { get; set; } = string.Empty;
 
     [ObservableProperty]
@@ -141,35 +143,67 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void AddProvider() => Providers.Add(new ProviderRowViewModel(new ProviderSetting { Provider = AiProvider.Anthropic, Model = ProviderRowViewModel.DefaultClaudeModel }, catalog));
-
-    [RelayCommand]
-    private void RemoveProvider(ProviderRowViewModel row) => Providers.Remove(row);
-
-    [RelayCommand]
-    private void MoveProviderUp(ProviderRowViewModel row)
+    private void AddProvider()
     {
-        int index = Providers.IndexOf(row);
-        if (index > 0)
-        {
-            Providers.Move(index, index - 1);
-        }
+        ProviderRowViewModel row = new(new ProviderSetting { Provider = AiProvider.Anthropic, Model = ProviderRowViewModel.DefaultClaudeModel }, catalog) { IsExpanded = true };
+        Track(row);
+        Providers.Add(row);
+        PersistProviders();
     }
 
     [RelayCommand]
-    private void SaveProviders()
+    private void RemoveProvider(ProviderRowViewModel row)
     {
-        foreach (ProviderRowViewModel row in Providers)
+        row.PropertyChanged -= OnProviderRowChanged;
+        Providers.Remove(row);
+        PersistProviders();
+    }
+
+    [RelayCommand]
+    private void MoveProviderUp(ProviderRowViewModel row) => MoveProvider(row, Providers.IndexOf(row) - 1);
+
+    [RelayCommand]
+    private void MakeProviderDefault(ProviderRowViewModel row) => MoveProvider(row, 0);
+
+    private void MoveProvider(ProviderRowViewModel row, int target)
+    {
+        int index = Providers.IndexOf(row);
+        if (index > 0 && target >= 0 && target < index)
         {
-            row.SaveKey();
+            Providers.Move(index, target);
+            PersistProviders();
+        }
+    }
+
+    private void Track(ProviderRowViewModel row) => row.PropertyChanged += OnProviderRowChanged;
+
+    // Provider, model and endpoint save as soon as they change, like Windows Settings; keys save with their own button.
+    private void OnProviderRowChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(ProviderRowViewModel.Provider) or nameof(ProviderRowViewModel.Model) or nameof(ProviderRowViewModel.Endpoint) or nameof(ProviderRowViewModel.HasStoredKey))
+        {
+            PersistProviders();
+        }
+    }
+
+    private void PersistProviders()
+    {
+        for (int i = 0; i < Providers.Count; i++)
+        {
+            Providers[i].IsDefault = i == 0;
+        }
+
+        if (loading)
+        {
+            return;
         }
 
         List<ProviderSetting> saved = Providers.Where(p => !string.IsNullOrWhiteSpace(p.Model)).Select(p => p.ToSetting()).ToList();
         settings.Update(s => s.Providers = saved);
         clients.Reset();
-        ProvidersStatus = Texts.Get("SavedStatus");
         OnPropertyChanged(nameof(UsesGemini));
     }
+
 
     [RelayCommand]
     private void AddPrivateApp() => AddApp(PrivateApps, NewPrivateApp, s => s.PrivateApps, () => NewPrivateApp = string.Empty);

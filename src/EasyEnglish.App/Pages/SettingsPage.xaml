@@ -74,42 +74,73 @@
             </toolkit:SettingsCard>
 
             <TextBlock x:Uid="GroupAi" Style="{StaticResource GroupHeaderStyle}" />
-            <toolkit:SettingsExpander x:Uid="ProvidersCard" IsExpanded="True">
-                <toolkit:SettingsExpander.HeaderIcon>
+            <toolkit:SettingsCard x:Uid="ProvidersCard">
+                <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE950;" />
-                </toolkit:SettingsExpander.HeaderIcon>
-                <Button x:Uid="AddProviderButton" Command="{x:Bind ViewModel.AddProviderCommand}" />
-                <toolkit:SettingsExpander.ItemsFooter>
-                    <StackPanel Padding="58,12,16,12" Spacing="12">
-                        <ItemsControl ItemsSource="{x:Bind ViewModel.Providers}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:ProviderRowViewModel">
-                                    <Grid ColumnSpacing="8" Margin="0,0,0,16">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <controls:ProviderEditor Row="{x:Bind}" />
-                                        <Button x:Uid="MoveUpButton" Grid.Column="1" VerticalAlignment="Top" Margin="0,28,0,0" Click="OnMoveUpClick">
-                                            <FontIcon Glyph="&#xE70E;" FontSize="14" />
-                                        </Button>
-                                        <Button x:Uid="RemoveProviderButton" Grid.Column="2" VerticalAlignment="Top" Margin="0,28,0,0" Click="OnRemoveProviderClick">
-                                            <FontIcon Glyph="&#xE74D;" FontSize="14" />
-                                        </Button>
-                                    </Grid>
-                                </DataTemplate>
-
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <Button x:Uid="SaveProvidersButton" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.SaveProvidersCommand}" />
-                            <TextBlock Text="{x:Bind ViewModel.ProvidersStatus, Mode=OneWay}" VerticalAlignment="Center" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                        </StackPanel>
-                        <InfoBar x:Uid="GeminiPrivacyInfo" Severity="Informational" IsClosable="False" IsOpen="{x:Bind ViewModel.UsesGemini, Mode=OneWay}" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <Button x:Uid="AddProviderButton" Command="{x:Bind ViewModel.AddProviderCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE710;" FontSize="14" />
+                        <TextBlock x:Uid="AddProviderText" />
                     </StackPanel>
-                </toolkit:SettingsExpander.ItemsFooter>
-            </toolkit:SettingsExpander>
+                </Button>
+            </toolkit:SettingsCard>
+            <InfoBar x:Uid="GeminiPrivacyInfo" Severity="Informational" IsClosable="False" IsOpen="{x:Bind ViewModel.UsesGemini, Mode=OneWay}" />
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Providers}">
+                <ItemsControl.ItemTemplate>
+                    <!-- One card per provider, like Windows Settings: summary in the header, one labelled row per field. Changes save at once. -->
+                    <DataTemplate x:DataType="vm:ProviderRowViewModel">
+                        <toolkit:SettingsExpander Header="{x:Bind ProviderName, Mode=OneWay}" Description="{x:Bind Summary, Mode=OneWay}" IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}" Margin="0,0,0,4">
+                            <toolkit:SettingsExpander.HeaderIcon>
+                                <FontIcon Glyph="&#xE99A;" />
+                            </toolkit:SettingsExpander.HeaderIcon>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Border Style="{StaticResource PillBorderStyle}" VerticalAlignment="Center" Visibility="{x:Bind infra:Ui.Show(IsDefault), Mode=OneWay}">
+                                    <TextBlock x:Uid="DefaultProviderBadge" Style="{StaticResource CaptionTextBlockStyle}" />
+                                </Border>
+                                <Button x:Uid="ProviderMenuButton" Style="{StaticResource PopupIconButtonStyle}">
+                                    <FontIcon Glyph="&#xE712;" FontSize="14" />
+                                    <Button.Flyout>
+                                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                            <MenuFlyoutItem x:Uid="MakeDefaultItem" Tag="{x:Bind}" Click="OnMakeDefaultClick" IsEnabled="{x:Bind infra:Ui.Not(IsDefault), Mode=OneWay}">
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE735;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                            <MenuFlyoutItem x:Uid="MoveUpItem" Tag="{x:Bind}" Click="OnMoveUpClick" IsEnabled="{x:Bind infra:Ui.Not(IsDefault), Mode=OneWay}">
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE70E;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                            <MenuFlyoutSeparator />
+                                            <MenuFlyoutItem x:Uid="RemoveProviderItem" Tag="{x:Bind}" Click="OnRemoveProviderClick">
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE74D;" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                        </MenuFlyout>
+                                    </Button.Flyout>
+                                </Button>
+                            </StackPanel>
+                            <toolkit:SettingsExpander.Items>
+                                <toolkit:SettingsCard x:Uid="ProviderKindCard">
+                                    <ComboBox Width="320" ItemsSource="{x:Bind vm:ProviderRowViewModel.Options, Mode=OneTime}" DisplayMemberPath="Label" SelectedIndex="{x:Bind ProviderIndex, Mode=TwoWay}" />
+                                </toolkit:SettingsCard>
+                                <toolkit:SettingsCard x:Uid="ModelCard" Description="{x:Bind ModelDescription, Mode=OneWay}">
+                                    <controls:ModelField Row="{x:Bind}" />
+                                </toolkit:SettingsCard>
+                                <toolkit:SettingsCard x:Uid="ApiKeyCard" Visibility="{x:Bind infra:Ui.Show(NeedsKey), Mode=OneWay}">
+                                    <controls:ApiKeyField Row="{x:Bind}" />
+                                </toolkit:SettingsCard>
+                                <toolkit:SettingsCard x:Uid="EndpointCard" Visibility="{x:Bind infra:Ui.Show(AcceptsEndpoint), Mode=OneWay}">
+                                    <TextBox x:Uid="EndpointInput" Width="320" Text="{x:Bind Endpoint, Mode=TwoWay}" />
+                                </toolkit:SettingsCard>
+                            </toolkit:SettingsExpander.Items>
+                        </toolkit:SettingsExpander>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
             <toolkit:SettingsCard x:Uid="LimitCard">
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8C7;" />

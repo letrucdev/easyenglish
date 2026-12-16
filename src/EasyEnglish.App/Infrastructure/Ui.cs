@@ -16,6 +16,8 @@ public static class Ui
 
     public static bool HasText(string? value) => !string.IsNullOrWhiteSpace(value);
 
+    public static bool Not(bool value) => !value;
+
     public static Brush RoleBackground(SegmentRole role) => Brush($"{RoleKey(role)}BackgroundBrush");
 
     public static Brush RoleForeground(SegmentRole role) => Brush($"{RoleKey(role)}ForegroundBrush");

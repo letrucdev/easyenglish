@@ -23,20 +23,18 @@ public sealed partial class SettingsPage : Page
         await ViewModel.LoadAsync();
     }
 
-    // Buttons inside item templates get their row from the container's DataContext.
-    private void OnMoveUpClick(object sender, RoutedEventArgs e)
-    {
-        if (((FrameworkElement)sender).DataContext is ProviderRowViewModel row)
-        {
-            ViewModel.MoveProviderUpCommand.Execute(row);
-        }
-    }
+    // Menu items inside item templates carry their provider row in Tag (flyouts do not inherit DataContext).
+    private void OnMakeDefaultClick(object sender, RoutedEventArgs e) => WithRow(sender, ViewModel.MakeProviderDefaultCommand.Execute);
 
-    private void OnRemoveProviderClick(object sender, RoutedEventArgs e)
+    private void OnMoveUpClick(object sender, RoutedEventArgs e) => WithRow(sender, ViewModel.MoveProviderUpCommand.Execute);
+
+    private void OnRemoveProviderClick(object sender, RoutedEventArgs e) => WithRow(sender, ViewModel.RemoveProviderCommand.Execute);
+
+    private static void WithRow(object sender, Action<ProviderRowViewModel> action)
     {
-        if (((FrameworkElement)sender).DataContext is ProviderRowViewModel row)
+        if (((FrameworkElement)sender).Tag is ProviderRowViewModel row)
         {
-            ViewModel.RemoveProviderCommand.Execute(row);
+            action(row);
         }
     }
 

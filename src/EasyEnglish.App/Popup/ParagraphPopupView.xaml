@@ -30,7 +30,7 @@
             </Button>
         </Grid>
 
-        <Button HorizontalAlignment="Left" Command="{x:Bind ViewModel.AskAiCommand}" Visibility="{x:Bind infra:Ui.Show(ViewModel.CanAskAi), Mode=OneWay}">
+        <Button x:Uid="AskAiButton" HorizontalAlignment="Left" Command="{x:Bind ViewModel.AskAiCommand}" Visibility="{x:Bind infra:Ui.Show(ViewModel.CanAskAi), Mode=OneWay}">
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <FontIcon Glyph="&#xE945;" FontSize="14" />
                 <TextBlock x:Uid="AskAiParagraphText" />
