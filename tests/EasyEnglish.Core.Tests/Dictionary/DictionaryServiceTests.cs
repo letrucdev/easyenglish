@@ -17,13 +17,13 @@ public sealed class DictionaryServiceTests
     {
         path = Path.Combine(Path.GetTempPath(), $"easyenglish-dictionary-{Guid.NewGuid():N}.db");
         using DictionaryWriter writer = new(path);
-        writer.AddEntry("take", "Danh từ", null, null, ["Sự cầm, sự nắm"]);
-        writer.AddEntry("take", "Ngoại động từ", "/ˈteɪk/", "/ˈteɪk/", ["Cầm, nắm, giữ", "Lấy"]);
-        writer.AddEntry("carry out", "Động từ", null, null, ["Thực hiện"]);
-        writer.AddEntry("ice cream", "Danh từ", null, null, ["Kem"]);
-        writer.AddEntry("study", "Danh từ", null, null, ["Sự học tập"]);
-        writer.AddEntry("check", "Danh từ", null, null, ["Sự kiểm tra"]);
-        writer.AddEntry("check", "Ngoại động từ", null, null, ["Kiểm tra"]);
+        writer.AddEntry("take", "noun", "Danh từ", null, null, ["Sự cầm, sự nắm"]);
+        writer.AddEntry("take", "verb", "Ngoại động từ", "/ˈteɪk/", "/ˈteɪk/", ["Cầm, nắm, giữ", "Lấy"]);
+        writer.AddEntry("carry out", "verb", "Động từ", null, null, ["Thực hiện"]);
+        writer.AddEntry("ice cream", "noun", "Danh từ", null, null, ["Kem"]);
+        writer.AddEntry("study", "noun", "Danh từ", null, null, ["Sự học tập"]);
+        writer.AddEntry("check", "noun", "Danh từ", null, null, ["Sự kiểm tra"]);
+        writer.AddEntry("check", "verb", "Ngoại động từ", null, null, ["Kiểm tra"]);
         writer.AddForm("took", "take");
         writer.AddForm("carried", "carry");
         writer.Commit();
@@ -34,6 +34,42 @@ public sealed class DictionaryServiceTests
     {
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         File.Delete(path);
+    }
+
+    [TestMethod]
+    public void DictionaryWriter_BuildThatFails_KeepsThePreviousFileAndAddsNoEmptyOne()
+    {
+        string target = Path.Combine(Path.GetTempPath(), $"easyenglish-dictionary-{Guid.NewGuid():N}.db");
+        using (DictionaryWriter failed = new(target))
+        {
+            failed.AddEntry("lost", "verb", "Động từ", null, null, ["Mất"]);
+        }
+
+        Assert.IsFalse(File.Exists(target));
+        Assert.IsFalse(new DictionaryService(target).IsAvailable);
+    }
+
+    [TestMethod]
+    public void IsAvailable_FileFromAnOlderBuilder_IsFalse()
+    {
+        string old = Path.Combine(Path.GetTempPath(), $"easyenglish-dictionary-{Guid.NewGuid():N}.db");
+        using (Microsoft.Data.Sqlite.SqliteConnection connection = new($"Data Source={old};Pooling=False"))
+        {
+            connection.Open();
+            using Microsoft.Data.Sqlite.SqliteCommand command = connection.CreateCommand();
+            command.CommandText = "PRAGMA user_version = 1;";
+            command.ExecuteNonQuery();
+        }
+
+        try
+        {
+            Assert.IsFalse(new DictionaryService(old).IsAvailable);
+            Assert.IsTrue(new DictionaryService(path).IsAvailable);
+        }
+        finally
+        {
+            File.Delete(old);
+        }
     }
 
     [TestMethod]

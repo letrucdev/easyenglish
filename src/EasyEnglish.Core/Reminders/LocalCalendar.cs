@@ -1,8 +1,12 @@
+using System.Globalization;
+
 namespace EasyEnglish.Core.Reminders;
 
-// Local wall-clock dates and times turned into instants, for reminder times and ISO weeks (Monday first).
+// Local wall-clock dates and times turned into instants, for reminder times, local days and ISO weeks (Monday first).
 public static class LocalCalendar
 {
+    public const int DaysPerWeek = 7;
+
     private static readonly TimeSpan OneMinute = TimeSpan.FromMinutes(1);
 
     public static DateOnly LocalDate(DateTimeOffset instant, TimeZoneInfo zone)
@@ -24,9 +28,16 @@ public static class LocalCalendar
         return new DateTimeOffset(local, zone.GetUtcOffset(local));
     }
 
-    public static DateOnly WeekStart(DateOnly date)
-    {
-        int sinceMonday = ((int)date.DayOfWeek + 6) % 7;
-        return date.AddDays(-sinceMonday);
-    }
+    public static DateTimeOffset StartOfDay(DateTimeOffset instant, TimeZoneInfo zone) =>
+        ToInstant(LocalDate(instant, zone), TimeOnly.MinValue, zone);
+
+    public static DateOnly WeekStart(DateOnly date) => WeekDay(date, DayOfWeek.Monday);
+
+    // The given day of the ISO week that contains date.
+    public static DateOnly WeekDay(DateOnly date, DayOfWeek day) =>
+        ISOWeek.ToDateOnly(ISOWeek.GetYear(date), ISOWeek.GetWeekOfYear(date), day);
+
+    public static DateOnly NextWeekStart(DateOnly date) => WeekDay(date, DayOfWeek.Sunday).AddDays(1);
+
+    public static DateOnly PreviousWeekStart(DateOnly date) => WeekStart(WeekStart(date).AddDays(-1));
 }

@@ -1,5 +1,6 @@
 using EasyEnglish.Core.Data;
 using EasyEnglish.Core.Notebook;
+using EasyEnglish.Core.Reminders;
 using EasyEnglish.Core.Review;
 using EasyEnglish.Core.Tests.Data;
 
@@ -14,7 +15,6 @@ public sealed class ReviewServiceTests : IDisposable
     private static readonly DateTimeOffset Start = new(2026, 12, 2, 8, 30, 0, TimeSpan.Zero);
     private static readonly string[] FirstThreeSaved = ["word0", "word1", "word2"];
     private static readonly string[] DueThenNew = ["early", "late", "fresh"];
-    private static readonly string[] FirstTwoDue = ["first", "second"];
 
     private SqliteTestDatabase database = null!;
     private FakeTimeProvider clock = null!;
@@ -26,7 +26,7 @@ public sealed class ReviewServiceTests : IDisposable
         database = new SqliteTestDatabase();
         clock = new FakeTimeProvider(Start);
         clock.SetLocalTimeZone(TimeZoneInfo.Utc);
-        notebook = new NotebookService(database, new FixedReviewOptions(ReviewOptions.Default), clock) { EnableFuzzing = false };
+        notebook = new NotebookService(database, new FixedReviewOptions(), clock);
     }
 
     public void Dispose() => database.Dispose();
@@ -96,23 +96,43 @@ public sealed class ReviewServiceTests : IDisposable
     }
 
     [TestMethod]
-    public async Task GetDueQuestionsAsync_DueAndNewItems_ReturnsDueOnlyMostOverdueFirstUpToMax()
+    public async Task GetNotificationQuestionAsync_DueAndNewItems_AsksTheMostOverdueDueItem()
     {
-        long first = await SaveAsync("first");
-        long second = await SaveAsync("second");
-        long third = await SaveAsync("third");
+        ReviewService service = await ThreeDueAndOneNewAsync();
+
+        ReviewQuestion? question = await service.GetNotificationQuestionAsync(answered: 0);
+
+        Assert.AreEqual("first", question?.Term);
+    }
+
+    [TestMethod]
+    public async Task GetNotificationQuestionAsync_ThreeAnswered_AsksNoMore()
+    {
+        ReviewService service = await ThreeDueAndOneNewAsync();
+
+        Assert.IsNotNull(await service.GetNotificationQuestionAsync(answered: ReminderPlan.MaxNotificationReviews - 1));
+        Assert.IsNull(await service.GetNotificationQuestionAsync(answered: ReminderPlan.MaxNotificationReviews));
+    }
+
+    [TestMethod]
+    public async Task GetNotificationQuestionAsync_OnlyNewItems_AsksNothing()
+    {
         await SaveAsync("fresh");
         ReviewService service = Service(newPerDay: 15);
-        foreach (long id in new[] { first, second, third })
-        {
-            await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning);
-            clock.Advance(TimeSpan.FromMinutes(1));
-        }
 
-        clock.Advance(TimeSpan.FromDays(60));
-        IReadOnlyList<ReviewQuestion> questions = await service.GetDueQuestionsAsync(max: 2);
+        Assert.IsNull(await service.GetNotificationQuestionAsync(answered: 0));
+    }
 
-        CollectionAssert.AreEqual(FirstTwoDue, questions.Select(q => q.Term).ToArray());
+    [TestMethod]
+    public async Task GetDueQuestionAsync_ReviewedMeanwhile_ReturnsNull()
+    {
+        ReviewService service = await ThreeDueAndOneNewAsync();
+        ReviewQuestion asked = (await service.GetNotificationQuestionAsync(answered: 0))!;
+        Assert.IsNotNull(await service.GetDueQuestionAsync(asked.ItemId, asked.Type));
+
+        await service.AnswerAsync(asked.ItemId, ReviewRating.Good, asked.Type);
+
+        Assert.IsNull(await service.GetDueQuestionAsync(asked.ItemId, asked.Type));
     }
 
     [TestMethod]
@@ -133,15 +153,24 @@ public sealed class ReviewServiceTests : IDisposable
     }
 
     [TestMethod]
-    public async Task GetQuestionAsync_DeletedItem_ReturnsNull()
+    public async Task AnswerAsync_DeletedItem_ReturnsNull()
     {
         long id = await SaveAsync("gone");
         ReviewService service = Service(newPerDay: 15);
-        Assert.AreEqual("gone", (await service.GetQuestionAsync(id))!.Term);
-
         await notebook.DeleteAsync(id);
 
-        Assert.IsNull(await service.GetQuestionAsync(id));
+        Assert.IsNull(await service.AnswerAsync(id, ReviewRating.Good, QuestionType.Meaning));
+    }
+
+    [TestMethod]
+    public async Task GetDueQuestionAsync_DeletedItem_ReturnsNull()
+    {
+        ReviewService service = await ThreeDueAndOneNewAsync();
+        ReviewQuestion asked = (await service.GetNotificationQuestionAsync(answered: 0))!;
+
+        await notebook.DeleteAsync(asked.ItemId);
+
+        Assert.IsNull(await service.GetDueQuestionAsync(asked.ItemId, asked.Type));
     }
 
     [TestMethod]
@@ -150,7 +179,7 @@ public sealed class ReviewServiceTests : IDisposable
         long id = await SaveAsync("resilient");
         ReviewService service = Service(newPerDay: 15);
 
-        AnswerResult result = await service.AnswerAsync(id, ReviewRating.Good, QuestionType.Meaning);
+        AnswerResult result = (await service.AnswerAsync(id, ReviewRating.Good, QuestionType.Meaning))!;
 
         Assert.IsNotNull(result.AskAgain);
         Assert.AreEqual(id, result.AskAgain.ItemId);
@@ -164,7 +193,7 @@ public sealed class ReviewServiceTests : IDisposable
         long id = await SaveAsync("resilient");
         ReviewService service = Service(newPerDay: 15);
 
-        AnswerResult result = await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning);
+        AnswerResult result = (await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning))!;
 
         Assert.IsNull(result.AskAgain);
         Assert.AreEqual(CardState.Review, result.Card.State);
@@ -181,7 +210,7 @@ public sealed class ReviewServiceTests : IDisposable
         long id = await SaveAsync("resilient");
         await SaveAsync("fresh");
         ReviewService service = Service(newPerDay: 15);
-        AnswerResult result = await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning);
+        AnswerResult result = (await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning))!;
 
         Assert.AreEqual(result.Card.Due, await service.GetNextDueAsync());
     }
@@ -198,8 +227,23 @@ public sealed class ReviewServiceTests : IDisposable
         Assert.IsGreaterThanOrEqualTo(TimeSpan.FromDays(1), intervals[ReviewRating.Easy]);
     }
 
+    private async Task<ReviewService> ThreeDueAndOneNewAsync()
+    {
+        long[] learned = [await SaveAsync("first"), await SaveAsync("second"), await SaveAsync("third")];
+        await SaveAsync("fresh");
+        ReviewService service = Service(newPerDay: 15);
+        foreach (long id in learned)
+        {
+            await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning);
+            clock.Advance(TimeSpan.FromMinutes(1));
+        }
+
+        clock.Advance(TimeSpan.FromDays(60));
+        return service;
+    }
+
     private ReviewService Service(int newPerDay) =>
-        new(database, new FixedReviewOptions(ReviewOptions.Default with { NewItemsPerDay = newPerDay }), clock) { EnableFuzzing = false };
+        new(database, new FixedReviewOptions(new ReviewOptions(ReviewOptions.Default.DesiredRetention, newPerDay, enableFuzzing: false)), clock);
 
     private async Task<long> SaveAsync(string term) =>
         (await notebook.SaveAsync(new NotebookEntry(ItemKind.Word, term, "nghĩa", null, new EntryContext($"A {term} here.", null, null)))).ItemId;

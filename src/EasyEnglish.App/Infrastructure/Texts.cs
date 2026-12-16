@@ -3,6 +3,7 @@ using System.Globalization;
 using EasyEnglish.Core.Ai;
 using EasyEnglish.Core.Ai.Analysis;
 using EasyEnglish.Core.Notebook;
+using EasyEnglish.Core.Reminders;
 using EasyEnglish.Core.Review;
 
 using Microsoft.Windows.ApplicationModel.Resources;
@@ -13,6 +14,11 @@ namespace EasyEnglish.App.Infrastructure;
 public static class Texts
 {
     private static readonly ResourceLoader Loader = new();
+    private const string DateFormat = "dd/MM/yyyy";
+    private const string DayMonthFormat = "dd/MM";
+    private const string TimeFormat = "HH:mm";
+    private const string ListSeparator = ", ";
+
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
 
     public static string Get(string key) => Loader.GetString(key);
@@ -21,7 +27,7 @@ public static class Texts
 
     public static string ProviderNote(string provider) => Format("ProviderNote", provider);
 
-    public static string ExistingNotice(DateTimeOffset savedAt) => Format("ExistingNotice", savedAt.ToLocalTime().ToString("dd/MM/yyyy", Vietnamese));
+    public static string ExistingNotice(DateTimeOffset savedAt) => Format("ExistingNotice", savedAt.ToLocalTime().ToString(DateFormat, Vietnamese));
 
     public static string SavedCountStatus(int count) => Format("SavedCountStatus", count);
 
@@ -113,6 +119,8 @@ public static class Texts
 
     public static string TrayToolTipDue(int count) => Format("TrayToolTipDue", count);
 
+    public static string TrayNextReminder(DateTimeOffset time) => Format("TrayNextReminder", When(time));
+
     public static string NotifyReminderHeader(int due) => Format("NotifyReminderHeader", due);
 
     public static string NotifyRepeatHeader(int due) => Format("NotifyRepeatHeader", due);
@@ -129,35 +137,52 @@ public static class Texts
     public static string NotifyIntervals(IReadOnlyDictionary<ReviewRating, TimeSpan> intervals)
     {
         ArgumentNullException.ThrowIfNull(intervals);
-        IEnumerable<string> parts = intervals.OrderBy(p => p.Key).Select(p => Format("NotifyInterval", Get($"NotifyRate{p.Key}"), Interval(p.Value)));
-        return Format("NotifyIntervals", string.Join(" · ", parts));
+        IEnumerable<string> parts = intervals.OrderBy(p => p.Key).Select(p => Format("NotifyInterval", RatingWord(p.Key), Interval(p.Value)));
+        return Format("NotifyIntervals", parts.Aggregate(Pair));
     }
+
+    public static string RatingWord(ReviewRating rating) => Get($"NotifyRate{rating}");
+
+    public static string Verdict(AnswerCheck check)
+    {
+        ArgumentNullException.ThrowIfNull(check);
+        return Get(check.IsExact ? "VerdictExact" : check.IsClose ? "VerdictClose" : "VerdictWrong");
+    }
+
+    // Two parts of one line, such as "Exact · take off: cất cánh".
+    public static string Pair(string first, string second) => Format("Pair", first, second);
 
     public static string NotifyDoneTitle(int count) => Format("NotifyDoneTitle", count);
 
     public static string NotifyMoreDue(int count) => Format("NotifyMoreDue", count);
 
-    public static string NotifyWeeklyTitle(int learned, int reviews) => Format("NotifyWeeklyTitle", learned, reviews);
+    // Titled with its dates, since a missed report is sent later, in the next week (D67).
+    public static string NotifyWeeklyTitle(DateOnly weekStart, int learned, int reviews) => Format(
+        "NotifyWeeklyTitle",
+        weekStart.ToString(DayMonthFormat, Vietnamese),
+        LocalCalendar.WeekDay(weekStart, DayOfWeek.Sunday).ToString(DayMonthFormat, Vietnamese),
+        learned,
+        reviews);
 
-    public static string NotifyWeeklyForgotten(IEnumerable<string> terms) => Format("NotifyWeeklyForgotten", string.Join(", ", terms));
+    public static string NotifyWeeklyForgotten(IEnumerable<string> terms) => Format("NotifyWeeklyForgotten", string.Join(ListSeparator, terms));
 
     // "Remembered 88% · studied 5 of 7 days"; no retention until a learned card was answered this week.
     public static string WeeklyRetentionAndDays(double? retention, int days) => retention is double share
-        ? Format("WeeklyRetentionAndDays", Percent(share), days)
-        : Format("WeeklyDaysOnly", days);
+        ? Format("WeeklyRetentionAndDays", Percent(share), days, LocalCalendar.DaysPerWeek)
+        : Format("WeeklyDaysOnly", days, LocalCalendar.DaysPerWeek);
 
     public static string Percent(double share) => share.ToString("0%", Vietnamese);
 
-    public static string WeekDays(int days) => Format("WeekDaysValue", days);
+    public static string WeekDays(int days) => Format("WeekDaysValue", days, LocalCalendar.DaysPerWeek);
 
     public static string NextReminder(DateTimeOffset? time) => time is DateTimeOffset next ? Format("NextReminderAt", When(next)) : Get("NoNextReminder");
 
-    public static string TimeOfDay(TimeOnly time) => time.ToString("HH:mm", Vietnamese);
+    public static string TimeOfDay(TimeOnly time) => time.ToString(TimeFormat, Vietnamese);
 
     public static string RemoveReminderTimeTitle(TimeOnly time) => Format("RemoveReminderTimeTitle", TimeOfDay(time));
 
     public static string ContextSource(string? app, DateTimeOffset capturedAt) =>
-        string.IsNullOrWhiteSpace(app) ? Date(capturedAt) : Format("ContextSourceApp", app, Date(capturedAt));
+        string.IsNullOrWhiteSpace(app) ? Date(capturedAt) : Pair(app, Date(capturedAt));
 
     public static string Schedule(CardMemory card)
     {
@@ -208,13 +233,13 @@ public static class Texts
     {
         DateTime local = time.ToLocalTime().DateTime;
         DateTime today = DateTime.Today;
-        string clock = local.ToString("HH:mm", Vietnamese);
+        string clock = local.ToString(TimeFormat, Vietnamese);
         return local.Date == today ? Format("WhenToday", clock)
             : local.Date == today.AddDays(1) ? Format("WhenTomorrow", clock)
-            : Format("WhenDate", local.ToString("dd/MM/yyyy", Vietnamese));
+            : Format("WhenDate", local.ToString(DateFormat, Vietnamese));
     }
 
-    private static string Date(DateTimeOffset time) => time.ToLocalTime().ToString("dd/MM/yyyy", Vietnamese);
+    private static string Date(DateTimeOffset time) => time.ToLocalTime().ToString(DateFormat, Vietnamese);
 
     private static string Format(string key, params object[] values) => string.Format(Vietnamese, Get(key), values);
 }

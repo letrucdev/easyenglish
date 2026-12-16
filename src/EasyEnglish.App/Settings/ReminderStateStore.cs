@@ -16,13 +16,18 @@ public sealed class ReminderStateStore(ILogger<ReminderStateStore> logger)
 
     public ReminderState Current => Volatile.Read(ref current);
 
-    public void Save(ReminderState state)
+    // The change is applied to the newest state under the lock, so a click and a reminder check never undo each other.
+    public void Update(Func<ReminderState, ReminderState> change)
     {
-        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(change);
         lock (gate)
         {
-            JsonFile.Save(AppPaths.ReminderStateFile, state, ReminderStateJsonContext.Default.ReminderState);
-            Volatile.Write(ref current, state);
+            ReminderState state = change(current);
+            if (state != current)
+            {
+                JsonFile.Save(AppPaths.ReminderStateFile, state, ReminderStateJsonContext.Default.ReminderState);
+                Volatile.Write(ref current, state);
+            }
         }
     }
 }

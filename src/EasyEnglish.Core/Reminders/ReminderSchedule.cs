@@ -4,9 +4,9 @@ namespace EasyEnglish.Core.Reminders;
 public static class ReminderSchedule
 {
     // A week plus a day covers every weekday pattern, whatever the time of day.
-    private const int SearchDays = 8;
+    private const int SearchDays = LocalCalendar.DaysPerWeek + 1;
 
-    // The latest reminder time at or before now, or null when none is set.
+    // Null when no time is set.
     public static DateTimeOffset? LatestAtOrBefore(ReminderPlan plan, DateTimeOffset now, TimeZoneInfo zone)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -23,7 +23,7 @@ public static class ReminderSchedule
         return null;
     }
 
-    // The first reminder time after the given instant, or null when none is set.
+    // Null when no time is set.
     public static DateTimeOffset? NextAfter(ReminderPlan plan, DateTimeOffset after, TimeZoneInfo zone)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -40,13 +40,16 @@ public static class ReminderSchedule
         return null;
     }
 
-    // The latest weekly-report time at or before now (this week's Sunday 20:00 once it has passed, else last week's).
+    // This week's report time once it has passed, else last week's (D67).
     public static DateTimeOffset LatestReportAtOrBefore(DateTimeOffset now, TimeZoneInfo zone)
     {
-        DateOnly sunday = LocalCalendar.WeekStart(LocalCalendar.LocalDate(now, zone)).AddDays(6);
-        DateTimeOffset thisWeek = LocalCalendar.ToInstant(sunday, ReminderPlan.ReportTime, zone);
-        return thisWeek <= now ? thisWeek : LocalCalendar.ToInstant(sunday.AddDays(-7), ReminderPlan.ReportTime, zone);
+        DateOnly today = LocalCalendar.LocalDate(now, zone);
+        DateTimeOffset thisWeek = ReportTime(today, zone);
+        return thisWeek <= now ? thisWeek : ReportTime(LocalCalendar.PreviousWeekStart(today), zone);
     }
+
+    private static DateTimeOffset ReportTime(DateOnly dayInWeek, TimeZoneInfo zone) =>
+        LocalCalendar.ToInstant(LocalCalendar.WeekDay(dayInWeek, ReminderPlan.ReportDay), ReminderPlan.ReportTime, zone);
 
     private static IEnumerable<DateTimeOffset> Slots(ReminderPlan plan, DateOnly date, TimeZoneInfo zone) =>
         plan.Days.Contains(date.DayOfWeek)

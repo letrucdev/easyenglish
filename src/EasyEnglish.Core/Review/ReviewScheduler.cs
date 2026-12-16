@@ -14,7 +14,7 @@ public sealed class ReviewScheduler
 
     public ReviewScheduler(double desiredRetention, bool enableFuzzing = true)
     {
-        DesiredRetention = Math.Clamp(desiredRetention, ReviewOptions.MinRetention, ReviewOptions.MaxRetention);
+        DesiredRetention = desiredRetention;
         scheduler = new Scheduler(new FsrsConfig
         {
             DesiredRetention = DesiredRetention,

@@ -154,7 +154,7 @@ public sealed partial class PopupWindow : Window, IPopupHost
         }
 
         view.Measure(new Windows.Foundation.Size(width, double.PositiveInfinity));
-        double maxHeight = WindowStyling.WorkAreaHeightDip(this, request.Point) * MaxHeightShare;
+        double maxHeight = WindowStyling.WorkAreaHeightDip(request.Point) * MaxHeightShare;
         double height = Math.Clamp(view.DesiredSize.Height, MinHeight, maxHeight);
         WindowStyling.PlaceNear(this, request.Point, width, height, CursorOffset);
     }

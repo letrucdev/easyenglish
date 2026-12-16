@@ -8,11 +8,8 @@ public sealed class DictionaryService(string path)
     // Longest multi-word unit tried when scanning a sentence, e.g. "look forward to".
     public const int MaxPhraseWords = 3;
 
-    // Vietnamese Wiktionary labels verbs "Động từ", "Nội động từ" or "Ngoại động từ".
-    private const string VerbLabel = "động từ";
-
     private const string EntriesQuery = """
-        SELECT e.Headword, e.PartOfSpeech, e.IpaUs, e.IpaUk, s.Gloss
+        SELECT e.Headword, e.PartOfSpeech, e.PartOfSpeechLabel, e.IpaUs, e.IpaUk, s.Gloss
         FROM Entries e JOIN Senses s ON s.EntryId = e.Id
         WHERE e.NormalizedHeadword = $headword
         ORDER BY e.Id, s.Position;
@@ -26,7 +23,10 @@ public sealed class DictionaryService(string path)
         Mode = SqliteOpenMode.ReadOnly,
     }.ToString();
 
-    public bool IsAvailable => File.Exists(path);
+    private readonly Lazy<bool> available = new(() => HasCurrentVersion(path));
+
+    // A missing file, or one from an older builder, counts as no dictionary: the app then says so (D46).
+    public bool IsAvailable => available.Value;
 
     public Task<DictionaryEntry?> LookupAsync(string text, CancellationToken cancellationToken = default)
     {
@@ -83,7 +83,7 @@ public sealed class DictionaryService(string path)
     private static DictionaryPart PreferredPart(DictionaryEntry entry, string surface)
     {
         bool verbForm = surface != DictionaryText.Normalize(entry.Headword) && !surface.EndsWith('s');
-        DictionaryPart? verb = entry.Parts.FirstOrDefault(p => p.PartOfSpeech.Contains(VerbLabel, StringComparison.OrdinalIgnoreCase));
+        DictionaryPart? verb = entry.Parts.FirstOrDefault(p => p.Code == PartOfSpeechCodes.Verb);
         return verbForm && verb is not null ? verb : entry.Parts[0];
     }
 
@@ -168,21 +168,22 @@ public sealed class DictionaryService(string path)
         string? shownHeadword = null;
         string? ipaUs = null;
         string? ipaUk = null;
-        List<(string PartOfSpeech, List<string> Senses)> parts = [];
+        List<(string Code, string Label, List<string> Senses)> parts = [];
         while (reader.Read())
         {
             shownHeadword ??= reader.GetString(0);
-            ipaUs ??= reader.IsDBNull(2) ? null : reader.GetString(2);
-            ipaUk ??= reader.IsDBNull(3) ? null : reader.GetString(3);
-            string partOfSpeech = reader.GetString(1);
-            int part = parts.FindIndex(p => p.PartOfSpeech == partOfSpeech);
+            ipaUs ??= reader.IsDBNull(3) ? null : reader.GetString(3);
+            ipaUk ??= reader.IsDBNull(4) ? null : reader.GetString(4);
+            string code = reader.GetString(1);
+            string label = reader.GetString(2);
+            int part = parts.FindIndex(p => p.Code == code && p.Label == label);
             if (part < 0)
             {
-                parts.Add((partOfSpeech, []));
+                parts.Add((code, label, []));
                 part = parts.Count - 1;
             }
 
-            string gloss = reader.GetString(4);
+            string gloss = reader.GetString(5);
             if (!parts[part].Senses.Contains(gloss))
             {
                 parts[part].Senses.Add(gloss);
@@ -191,7 +192,21 @@ public sealed class DictionaryService(string path)
 
         return shownHeadword is null
             ? null
-            : new DictionaryEntry(shownHeadword, ipaUs, ipaUk, parts.Select(p => new DictionaryPart(p.PartOfSpeech, p.Senses)).ToList());
+            : new DictionaryEntry(shownHeadword, ipaUs, ipaUk, parts.Select(p => new DictionaryPart(p.Code, p.Label, p.Senses)).ToList());
+    }
+
+    private static bool HasCurrentVersion(string path)
+    {
+        if (!File.Exists(path))
+        {
+            return false;
+        }
+
+        using SqliteConnection connection = new(new SqliteConnectionStringBuilder { DataSource = path, Mode = SqliteOpenMode.ReadOnly, Pooling = false }.ToString());
+        connection.Open();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = DictionarySchema.VersionQuery;
+        return Convert.ToInt64(command.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture) == DictionarySchema.Version;
     }
 
     private SqliteConnection Open()

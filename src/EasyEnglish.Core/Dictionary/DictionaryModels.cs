@@ -1,7 +1,8 @@
 namespace EasyEnglish.Core.Dictionary;
 
-// One part of speech of a headword with its Vietnamese senses, most common first.
-public sealed record DictionaryPart(string PartOfSpeech, IReadOnlyList<string> Senses);
+// One part of speech of a headword with its Vietnamese senses, most common first. Code is kaikki's English code
+// (PartOfSpeechCodes); PartOfSpeech is the Vietnamese label shown to the learner.
+public sealed record DictionaryPart(string Code, string PartOfSpeech, IReadOnlyList<string> Senses);
 
 public sealed record DictionaryEntry(string Headword, string? IpaUs, string? IpaUk, IReadOnlyList<DictionaryPart> Parts)
 {

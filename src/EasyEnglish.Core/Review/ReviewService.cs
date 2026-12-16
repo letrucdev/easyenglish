@@ -1,5 +1,6 @@
 using EasyEnglish.Core.Data;
 using EasyEnglish.Core.Notebook;
+using EasyEnglish.Core.Reminders;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -20,13 +21,11 @@ public sealed class ReviewService(
     // A card due again within this time (a learning step) comes back in the same session, as in Anki.
     public static readonly TimeSpan LearnAhead = TimeSpan.FromMinutes(20);
 
-    public bool EnableFuzzing { get; init; } = true;
-
     public async Task<ReviewCounts> GetCountsAsync(CancellationToken cancellationToken = default)
     {
         DateTimeOffset now = clock.GetUtcNow();
         await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
-        int due = await db.Cards.CountAsync(c => c.State != CardState.New && c.Due <= now, cancellationToken);
+        int due = await db.Cards.Due(now).CountAsync(cancellationToken);
         int newCards = await db.Cards.CountAsync(c => c.State == CardState.New, cancellationToken);
         int newAllowed = await RemainingNewTodayAsync(db, cancellationToken);
         return new ReviewCounts(due, Math.Min(newCards, newAllowed));
@@ -64,25 +63,28 @@ public sealed class ReviewService(
         return due.Concat(fresh).Select(ToQuestion).ToList();
     }
 
-    // D66: notifications ask due reviews only, most overdue first; new items are first shown in the app.
-    public async Task<IReadOnlyList<ReviewQuestion>> GetDueQuestionsAsync(int max, CancellationToken cancellationToken = default)
+    // D66: a reminder asks due reviews only (new items are first shown in the app), the most overdue first, and at
+    // most MaxNotificationReviews of them; null once that many were answered or nothing is due.
+    public async Task<ReviewQuestion?> GetNotificationQuestionAsync(int answered, CancellationToken cancellationToken = default)
     {
+        if (answered >= ReminderPlan.MaxNotificationReviews)
+        {
+            return null;
+        }
+
         await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
-        List<NotebookItem> due = await DueItems(db).Take(max).ToListAsync(cancellationToken);
-        return due.Select(ToQuestion).ToList();
+        NotebookItem? item = await DueItems(db).FirstOrDefaultAsync(cancellationToken);
+        return item is null ? null : ToQuestion(item);
     }
 
-    // The question of one item as it stands now, or null when the item was deleted.
-    public async Task<ReviewQuestion?> GetQuestionAsync(long itemId, CancellationToken cancellationToken = default)
+    // The question still asked for an item, or null when it was deleted, reviewed meanwhile or now asks another type,
+    // so a notification button never rates a card twice.
+    public async Task<ReviewQuestion?> GetDueQuestionAsync(long itemId, QuestionType type, CancellationToken cancellationToken = default)
     {
         await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
-        NotebookItem? item = await db.Items
-            .AsNoTracking()
-            .Include(i => i.Card)
-            .Include(i => i.Contexts)
-            .AsSplitQuery()
-            .SingleOrDefaultAsync(i => i.Id == itemId, cancellationToken);
-        return item?.Card is null ? null : ToQuestion(item);
+        NotebookItem? item = await DueItems(db).SingleOrDefaultAsync(i => i.Id == itemId, cancellationToken);
+        ReviewQuestion? question = item is null ? null : ToQuestion(item);
+        return question?.Type == type ? question : null;
     }
 
     // D64: a reminder answered in the app or in a notification is not repeated.
@@ -92,7 +94,8 @@ public sealed class ReviewService(
         return await db.ReviewLogs.AnyAsync(l => l.ReviewedAt >= since && l.QuestionType != QuestionType.Lookup, cancellationToken);
     }
 
-    public async Task<AnswerResult> AnswerAsync(long itemId, ReviewRating rating, QuestionType questionType, CancellationToken cancellationToken = default)
+    // Null when the item was deleted meanwhile (from the notebook page or another window).
+    public async Task<AnswerResult?> AnswerAsync(long itemId, ReviewRating rating, QuestionType questionType, CancellationToken cancellationToken = default)
     {
         if (questionType == QuestionType.Lookup)
         {
@@ -101,14 +104,17 @@ public sealed class ReviewService(
 
         DateTimeOffset now = clock.GetUtcNow();
         await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
-        NotebookItem item = await db.Items
+        NotebookItem? item = await db.Items
             .Include(i => i.Card)
             .Include(i => i.Contexts)
             .AsSplitQuery()
-            .SingleAsync(i => i.Id == itemId, cancellationToken);
-        ReviewCard card = item.Card ?? throw new InvalidOperationException($"Item {itemId} has no review card.");
+            .SingleOrDefaultAsync(i => i.Id == itemId, cancellationToken);
+        if (item?.Card is not ReviewCard card)
+        {
+            return null;
+        }
 
-        CardUpdate update = CardUpdater.Apply(card, rating, questionType, now, Scheduler());
+        CardUpdate update = CardUpdater.Apply(card, rating, questionType, now, options.Current.CreateScheduler());
         db.ReviewLogs.Add(update.Log);
         await db.SaveChangesAsync(cancellationToken);
 
@@ -125,8 +131,6 @@ public sealed class ReviewService(
         return Enum.GetValues<ReviewRating>().ToDictionary(r => r, r => preview.Review(card, r, now).Due - now);
     }
 
-    internal ReviewScheduler Scheduler() => new(options.Current.Clamp().DesiredRetention, EnableFuzzing);
-
     private IQueryable<NotebookItem> DueItems(EasyEnglishDbContext db)
     {
         DateTimeOffset now = clock.GetUtcNow();
@@ -134,7 +138,7 @@ public sealed class ReviewService(
             .AsNoTracking()
             .Include(i => i.Card)
             .Include(i => i.Contexts)
-            .Where(i => i.Card!.State != CardState.New && i.Card.Due <= now)
+            .WithDueCard(now)
             .OrderBy(i => i.Card!.Due)
             .AsSplitQuery();
     }
@@ -144,19 +148,9 @@ public sealed class ReviewService(
 
     private async Task<int> RemainingNewTodayAsync(EasyEnglishDbContext db, CancellationToken cancellationToken)
     {
-        DateTimeOffset dayStart = LocalDayStart();
-        int introducedToday = await db.ReviewLogs
-            .Where(l => l.StateBefore == CardState.New && l.ReviewedAt >= dayStart)
-            .Select(l => l.ItemId)
-            .Distinct()
-            .CountAsync(cancellationToken);
-        return Math.Max(0, options.Current.Clamp().NewItemsPerDay - introducedToday);
+        DateTimeOffset dayStart = LocalCalendar.StartOfDay(clock.GetUtcNow(), clock.LocalTimeZone);
+        int introducedToday = await db.ReviewLogs.CountFirstAnsweredAsync(dayStart, cancellationToken);
+        return Math.Max(0, options.Current.NewItemsPerDay - introducedToday);
     }
 
-    private DateTimeOffset LocalDayStart()
-    {
-        DateTimeOffset local = TimeZoneInfo.ConvertTime(clock.GetUtcNow(), clock.LocalTimeZone);
-        DateTime midnight = local.Date;
-        return new DateTimeOffset(midnight, clock.LocalTimeZone.GetUtcOffset(midnight));
-    }
 }

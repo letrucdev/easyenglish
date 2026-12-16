@@ -16,6 +16,10 @@ public static class AppPaths
 
     public static string LogFile { get; } = Path.Combine(DataFolder, "logs", "app.log");
 
+    public const string AppIconFile = "Assets/AppIcon.ico";
+
+    public static Uri AppIconUri { get; } = new($"ms-appx:///{AppIconFile}");
+
     // Shipped read-only with the package; built by tools/build-dictionary.ps1.
     public static string DictionaryFile { get; } = Path.Combine(AppContext.BaseDirectory, "Assets", "Dictionary", Core.Dictionary.DictionarySchema.FileName);
 }

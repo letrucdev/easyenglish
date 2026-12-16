@@ -2,6 +2,7 @@ using System.Globalization;
 
 using EasyEnglish.App.Infrastructure;
 using EasyEnglish.App.Pages;
+using EasyEnglish.App.Settings;
 using EasyEnglish.Core.Reminders;
 using EasyEnglish.Core.Review;
 
@@ -11,12 +12,21 @@ using Microsoft.Windows.AppNotifications.Builder;
 
 namespace EasyEnglish.App.Notifications;
 
+public enum NotificationAction
+{
+    Answer,
+    Rate,
+    OpenReview,
+    OpenHome,
+}
+
 // Reminders that carry their own review (D24, D66): a question, then its answer with the four ratings, up to
-// MaxNotificationReviews items, then a closing line. Every step replaces the previous one (same tag and group).
-// The buttons carry everything needed, so a click works even after the app was restarted.
+// ReminderPlan.MaxNotificationReviews items, then a closing line. Every step replaces the previous one (same tag and
+// group). The buttons carry everything needed, so a click works even after the app was restarted.
 public sealed partial class ReviewNotifications(
     ReviewService review,
     WeeklyReportService reports,
+    ReminderStateStore reminderState,
     TimeProvider clock,
     ILogger<ReviewNotifications> logger)
 {
@@ -31,12 +41,7 @@ public sealed partial class ReviewNotifications(
     private const string DoneKey = "done";
     private const string RatingKey = "rating";
 
-    private const string ActionAnswer = "answer";
-    private const string ActionRate = "rate";
-    private const string ActionOpenReview = "review";
-    private const string ActionOpenHome = "home";
-
-    // A reminder left in Notification Center is stale by the next day.
+    // A reminder left in Notification Center is stale by the next day (D85).
     private static readonly TimeSpan ReminderLifetime = TimeSpan.FromHours(12);
 
     public static bool IsEnabled => NotificationActivation.IsRegistered && AppNotificationManager.Default.Setting == AppNotificationSetting.Enabled;
@@ -44,7 +49,7 @@ public sealed partial class ReviewNotifications(
     // The first reminder uses the default scenario, so Windows' own Do not disturb keeps it quiet (D65).
     public async Task<bool> ShowReminderAsync(bool repeat)
     {
-        ReviewQuestion? first = await FirstDueAsync();
+        ReviewQuestion? first = await review.GetNotificationQuestionAsync(answered: 0);
         if (first is null)
         {
             return false;
@@ -69,15 +74,15 @@ public sealed partial class ReviewNotifications(
     {
         WeeklyReport report = await reports.GetAsync(week);
         AppNotificationBuilder builder = new AppNotificationBuilder()
-            .AddArgument(ActionKey, ActionOpenHome)
-            .AddText(Texts.NotifyWeeklyTitle(report.ItemsLearned, report.Reviews))
+            .AddArgument(ActionKey, nameof(NotificationAction.OpenHome))
+            .AddText(Texts.NotifyWeeklyTitle(report.WeekStart, report.ItemsLearned, report.Reviews))
             .AddText(Texts.WeeklyRetentionAndDays(report.Retention, report.DaysStudied));
         if (report.MostForgotten.Count > 0)
         {
             builder.AddText(Texts.NotifyWeeklyForgotten(report.MostForgotten));
         }
 
-        builder.AddButton(new AppNotificationButton(Texts.Get("NotifyWeeklyOpen")).AddArgument(ActionKey, ActionOpenHome));
+        builder.AddButton(new AppNotificationButton(Texts.Get("NotifyWeeklyOpen")).AddArgument(ActionKey, nameof(NotificationAction.OpenHome)));
         Show(builder, ReportTag, followUp: false);
     }
 
@@ -98,20 +103,17 @@ public sealed partial class ReviewNotifications(
         ArgumentNullException.ThrowIfNull(click);
         try
         {
-            switch (click.Get(ActionKey))
+            switch (ReadAction(click))
             {
-                case ActionAnswer:
+                case NotificationAction.Answer:
                     await ShowAnswerAsync(click);
                     break;
-                case ActionRate:
+                case NotificationAction.Rate:
                     await RateAsync(click);
                     break;
-                case ActionOpenReview:
+                case NotificationAction.OpenReview:
                     await RemoveReminderAsync();
                     App.ShowMainWindow(typeof(ReviewPage));
-                    break;
-                case ActionOpenHome:
-                    App.ShowMainWindow(typeof(HomePage));
                     break;
                 default:
                     App.ShowMainWindow(typeof(HomePage));
@@ -133,7 +135,11 @@ public sealed partial class ReviewNotifications(
             return;
         }
 
-        ReviewQuestion? question = await StillAskedAsync(itemId, type);
+        // D84: the learner is busy with this reminder, so its 30-minute repeat must not replace the answer.
+        DateTimeOffset now = clock.GetUtcNow();
+        reminderState.Update(state => state with { AnsweredAt = now });
+
+        ReviewQuestion? question = await review.GetDueQuestionAsync(itemId, type);
         if (question is null)
         {
             await ShowNextAsync(done);
@@ -142,15 +148,14 @@ public sealed partial class ReviewNotifications(
 
         // Three text lines at most: the answer, one detail, and when each rating brings the item back. The rating
         // buttons carry only their word, so four of them fit one row without being cut off.
-        AppNotificationBuilder builder = new AppNotificationBuilder().AddArgument(ActionKey, ActionOpenReview);
+        AppNotificationBuilder builder = new AppNotificationBuilder().AddArgument(ActionKey, nameof(NotificationAction.OpenReview));
         string answer = Texts.NotifyTermMeaning(question.Term, question.Meaning);
         string? detail;
         if (question.NeedsTypedAnswer)
         {
             string typed = click.UserInput.GetValueOrDefault(AnswerInput) ?? string.Empty;
             AnswerCheck check = AnswerChecker.Check(question.ExpectedAnswer, typed);
-            string verdict = Texts.Get(check.IsExact ? "VerdictExact" : check.IsClose ? "VerdictClose" : "VerdictWrong");
-            builder.AddText($"{verdict} · {answer}");
+            builder.AddText(Texts.Pair(Texts.Verdict(check), answer));
             detail = check.IsExact ? question.Sentence : Texts.NotifyYouTyped(typed);
         }
         else
@@ -168,8 +173,8 @@ public sealed partial class ReviewNotifications(
         builder.AddText(Texts.NotifyIntervals(intervals));
         foreach (ReviewRating rating in Enum.GetValues<ReviewRating>())
         {
-            builder.AddButton(new AppNotificationButton(Texts.Get($"NotifyRate{rating}"))
-                .AddArgument(ActionKey, ActionRate)
+            builder.AddButton(new AppNotificationButton(Texts.RatingWord(rating))
+                .AddArgument(ActionKey, nameof(NotificationAction.Rate))
                 .AddArgument(ItemKey, Invariant(question.ItemId))
                 .AddArgument(TypeKey, type.ToString())
                 .AddArgument(DoneKey, Invariant(done))
@@ -185,13 +190,13 @@ public sealed partial class ReviewNotifications(
     private async Task RateAsync(NotificationClick click)
     {
         if (!TryReadStep(click, out long itemId, out QuestionType type, out int done)
-            || !Enum.TryParse(click.Get(RatingKey), out ReviewRating rating))
+            || !TryParseDefined(click.Get(RatingKey), out ReviewRating rating))
         {
             return;
         }
 
         // Deleted, or already reviewed in the app since this notification was shown: never rate a card twice.
-        if (await StillAskedAsync(itemId, type) is not null)
+        if (await review.GetDueQuestionAsync(itemId, type) is not null)
         {
             await review.AnswerAsync(itemId, rating, type);
             await App.RefreshDueCountAsync();
@@ -200,13 +205,8 @@ public sealed partial class ReviewNotifications(
         await ShowNextAsync(done + 1);
     }
 
-    // The question as it stands now, or null when the card is no longer due or now asks another question type.
-    private async Task<ReviewQuestion?> StillAskedAsync(long itemId, QuestionType type)
-    {
-        ReviewQuestion? question = await review.GetQuestionAsync(itemId);
-        bool due = question is not null && question.Card.State != CardState.New && question.Card.Due <= clock.GetUtcNow();
-        return due && question!.Type == type ? question : null;
-    }
+    private static NotificationAction? ReadAction(NotificationClick click) =>
+        TryParseDefined(click.Get(ActionKey), out NotificationAction action) ? action : null;
 
     // Buttons from an older version of the app, or tampered arguments, are ignored.
     private static bool TryReadStep(NotificationClick click, out long itemId, out QuestionType type, out int done)
@@ -214,15 +214,20 @@ public sealed partial class ReviewNotifications(
         type = default;
         done = 0;
         return long.TryParse(click.Get(ItemKey), NumberStyles.None, CultureInfo.InvariantCulture, out itemId)
-            && Enum.TryParse(click.Get(TypeKey), out type)
+            && TryParseDefined(click.Get(TypeKey), out type)
             && type != QuestionType.Lookup
             && int.TryParse(click.Get(DoneKey), NumberStyles.None, CultureInfo.InvariantCulture, out done);
     }
 
+    // Enum.TryParse also accepts numbers outside the enum, such as "9"; only named members are taken.
+    private static bool TryParseDefined<TEnum>(string? text, out TEnum value)
+        where TEnum : struct, Enum =>
+        Enum.TryParse(text, out value) && Enum.IsDefined(value);
+
     private async Task ShowNextAsync(int done)
     {
         int due = (await review.GetCountsAsync()).Due;
-        ReviewQuestion? next = done < ReminderPlan.MaxNotificationReviews ? await FirstDueAsync() : null;
+        ReviewQuestion? next = await review.GetNotificationQuestionAsync(done);
         if (next is not null)
         {
             Show(QuestionBuilder(next, Texts.NotifyProgressHeader(done + 1, due), done), ReviewTag, followUp: true);
@@ -246,10 +251,10 @@ public sealed partial class ReviewNotifications(
     private static AppNotificationBuilder QuestionBuilder(ReviewQuestion question, string header, int done)
     {
         AppNotificationBuilder builder = new AppNotificationBuilder()
-            .AddArgument(ActionKey, ActionOpenReview)
+            .AddArgument(ActionKey, nameof(NotificationAction.OpenReview))
             .AddText(header);
         AppNotificationButton answer = new AppNotificationButton(Texts.Get(question.NeedsTypedAnswer ? "NotifyCheck" : "NotifyShowAnswer"))
-            .AddArgument(ActionKey, ActionAnswer)
+            .AddArgument(ActionKey, nameof(NotificationAction.Answer))
             .AddArgument(ItemKey, Invariant(question.ItemId))
             .AddArgument(TypeKey, question.Type.ToString())
             .AddArgument(DoneKey, Invariant(done));
@@ -273,14 +278,8 @@ public sealed partial class ReviewNotifications(
         return builder.AddButton(answer).AddButton(OpenAppButton());
     }
 
-    private async Task<ReviewQuestion?> FirstDueAsync()
-    {
-        IReadOnlyList<ReviewQuestion> due = await review.GetDueQuestionsAsync(1);
-        return due.Count > 0 ? due[0] : null;
-    }
-
     private static AppNotificationButton OpenAppButton() =>
-        new AppNotificationButton(Texts.Get("NotifyOpenApp")).AddArgument(ActionKey, ActionOpenReview);
+        new AppNotificationButton(Texts.Get("NotifyOpenApp")).AddArgument(ActionKey, nameof(NotificationAction.OpenReview));
 
     // Steps that follow a click stay on screen until acted on (Reminder scenario) and make no sound; they only
     // follow the learner's own click, so they never break into a quiet time.

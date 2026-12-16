@@ -19,9 +19,9 @@ public static class CardUpdater
         card.Apply(after);
         card.Reps++;
 
-        // A lapse is forgetting something already learned: failing a card in review, or looking it up again.
-        bool isLapse = rating == ReviewRating.Again
-            && (before == CardState.Review || (questionType == QuestionType.Lookup && before != CardState.New));
+        // D56, D82: a lapse is forgetting something already learned (in review); failing or looking up a card still
+        // in its learning steps is not.
+        bool isLapse = rating == ReviewRating.Again && before == CardState.Review;
         bool becameLeech = false;
         if (isLapse)
         {

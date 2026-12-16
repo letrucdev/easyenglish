@@ -25,7 +25,7 @@ public sealed class WeeklyReportServiceTests : IDisposable
         database = new SqliteTestDatabase();
         clock = new FakeTimeProvider(Local(2026, 12, 20, 20, 0));
         clock.SetLocalTimeZone(Hanoi);
-        notebook = new NotebookService(database, new FixedReviewOptions(ReviewOptions.Default), clock) { EnableFuzzing = false };
+        notebook = new NotebookService(database, new FixedReviewOptions(), clock);
     }
 
     public void Dispose() => database.Dispose();

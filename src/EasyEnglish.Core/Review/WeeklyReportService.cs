@@ -21,7 +21,6 @@ public sealed record WeeklyReport(
 public sealed class WeeklyReportService(IDbContextFactory<EasyEnglishDbContext> contextFactory, TimeProvider clock)
 {
     public const int MostForgottenCount = 3;
-    private const int DaysPerWeek = 7;
 
     public DateOnly CurrentWeekStart() =>
         LocalCalendar.WeekStart(LocalCalendar.LocalDate(clock.GetUtcNow(), clock.LocalTimeZone));
@@ -30,19 +29,15 @@ public sealed class WeeklyReportService(IDbContextFactory<EasyEnglishDbContext> 
     {
         TimeZoneInfo zone = clock.LocalTimeZone;
         DateTimeOffset from = LocalCalendar.ToInstant(weekStart, TimeOnly.MinValue, zone);
-        DateTimeOffset to = LocalCalendar.ToInstant(weekStart.AddDays(DaysPerWeek), TimeOnly.MinValue, zone);
+        DateTimeOffset to = LocalCalendar.ToInstant(LocalCalendar.NextWeekStart(weekStart), TimeOnly.MinValue, zone);
 
         await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
         IQueryable<ReviewLog> week = db.ReviewLogs.Where(l => l.ReviewedAt >= from && l.ReviewedAt < to);
 
-        // A lookup in a popup is recorded as a lapse (D11) but is not a review the learner did.
+        // A lookup in a popup is recorded (D11) but is not a review the learner did.
         IQueryable<ReviewLog> answers = week.Where(l => l.QuestionType != QuestionType.Lookup);
 
-        int learned = await answers
-            .Where(l => l.StateBefore == CardState.New)
-            .Select(l => l.ItemId)
-            .Distinct()
-            .CountAsync(cancellationToken);
+        int learned = await answers.CountFirstAnsweredAsync(from, cancellationToken);
 
         int matureAnswers = await answers.CountAsync(l => l.StateBefore == CardState.Review, cancellationToken);
         int matureRemembered = await answers.CountAsync(l => l.StateBefore == CardState.Review && l.Rating != ReviewRating.Again, cancellationToken);

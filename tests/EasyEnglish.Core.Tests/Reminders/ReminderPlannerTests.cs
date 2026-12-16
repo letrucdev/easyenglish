@@ -125,6 +125,17 @@ public sealed class ReminderPlannerTests
     }
 
     [TestMethod]
+    public async Task DecideAsync_AnswerShownInTheNotification_DoesNotRepeat()
+    {
+        ReminderState sent = HandledUpTo(Noon) with { SentAt = Noon, RepeatDecided = false, AnsweredAt = Noon.AddMinutes(10) };
+
+        ReminderDecision decision = await DecideAsync(NoReport, sent, Noon.AddMinutes(30), new FakeFacts { Due = 3, StillShown = true });
+
+        Assert.AreEqual(ReminderAction.None, decision.Action);
+        Assert.IsTrue(decision.State.RepeatDecided);
+    }
+
+    [TestMethod]
     public async Task DecideAsync_ReviewedSinceTheReminder_DoesNotRepeat()
     {
         ReminderState sent = HandledUpTo(Noon) with { SentAt = Noon, RepeatDecided = false };

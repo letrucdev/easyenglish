@@ -14,6 +14,9 @@ public sealed record ReminderState
 
     public bool RepeatDecided { get; init; }
 
+    // D84: when the learner last opened an answer in a notification; the reminder then counts as answered.
+    public DateTimeOffset? AnsweredAt { get; init; }
+
     // Monday of the last week whose report was dealt with (D67).
     public DateOnly? ReportedWeek { get; init; }
 }
@@ -134,6 +137,7 @@ public static class ReminderPlanner
         bool superseded = ReminderSchedule.NextAfter(plan, sent, zone) is DateTimeOffset next && next <= now;
         if (superseded
             || !await facts.IsReminderStillShownAsync()
+            || state.AnsweredAt >= sent
             || await facts.HasReviewedSinceAsync(sent)
             || await facts.DueCountAsync() == 0)
         {

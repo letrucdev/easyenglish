@@ -15,6 +15,9 @@ public sealed partial class ParagraphPopupView : UserControl
         this.host = host;
         InitializeComponent();
         ViewModel.ContentChanged += (_, _) => host.RefreshSize();
+
+        // The pin belongs to the window: a view shown again (back, or a sentence opened) shows its current state.
+        Loaded += (_, _) => PinButton.IsChecked = host.IsPinned;
     }
 
     public ParagraphPopupViewModel ViewModel { get; }

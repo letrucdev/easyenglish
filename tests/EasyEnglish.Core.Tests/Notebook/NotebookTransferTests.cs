@@ -4,6 +4,7 @@ using EasyEnglish.Core.Data;
 using EasyEnglish.Core.Notebook;
 using EasyEnglish.Core.Review;
 using EasyEnglish.Core.Tests.Data;
+using EasyEnglish.Core.Tests.Review;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Time.Testing;
@@ -39,7 +40,7 @@ public sealed class NotebookTransferTests : IDisposable
         NotebookService notebook = Notebook(source);
         SaveReceipt word = await notebook.SaveAsync(new NotebookEntry(ItemKind.Phrase, "take off", "cất cánh", "{}", new EntryContext("The plane took off.", "took off", "Edge")));
         await notebook.SaveAsync(new NotebookEntry(ItemKind.Tense, "Past perfect", "Quá khứ hoàn thành", null, null));
-        await new ReviewService(source, Options, clock) { EnableFuzzing = false }.AnswerAsync(word.ItemId, ReviewRating.Easy, QuestionType.Meaning);
+        await new ReviewService(source, Options, clock).AnswerAsync(word.ItemId, ReviewRating.Easy, QuestionType.Meaning);
 
         using MemoryStream file = new();
         Assert.AreEqual(2, await new NotebookTransfer(source, clock).ExportAsync(file));
@@ -67,7 +68,7 @@ public sealed class NotebookTransferTests : IDisposable
         await Notebook(source).SaveAsync(Entry("shared sentence"));
         await Notebook(source).SaveAsync(Entry("new sentence"));
         SaveReceipt existing = await Notebook(target).SaveAsync(Entry("shared sentence"));
-        await new ReviewService(target, Options, clock) { EnableFuzzing = false }.AnswerAsync(existing.ItemId, ReviewRating.Easy, QuestionType.Meaning);
+        await new ReviewService(target, Options, clock).AnswerAsync(existing.ItemId, ReviewRating.Easy, QuestionType.Meaning);
 
         using MemoryStream file = new();
         await new NotebookTransfer(source, clock).ExportAsync(file);
@@ -94,9 +95,9 @@ public sealed class NotebookTransferTests : IDisposable
         Assert.AreEqual(0, await db.Items.CountAsync());
     }
 
-    private static FixedReviewOptions Options { get; } = new(ReviewOptions.Default);
+    private static FixedReviewOptions Options { get; } = new();
 
-    private NotebookService Notebook(SqliteTestDatabase database) => new(database, Options, clock) { EnableFuzzing = false };
+    private NotebookService Notebook(SqliteTestDatabase database) => new(database, Options, clock);
 
     private static NotebookEntry Entry(string sentence) => new(ItemKind.Word, "resilient", "kiên cường", null, new EntryContext(sentence, null, null));
 }

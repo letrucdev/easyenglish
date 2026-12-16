@@ -1,3 +1,5 @@
+using System.Data.Common;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -6,6 +8,8 @@ using EasyEnglish.App.Settings;
 using EasyEnglish.App.Speech;
 using EasyEnglish.Core.Notebook;
 using EasyEnglish.Core.Review;
+
+using Microsoft.EntityFrameworkCore;
 
 namespace EasyEnglish.App.ViewModels;
 
@@ -200,7 +204,7 @@ public sealed partial class ReviewViewModel(
             DiffSegments = check.Segments;
             ExpectedAnswer = current.ExpectedAnswer;
             IsVerdictGood = check.IsExact;
-            Verdict = Texts.Get(check.IsExact ? "VerdictExact" : check.IsClose ? "VerdictClose" : "VerdictWrong");
+            Verdict = Texts.Verdict(check);
             OnPropertyChanged(nameof(DiffSegments));
         }
 
@@ -219,20 +223,24 @@ public sealed partial class ReviewViewModel(
         ErrorMessage = string.Empty;
         try
         {
-            AnswerResult result = await review.AnswerAsync(current.ItemId, rating, current.Type);
-            ratings[rating]++;
-            reviewedItems.Add(current.ItemId);
-            if (result.AskAgain is not null)
+            // Null: the item was deleted from the notebook during the session, so it is skipped.
+            if (await review.AnswerAsync(current.ItemId, rating, current.Type) is AnswerResult result)
             {
-                queue.Add(result.AskAgain);
+                ratings[rating]++;
+                reviewedItems.Add(current.ItemId);
+                if (result.AskAgain is not null)
+                {
+                    queue.Add(result.AskAgain);
+                }
             }
 
             position++;
         }
-        catch (InvalidOperationException)
+        catch (Exception exception) when (exception is DbException or DbUpdateException)
         {
-            // The item was deleted from the notebook during the session; skip it.
-            position++;
+            // The rating was not stored; the question stays so the learner can rate it again.
+            ErrorMessage = Texts.Get("RatingFailed");
+            return;
         }
         finally
         {

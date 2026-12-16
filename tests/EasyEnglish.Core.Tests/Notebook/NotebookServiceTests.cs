@@ -2,6 +2,7 @@ using EasyEnglish.Core.Data;
 using EasyEnglish.Core.Notebook;
 using EasyEnglish.Core.Review;
 using EasyEnglish.Core.Tests.Data;
+using EasyEnglish.Core.Tests.Review;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Time.Testing;
@@ -23,7 +24,7 @@ public sealed class NotebookServiceTests : IDisposable
     {
         database = new SqliteTestDatabase();
         clock = new FakeTimeProvider(Start);
-        service = new NotebookService(database, new FixedReviewOptions(ReviewOptions.Default), clock) { EnableFuzzing = false };
+        service = new NotebookService(database, new FixedReviewOptions(), clock);
     }
 
     public void Dispose() => database.Dispose();

@@ -286,14 +286,30 @@ public sealed partial class WordPopupViewModel(
     {
         if (!save)
         {
-            await saveSlot.UndoAsync();
-            SaveStatus = string.Empty;
+            SaveStatus = await saveSlot.UndoAsync() ? string.Empty : Texts.Get("SaveFailed");
             return;
         }
 
+        if (CurrentEntry() is NotebookEntry item)
+        {
+            ShowSaveResult(await saveSlot.SaveAsync([item]));
+        }
+    }
+
+    // The meaning or the context changed while the box is ticked: the saved item is replaced in one step.
+    private async Task ResaveAsync()
+    {
+        if (CurrentEntry() is NotebookEntry item)
+        {
+            ShowSaveResult(await saveSlot.ReplaceAsync([item]));
+        }
+    }
+
+    private NotebookEntry? CurrentEntry()
+    {
         if (request is null || !CanSave)
         {
-            return;
+            return null;
         }
 
         string sentence = request.Context ?? string.Empty;
@@ -304,16 +320,13 @@ public sealed partial class WordPopupViewModel(
             : entry is not null ? string.Join("; ", entry.Parts.SelectMany(p => p.Senses).Take(MaxSensesPerPart))
             : string.Join("; ", aiResult!.Meanings);
         string? explanation = aiResult is null ? null : JsonSerializer.Serialize(aiResult, AnalysisService.SerializerOptions);
-        NotebookEntry item = new(Kind(Lemma), Lemma, meaning, explanation, context);
-        await saveSlot.SaveAsync([item]);
-        SaveStatus = saveSlot.LastOutcome == SaveOutcome.MergedIntoExisting ? Texts.Get("MergedStatus") : Texts.Get("SavedStatus");
+        return new NotebookEntry(Kind(Lemma), Lemma, meaning, explanation, context);
     }
 
-    private async Task ResaveAsync()
-    {
-        await saveSlot.UndoAsync();
-        await ApplySaveAsync(true);
-    }
+    private void ShowSaveResult(bool saved) =>
+        SaveStatus = !saved ? Texts.Get("SaveFailed")
+            : saveSlot.LastOutcome == SaveOutcome.MergedIntoExisting ? Texts.Get("MergedStatus")
+            : Texts.Get("SavedStatus");
 
     private async Task SpeakAsync(Accent accent)
     {

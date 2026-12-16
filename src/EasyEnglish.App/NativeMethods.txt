@@ -24,14 +24,12 @@ SendInput
 GetClipboardSequenceNumber
 GetWindowLongPtr
 SetWindowLongPtr
-SetWindowPos
 GetDpiForWindow
 MSLLHOOKSTRUCT
 WM_LBUTTONDOWN
 WM_LBUTTONUP
 WM_HOTKEY
 WM_QUIT
-WM_APP
 CUIAutomation8
 IUIAutomation
 IUIAutomationElement
@@ -40,7 +38,6 @@ IUIAutomationTextRangeArray
 IUIAutomationTextRange
 IUIAutomationTreeWalker
 UIA_PATTERN_ID
-UIA_PROPERTY_ID
 TextUnit
 DwmSetWindowAttribute
 DWMWINDOWATTRIBUTE
@@ -54,3 +51,6 @@ INFINITE
 SHQueryUserNotificationState
 QUERY_USER_NOTIFICATION_STATE
 SetLayeredWindowAttributes
+DWMWA_COLOR_NONE
+MonitorFromPoint
+GetDpiForMonitor

@@ -53,15 +53,16 @@ public sealed class CardUpdaterTests
     }
 
     [TestMethod]
-    public void Apply_LookupOfLearningCard_CountsALapse()
+    public void Apply_LookupOfLearningCard_AppliesAgainWithoutALapse()
     {
         ReviewCard card = NewCard();
         CardUpdater.Apply(card, ReviewRating.Good, QuestionType.Meaning, Start, scheduler);
 
         CardUpdate update = CardUpdater.Apply(card, ReviewRating.Again, QuestionType.Lookup, Start.AddMinutes(3), scheduler);
 
-        Assert.IsTrue(update.IsLapse);
-        Assert.AreEqual(1, card.Lapses);
+        Assert.IsFalse(update.IsLapse);
+        Assert.AreEqual(0, card.Lapses);
+        Assert.AreEqual(ReviewRating.Again, update.Log.Rating);
     }
 
     [TestMethod]

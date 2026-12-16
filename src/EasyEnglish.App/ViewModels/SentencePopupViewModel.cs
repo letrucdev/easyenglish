@@ -14,20 +14,41 @@ using EasyEnglish.Core.Notebook;
 
 namespace EasyEnglish.App.ViewModels;
 
-public sealed partial class WordRowViewModel(WordMeaning word, Func<WordRowViewModel, bool, Task> onToggle) : ObservableObject
+// A row starts with the saved state it is given, without saving again; only the learner's ticks call onToggle.
+public sealed partial class WordRowViewModel : ObservableObject
 {
-    public string Text { get; } = word.Text;
+    private readonly Func<WordRowViewModel, bool, Task> onToggle;
+    private readonly bool ready;
 
-    public string Lemma { get; } = word.Lemma;
+    public WordRowViewModel(WordMeaning word, Func<WordRowViewModel, bool, Task> onToggle, bool isSaved = false)
+    {
+        Text = word.Text;
+        Lemma = word.Lemma;
+        Meaning = word.Meaning;
+        PartOfSpeech = word.PartOfSpeech;
+        this.onToggle = onToggle;
+        IsSaved = isSaved;
+        ready = true;
+    }
 
-    public string Meaning { get; } = word.Meaning;
+    public string Text { get; }
 
-    public string PartOfSpeech { get; } = word.PartOfSpeech;
+    public string Lemma { get; }
+
+    public string Meaning { get; }
+
+    public string PartOfSpeech { get; }
 
     [ObservableProperty]
     public partial bool IsSaved { get; set; }
 
-    partial void OnIsSavedChanged(bool value) => _ = onToggle(this, value);
+    partial void OnIsSavedChanged(bool value)
+    {
+        if (ready)
+        {
+            _ = onToggle(this, value);
+        }
+    }
 }
 
 public sealed record SegmentRow(string Text, SegmentRole Role, string RoleLabel);
@@ -113,6 +134,8 @@ public sealed partial class SentencePopupViewModel(
         SaveStatus = ErrorMessage = Translation = Pattern = Footnote = string.Empty;
         HasResult = false;
         result = null;
+        Words.Clear();
+        wordSlots.Clear();
         Segments.Clear();
         Grammar.Clear();
         Tenses.Clear();
@@ -160,7 +183,7 @@ public sealed partial class SentencePopupViewModel(
         ContentChanged?.Invoke(this, EventArgs.Empty);
         IReadOnlyList<DictionaryWord> words = await dictionary.LookupWordsAsync(Sentence);
         IsLookingUp = false;
-        Fill(Words, words.Select(w => new WordRowViewModel(new WordMeaning(w.Text, w.Headword, w.Meaning, w.PartOfSpeech.ToLowerInvariant()), ToggleWordAsync)));
+        FillWords(words.Select(w => new WordMeaning(w.Text, w.Headword, w.Meaning, w.PartOfSpeech.ToLowerInvariant())));
         WordsSource = Texts.Get(dictionary.IsAvailable ? "DictionarySourceNote" : "DictionaryMissing");
         ContentChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -194,7 +217,7 @@ public sealed partial class SentencePopupViewModel(
         result = value;
         Translation = value.Translation;
         Pattern = value.Structure.Pattern;
-        Fill(Words, value.Words.Select(w => new WordRowViewModel(w, ToggleWordAsync)));
+        FillWords(value.Words);
         WordsSource = string.Empty;
         Fill(Segments, value.Structure.Segments.Select(s => new SegmentRow(s.Text, s.Role, Texts.Role(s.Role))));
         Fill(Grammar, value.Grammar);
@@ -222,17 +245,41 @@ public sealed partial class SentencePopupViewModel(
 
     private async Task ToggleAsync(SaveSlot slot, bool save, Func<IEnumerable<NotebookEntry>> entries)
     {
-        if (save)
+        bool done = save ? await slot.SaveAsync(entries()) : await slot.UndoAsync();
+        int saved = sentenceSlot.Count + structureSlot.Count + grammarSlot.Count + tensesSlot.Count + wordSlots.Values.Sum(s => s.Count);
+        SaveStatus = !done ? Texts.Get("SaveFailed") : saved == 0 ? string.Empty : Texts.SavedCountStatus(saved);
+    }
+
+    // The AI lists the words again: a word already ticked keeps its tick and its save (D10), and a ticked word the AI
+    // left out stays listed so it can still be unticked.
+    private void FillWords(IEnumerable<WordMeaning> words)
+    {
+        Dictionary<string, WordRowViewModel> ticked = Words
+            .Where(r => r.IsSaved && wordSlots.ContainsKey(r))
+            .GroupBy(r => TermNormalizer.Normalize(r.Lemma))
+            .ToDictionary(g => g.Key, g => g.First());
+        Dictionary<WordRowViewModel, SaveSlot> keptSlots = ticked.Values.ToDictionary(r => r, r => wordSlots[r]);
+        wordSlots.Clear();
+        Words.Clear();
+        foreach (WordMeaning word in words)
         {
-            await slot.SaveAsync(entries());
-        }
-        else if (!save)
-        {
-            await slot.UndoAsync();
+            if (ticked.Remove(TermNormalizer.Normalize(word.Lemma), out WordRowViewModel? previous))
+            {
+                WordRowViewModel row = new(word, ToggleWordAsync, isSaved: true);
+                wordSlots[row] = keptSlots[previous];
+                Words.Add(row);
+            }
+            else
+            {
+                Words.Add(new WordRowViewModel(word, ToggleWordAsync));
+            }
         }
 
-        int saved = sentenceSlot.Count + structureSlot.Count + grammarSlot.Count + tensesSlot.Count + wordSlots.Values.Sum(s => s.Count);
-        SaveStatus = saved == 0 ? string.Empty : Texts.SavedCountStatus(saved);
+        foreach (WordRowViewModel leftOut in ticked.Values)
+        {
+            wordSlots[leftOut] = keptSlots[leftOut];
+            Words.Add(leftOut);
+        }
     }
 
     private IEnumerable<NotebookEntry> SentenceEntries() =>

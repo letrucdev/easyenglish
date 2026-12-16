@@ -1,54 +1,87 @@
+using System.Globalization;
+
 using Microsoft.Data.Sqlite;
 
 namespace EasyEnglish.Core.Dictionary;
 
-// Writes a new dictionary file in one transaction; used by the builder tool and by tests.
+// Writes a new dictionary file in one transaction; used by the builder tool and by tests. The file is built next to
+// its target and moved into place only after it is complete, so a failed build never leaves a half-empty dictionary
+// that the app would take for a working one (D46).
 public sealed class DictionaryWriter : IDisposable
 {
+    private const string TemporarySuffix = ".tmp";
+
+    private readonly string path;
+    private readonly string temporaryPath;
     private readonly SqliteConnection connection;
     private readonly SqliteTransaction transaction;
     private readonly SqliteCommand insertEntry;
     private readonly SqliteCommand insertSense;
     private readonly SqliteCommand insertForm;
+    private readonly SqliteParameter entryHeadword;
+    private readonly SqliteParameter entryNormalized;
+    private readonly SqliteParameter entryPartOfSpeech;
+    private readonly SqliteParameter entryPartOfSpeechLabel;
+    private readonly SqliteParameter entryIpaUs;
+    private readonly SqliteParameter entryIpaUk;
+    private readonly SqliteParameter senseEntry;
+    private readonly SqliteParameter sensePosition;
+    private readonly SqliteParameter senseGloss;
+    private readonly SqliteParameter formForm;
+    private readonly SqliteParameter formLemma;
     private bool committed;
 
     public DictionaryWriter(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        if (File.Exists(path))
-        {
-            File.Delete(path);
-        }
+        this.path = path;
+        temporaryPath = path + TemporarySuffix;
+        File.Delete(temporaryPath);
 
-        connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString());
+        connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = temporaryPath, Pooling = false }.ToString());
         connection.Open();
         Execute(DictionarySchema.CreateSql);
-        Execute($"PRAGMA user_version = {DictionarySchema.Version};");
+        Execute(string.Create(CultureInfo.InvariantCulture, $"PRAGMA user_version = {DictionarySchema.Version};"));
         transaction = connection.BeginTransaction();
 
-        insertEntry = Prepare(
-            "INSERT INTO Entries (Headword, NormalizedHeadword, PartOfSpeech, IpaUs, IpaUk) VALUES ($headword, $normalized, $pos, $us, $uk) RETURNING Id;",
-            "$headword", "$normalized", "$pos", "$us", "$uk");
-        insertSense = Prepare("INSERT INTO Senses (EntryId, Position, Gloss) VALUES ($entry, $position, $gloss);", "$entry", "$position", "$gloss");
-        insertForm = Prepare("INSERT OR IGNORE INTO Forms (Form, Lemma) VALUES ($form, $lemma);", "$form", "$lemma");
+        insertEntry = Command("INSERT INTO Entries (Headword, NormalizedHeadword, PartOfSpeech, PartOfSpeechLabel, IpaUs, IpaUk) VALUES ($headword, $normalized, $pos, $posLabel, $us, $uk) RETURNING Id;");
+        entryHeadword = Parameter(insertEntry, "$headword");
+        entryNormalized = Parameter(insertEntry, "$normalized");
+        entryPartOfSpeech = Parameter(insertEntry, "$pos");
+        entryPartOfSpeechLabel = Parameter(insertEntry, "$posLabel");
+        entryIpaUs = Parameter(insertEntry, "$us");
+        entryIpaUk = Parameter(insertEntry, "$uk");
+        insertEntry.Prepare();
+
+        insertSense = Command("INSERT INTO Senses (EntryId, Position, Gloss) VALUES ($entry, $position, $gloss);");
+        senseEntry = Parameter(insertSense, "$entry");
+        sensePosition = Parameter(insertSense, "$position");
+        senseGloss = Parameter(insertSense, "$gloss");
+        insertSense.Prepare();
+
+        insertForm = Command("INSERT OR IGNORE INTO Forms (Form, Lemma) VALUES ($form, $lemma);");
+        formForm = Parameter(insertForm, "$form");
+        formLemma = Parameter(insertForm, "$lemma");
+        insertForm.Prepare();
     }
 
-    public void AddEntry(string headword, string partOfSpeech, string? ipaUs, string? ipaUk, IReadOnlyList<string> senses)
+    public void AddEntry(string headword, string partOfSpeech, string partOfSpeechLabel, string? ipaUs, string? ipaUk, IReadOnlyList<string> senses)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(headword);
         ArgumentNullException.ThrowIfNull(senses);
-        insertEntry.Parameters["$headword"].Value = headword;
-        insertEntry.Parameters["$normalized"].Value = DictionaryText.Normalize(headword);
-        insertEntry.Parameters["$pos"].Value = partOfSpeech;
-        insertEntry.Parameters["$us"].Value = (object?)ipaUs ?? DBNull.Value;
-        insertEntry.Parameters["$uk"].Value = (object?)ipaUk ?? DBNull.Value;
+        entryHeadword.Value = headword;
+        entryNormalized.Value = DictionaryText.Normalize(headword);
+        entryPartOfSpeech.Value = partOfSpeech;
+        entryPartOfSpeechLabel.Value = partOfSpeechLabel;
+        entryIpaUs.Value = (object?)ipaUs ?? DBNull.Value;
+        entryIpaUk.Value = (object?)ipaUk ?? DBNull.Value;
         long id = (long)insertEntry.ExecuteScalar()!;
 
         for (int i = 0; i < senses.Count; i++)
         {
-            insertSense.Parameters["$entry"].Value = id;
-            insertSense.Parameters["$position"].Value = i;
-            insertSense.Parameters["$gloss"].Value = senses[i];
+            senseEntry.Value = id;
+            sensePosition.Value = i;
+            senseGloss.Value = senses[i];
             insertSense.ExecuteNonQuery();
         }
     }
@@ -62,8 +95,8 @@ public sealed class DictionaryWriter : IDisposable
             return;
         }
 
-        insertForm.Parameters["$form"].Value = normalizedForm;
-        insertForm.Parameters["$lemma"].Value = normalizedLemma;
+        formForm.Value = normalizedForm;
+        formLemma.Value = normalizedLemma;
         insertForm.ExecuteNonQuery();
     }
 
@@ -72,6 +105,8 @@ public sealed class DictionaryWriter : IDisposable
         transaction.Commit();
         committed = true;
         Execute("VACUUM;");
+        DisposeConnection();
+        File.Move(temporaryPath, path, overwrite: true);
     }
 
     public void Dispose()
@@ -79,8 +114,13 @@ public sealed class DictionaryWriter : IDisposable
         if (!committed)
         {
             transaction.Rollback();
+            DisposeConnection();
+            File.Delete(temporaryPath);
         }
+    }
 
+    private void DisposeConnection()
+    {
         insertEntry.Dispose();
         insertSense.Dispose();
         insertForm.Dispose();
@@ -95,17 +135,14 @@ public sealed class DictionaryWriter : IDisposable
         command.ExecuteNonQuery();
     }
 
-    private SqliteCommand Prepare(string sql, params string[] parameters)
+    private SqliteCommand Command(string sql)
     {
         SqliteCommand command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = sql;
-        foreach (string name in parameters)
-        {
-            command.Parameters.Add(new SqliteParameter { ParameterName = name });
-        }
-
-        command.Prepare();
         return command;
     }
+
+    private static SqliteParameter Parameter(SqliteCommand command, string name) =>
+        command.Parameters.Add(new SqliteParameter { ParameterName = name });
 }

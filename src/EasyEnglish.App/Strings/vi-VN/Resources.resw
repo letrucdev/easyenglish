@@ -109,6 +109,8 @@
   <data name="ExistingNotice"><value>Đã có trong sổ tay từ {0}. Lưu lần nữa sẽ thêm câu này làm ví dụ và đưa vào ôn sớm.</value></data>
   <data name="SavedStatus"><value>Đã lưu vào sổ tay.</value></data>
   <data name="MergedStatus"><value>Đã thêm câu này vào mục có sẵn.</value></data>
+  <data name="SaveFailed"><value>Không lưu được vào sổ tay. Hãy thử lại.</value></data>
+  <data name="RatingFailed"><value>Chưa lưu được lần ôn này. Hãy chọn lại mức nhớ.</value></data>
   <data name="SavedCountStatus"><value>Đã lưu {0} mục vào sổ tay. Bỏ tích để xóa.</value></data>
   <data name="SelectedFormNote"><value>Bạn bôi đen "{0}"</value></data>
   <data name="ParagraphTitle"><value>Dịch đoạn văn · {0} câu</value></data>
@@ -144,8 +146,6 @@
   <!-- Tray -->
   <data name="TrayToolTip"><value>EasyEnglish</value></data>
   <data name="TrayPause"><value>Tạm dừng bắt văn bản</value></data>
-  <data name="TrayPause30"><value>30 phút</value></data>
-  <data name="TrayPause60"><value>1 giờ</value></data>
   <data name="TrayPauseUntilResume"><value>Đến khi bật lại</value></data>
   <data name="TrayResume"><value>Tiếp tục bắt văn bản</value></data>
   <data name="TrayOpen"><value>Mở EasyEnglish</value></data>
@@ -373,7 +373,7 @@
   <data name="LeechMessage"><value>Bạn đã quên mục này {0} lần. Thử một mẹo nhớ khác với cách cũ.</value></data>
   <data name="ContextsSection.Text"><value>Gặp trong câu</value></data>
   <data name="NoContextsText.Text"><value>Chưa lưu câu nào.</value></data>
-  <data name="ContextSourceApp"><value>{0} · {1}</value></data>
+  <data name="Pair"><value>{0} · {1}</value></data>
 
   <!-- Review page -->
   <data name="ReviewTitle.Text"><value>Ôn tập</value></data>
@@ -441,6 +441,7 @@
   <data name="TrayReview"><value>Ôn tập</value></data>
   <data name="TrayReviewDue"><value>Ôn tập ({0} mục cần ôn)</value></data>
   <data name="TrayToolTipDue"><value>EasyEnglish · {0} mục cần ôn</value></data>
+  <data name="TrayNextReminder"><value>nhắc lúc {0}</value></data>
   <!-- Reminders and notifications (phase 3) -->
   <data name="GroupReminders.Text"><value>Nhắc ôn tập</value></data>
   <data name="RemindersCard.Header"><value>Nhắc ôn tập bằng thông báo</value></data>
@@ -494,16 +495,16 @@
   <data name="NotifyAllDone"><value>Không còn mục nào đến hạn. Làm tốt lắm!</value></data>
   <data name="NotifyTestTitle"><value>Lời nhắc thử</value></data>
   <data name="NotifyTestNothingDue"><value>Hiện không có mục nào đến hạn. Khi có, lời nhắc sẽ kèm câu hỏi ôn tập.</value></data>
-  <data name="NotifyWeeklyTitle"><value>Tuần này: {0} mục mới · {1} lượt ôn</value></data>
+  <data name="NotifyWeeklyTitle"><value>Tuần {0}–{1}: {2} mục mới · {3} lượt ôn</value></data>
   <data name="NotifyWeeklyForgotten"><value>Hay quên: {0}</value></data>
   <data name="NotifyWeeklyOpen"><value>Xem trong app</value></data>
-  <data name="WeeklyRetentionAndDays"><value>Nhớ được {0} · học {1}/7 ngày</value></data>
-  <data name="WeeklyDaysOnly"><value>Học {0}/7 ngày</value></data>
+  <data name="WeeklyRetentionAndDays"><value>Nhớ được {0} · học {1}/{2} ngày</value></data>
+  <data name="WeeklyDaysOnly"><value>Học {0}/{1} ngày</value></data>
   <data name="ThisWeekTitle.Text"><value>Tuần này</value></data>
   <data name="WeekLearnedLabel.Text"><value>Mục mới học</value></data>
   <data name="WeekReviewsLabel.Text"><value>Lượt ôn</value></data>
   <data name="WeekRetentionLabel.Text"><value>Tỉ lệ nhớ</value></data>
   <data name="WeekDaysLabel.Text"><value>Ngày học</value></data>
-  <data name="WeekDaysValue"><value>{0}/7</value></data>
+  <data name="WeekDaysValue"><value>{0}/{1}</value></data>
   <data name="NoRetentionYet"><value>Chưa có</value></data>
 </root>

@@ -71,6 +71,11 @@ public partial class App : Application
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
         MigrateDatabase();
+        if (NotificationActivation.RegistrationError is Exception registration)
+        {
+            LogNotificationsUnavailable(Services.GetRequiredService<ILogger<App>>(), registration);
+        }
+
         DispatcherQueue dispatcher = DispatcherQueue.GetForCurrentThread();
         Services.GetRequiredService<TrayIconHost>().Create();
         await RefreshDueCountAsync();
@@ -149,6 +154,9 @@ public partial class App : Application
 
     private void OnUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e) =>
         LogUnhandled(Services.GetRequiredService<ILogger<App>>(), e.Message, e.Exception);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Notifications could not be registered; reminders are not shown.")]
+    private static partial void LogNotificationsUnavailable(ILogger logger, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Unhandled exception: {Message}")]
     private static partial void LogUnhandled(ILogger logger, string message, Exception exception);

@@ -7,6 +7,8 @@ using Windows.Graphics;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Graphics.Dwm;
+using Windows.Win32.Graphics.Gdi;
+using Windows.Win32.UI.HiDpi;
 using Windows.Win32.UI.WindowsAndMessaging;
 
 using WinRT.Interop;
@@ -16,9 +18,6 @@ namespace EasyEnglish.App.Infrastructure;
 public static class WindowStyling
 {
     private const double BaseDpi = 96.0;
-
-    // DWMWA_COLOR_NONE: https://learn.microsoft.com/en-us/windows/win32/api/dwmapi/ne-dwmapi-dwmwindowattribute
-    private const uint DwmColorNone = 0xFFFFFFFE;
 
     // A borderless, always-on-top tool window that stays out of Alt+Tab; optionally never takes focus.
     public static unsafe void MakeFloating(Window window, bool takesFocus)
@@ -47,18 +46,24 @@ public static class WindowStyling
         PInvoke.DwmSetWindowAttribute(hwnd, DWMWINDOWATTRIBUTE.DWMWA_WINDOW_CORNER_PREFERENCE, &corners, sizeof(DWM_WINDOW_CORNER_PREFERENCE));
 
         // Windows 11 draws a light 1px frame around borderless windows; the floating windows go without it (owner's request).
-        uint noBorder = DwmColorNone;
+        uint noBorder = PInvoke.DWMWA_COLOR_NONE;
         PInvoke.DwmSetWindowAttribute(hwnd, DWMWINDOWATTRIBUTE.DWMWA_BORDER_COLOR, &noBorder, sizeof(uint));
     }
 
     public static double Scale(Window window) => PInvoke.GetDpiForWindow(Handle(window)) / BaseDpi;
 
+    // The scale of the monitor under a screen point, so a window can be sized for the monitor it is about to move to.
+    public static double ScaleAt(ScreenPoint point)
+    {
+        HMONITOR monitor = PInvoke.MonitorFromPoint(new System.Drawing.Point(point.X, point.Y), MONITOR_FROM_FLAGS.MONITOR_DEFAULTTONEAREST);
+        return PInvoke.GetDpiForMonitor(monitor, MONITOR_DPI_TYPE.MDT_EFFECTIVE_DPI, out uint dpiX, out _).Succeeded ? dpiX / BaseDpi : 1;
+    }
+
     // Places the window below-right of the cursor, flipping to the other side when it would leave the work area.
     public static void PlaceNear(Window window, ScreenPoint cursor, double widthDip, double heightDip, double offsetDip)
     {
         ArgumentNullException.ThrowIfNull(window);
-        window.AppWindow.Move(new PointInt32(cursor.X, cursor.Y));
-        double scale = Scale(window);
+        double scale = ScaleAt(cursor);
         int width = (int)Math.Ceiling(widthDip * scale);
         int height = (int)Math.Ceiling(heightDip * scale);
         int offset = (int)Math.Ceiling(offsetDip * scale);
@@ -79,8 +84,8 @@ public static class WindowStyling
         window.AppWindow.MoveAndResize(new RectInt32(x, y, width, height));
     }
 
-    public static double WorkAreaHeightDip(Window window, ScreenPoint cursor) =>
-        DisplayArea.GetFromPoint(new PointInt32(cursor.X, cursor.Y), DisplayAreaFallback.Nearest).WorkArea.Height / Scale(window);
+    public static double WorkAreaHeightDip(ScreenPoint cursor) =>
+        DisplayArea.GetFromPoint(new PointInt32(cursor.X, cursor.Y), DisplayAreaFallback.Nearest).WorkArea.Height / ScaleAt(cursor);
 
     private static HWND Handle(Window window) => (HWND)WindowNative.GetWindowHandle(window);
 }

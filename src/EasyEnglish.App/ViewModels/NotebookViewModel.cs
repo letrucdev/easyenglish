@@ -124,6 +124,9 @@ public sealed partial class NotebookViewModel(
     public partial string HookError { get; set; } = string.Empty;
 
     [ObservableProperty]
+    public partial string SpeechError { get; set; } = string.Empty;
+
+    [ObservableProperty]
     public partial bool CanSpeak { get; set; }
 
     public bool HasContexts => Contexts.Count > 0;
@@ -266,7 +269,7 @@ public sealed partial class NotebookViewModel(
     {
         if (detail is not null && !await speech.SpeakAsync(detail.Term, settings.Current.DefaultAccent))
         {
-            HookError = Texts.Get("MissingVoice");
+            SpeechError = Texts.Get("MissingVoice");
         }
     }
 
@@ -334,6 +337,7 @@ public sealed partial class NotebookViewModel(
         StatsText = Texts.ReviewStats(loaded.Card.Reps, loaded.Card.Lapses);
         CanSpeak = loaded.Kind is ItemKind.Word or ItemKind.Phrase or ItemKind.Sentence;
         HookError = string.Empty;
+        SpeechError = string.Empty;
         ShowHook(loaded.MemoryHook, loaded.HookExamples);
         Contexts.Clear();
         foreach (ItemContext context in loaded.Contexts)

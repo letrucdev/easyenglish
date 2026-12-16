@@ -215,11 +215,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         MonthlySpend spent = await analysis.GetMonthlySpendAsync();
         IsLoadingSpend = false;
         SpendText = settings.Current.MonthlyLimitMicroUsd is long limit ? Texts.SpendWithLimit(spent, limit) : Texts.SpendValue(spent);
-        StartupTask task = await StartupTask.GetAsync(StartupTaskId);
-        loading = true;
-        StartWithWindows = task.State is StartupTaskState.Enabled or StartupTaskState.EnabledByPolicy;
-        StartupAvailable = task.State is not (StartupTaskState.DisabledByUser or StartupTaskState.DisabledByPolicy or StartupTaskState.EnabledByPolicy);
-        loading = false;
+        ShowStartupState((await StartupTask.GetAsync(StartupTaskId)).State);
     }
 
     [RelayCommand]
@@ -345,17 +341,27 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
     }
 
-    private static async Task ApplyStartupAsync(bool enable)
+    // Windows or a policy may refuse: the switch then shows what Windows decided, not what was asked.
+    private async Task ApplyStartupAsync(bool enable)
     {
         StartupTask task = await StartupTask.GetAsync(StartupTaskId);
         if (enable)
         {
-            await task.RequestEnableAsync();
+            ShowStartupState(await task.RequestEnableAsync());
         }
         else
         {
             task.Disable();
+            ShowStartupState(task.State);
         }
+    }
+
+    private void ShowStartupState(StartupTaskState state)
+    {
+        loading = true;
+        StartWithWindows = state is StartupTaskState.Enabled or StartupTaskState.EnabledByPolicy;
+        StartupAvailable = state is not (StartupTaskState.DisabledByUser or StartupTaskState.DisabledByPolicy or StartupTaskState.EnabledByPolicy);
+        loading = false;
     }
 
     private void SaveGoals()

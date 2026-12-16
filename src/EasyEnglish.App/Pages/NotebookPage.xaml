@@ -158,6 +158,7 @@
                                     </Border>
                                     <TextBlock Text="{x:Bind ViewModel.DetailSavedOn}" VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 </StackPanel>
+                                <TextBlock Text="{x:Bind ViewModel.SpeechError}" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.SpeechError)}" />
 
                                 <!-- Meaning, editable -->
                                 <TextBlock x:Uid="MeaningSection" Style="{StaticResource DetailSectionStyle}" />
@@ -204,7 +205,8 @@
                                                 </DataTemplate>
                                             </ItemsRepeater.ItemTemplate>
                                         </ItemsRepeater>
-                                        <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <!-- D56, D82: a new hook from a new angle is offered for items tagged "Often forgotten". -->
+                                        <StackPanel Orientation="Horizontal" Spacing="12" Visibility="{x:Bind infra:Ui.Show(ViewModel.DetailIsLeech)}">
                                             <Button Command="{x:Bind ViewModel.GenerateHookCommand}" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsGeneratingHook)}">
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <FontIcon Glyph="&#xE945;" FontSize="14" />

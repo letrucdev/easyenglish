@@ -4,14 +4,19 @@ namespace EasyEnglish.Core.Dictionary;
 public static class DictionarySchema
 {
     public const string FileName = "en-vi.db";
-    public const int Version = 1;
 
+    // Version 2: English part-of-speech codes next to the Vietnamese labels (D77).
+    public const int Version = 2;
+
+    // NormalizedHeadword is a lookup key made by DictionaryText.Normalize, which SQL cannot compute (D76).
+    // PartOfSpeech holds kaikki's English code, compared in code; PartOfSpeechLabel is the Vietnamese label shown (D77).
     public const string CreateSql = """
         CREATE TABLE Entries (
             Id INTEGER PRIMARY KEY,
             Headword TEXT NOT NULL,
             NormalizedHeadword TEXT NOT NULL,
             PartOfSpeech TEXT NOT NULL,
+            PartOfSpeechLabel TEXT NOT NULL,
             IpaUs TEXT NULL,
             IpaUk TEXT NULL
         );
@@ -30,4 +35,12 @@ public static class DictionarySchema
             PRIMARY KEY (Form, Lemma)
         ) WITHOUT ROWID;
         """;
+
+    public const string VersionQuery = "PRAGMA user_version;";
+}
+
+// Part-of-speech codes as kaikki.org writes them (https://kaikki.org/dictionary/rawdata.html); only those compared in code.
+public static class PartOfSpeechCodes
+{
+    public const string Verb = "verb";
 }

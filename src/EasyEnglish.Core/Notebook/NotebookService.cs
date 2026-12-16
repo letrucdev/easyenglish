@@ -16,8 +16,6 @@ public sealed class NotebookService(
 {
     private const char LikeEscape = '\\';
 
-    public bool EnableFuzzing { get; init; } = true;
-
     public async Task<ExistingItem?> FindAsync(ItemKind kind, string term, CancellationToken cancellationToken = default)
     {
         string normalized = TermNormalizer.Normalize(term);
@@ -61,7 +59,7 @@ public sealed class NotebookService(
             if (existing.Card is { State: not CardState.New } card)
             {
                 before = card.Snapshot();
-                lookup = CardUpdater.Apply(card, ReviewRating.Again, QuestionType.Lookup, now, Scheduler()).Log;
+                lookup = CardUpdater.Apply(card, ReviewRating.Again, QuestionType.Lookup, now, reviewOptions.Current.CreateScheduler()).Log;
                 db.ReviewLogs.Add(lookup);
             }
 
@@ -197,7 +195,6 @@ public sealed class NotebookService(
         return await db.Items.Where(i => i.Id == id).ExecuteDeleteAsync(cancellationToken) > 0;
     }
 
-    private ReviewScheduler Scheduler() => new(reviewOptions.Current.Clamp().DesiredRetention, EnableFuzzing);
 
     private static string EscapeLike(string text) => text
         .Replace(LikeEscape.ToString(), $"{LikeEscape}{LikeEscape}", StringComparison.Ordinal)

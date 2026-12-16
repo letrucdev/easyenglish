@@ -37,10 +37,11 @@ public static class Program
     private static bool RedirectedToRunningInstance()
     {
         AppInstance keyInstance = AppInstance.FindOrRegisterForKey(InstanceKey);
+        // Before anything reads the activation, in every instance (D68, D85): a notification click may have started
+        // this process, and reading it first crashes (https://github.com/microsoft/WindowsAppSDK/issues/2961).
+        NotificationActivation.Register();
         if (keyInstance.IsCurrent)
         {
-            // Before anything reads the activation (D68): a notification click may have started this process.
-            NotificationActivation.Register();
             NotificationActivation.ReadLaunchActivation();
             return false;
         }

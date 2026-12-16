@@ -21,6 +21,7 @@ public sealed partial class ReminderHost(
 {
     private static readonly TimeSpan TickInterval = TimeSpan.FromMinutes(1);
 
+    private DispatcherQueue? dispatcher;
     private DispatcherQueueTimer? timer;
     private ReminderPlan plan = settings.Current.ToReminderPlan();
 
@@ -28,32 +29,41 @@ public sealed partial class ReminderHost(
     private ReminderPlan? pendingPlan;
     private bool checking;
 
-    public void Start(DispatcherQueue dispatcher)
+    // After each check, for the tray tooltip.
+    public event EventHandler? Checked;
+
+    public void Start(DispatcherQueue uiDispatcher)
     {
-        ArgumentNullException.ThrowIfNull(dispatcher);
-        timer = dispatcher.CreateTimer();
+        ArgumentNullException.ThrowIfNull(uiDispatcher);
+        dispatcher = uiDispatcher;
+        timer = uiDispatcher.CreateTimer();
         timer.Interval = TickInterval;
         timer.IsRepeating = true;
-        timer.Tick += async (_, _) => await CheckAsync();
+        timer.Tick += OnTick;
         timer.Start();
-        settings.Changed += (_, _) => dispatcher.TryEnqueue(OnSettingsChanged);
-        PowerManager.SystemSuspendStatusChanged += (_, _) => dispatcher.TryEnqueue(async () =>
-        {
-            // The learner may have travelled; .NET caches the local time zone.
-            TimeZoneInfo.ClearCachedData();
-            await CheckAsync();
-        });
-        dispatcher.TryEnqueue(async () => await CheckAsync());
+        settings.Changed += OnSettingsChanged;
+        PowerManager.SystemSuspendStatusChanged += OnSuspendStatusChanged;
+        uiDispatcher.TryEnqueue(async () => await CheckAsync());
     }
 
-    // When the next reminder will come, for the Reminders card (null when reminders are off or no time is set).
+    // Null when reminders are off or no time is set.
     public DateTimeOffset? NextReminder()
     {
         ReminderPlan current = settings.Current.ToReminderPlan();
         return current.Enabled ? ReminderSchedule.NextAfter(current, clock.GetUtcNow(), clock.LocalTimeZone) : null;
     }
 
-    public void Dispose() => timer?.Stop();
+    public void Dispose()
+    {
+        timer?.Stop();
+        if (timer is not null)
+        {
+            timer.Tick -= OnTick;
+        }
+
+        settings.Changed -= OnSettingsChanged;
+        PowerManager.SystemSuspendStatusChanged -= OnSuspendStatusChanged;
+    }
 
     public async Task<int> DueCountAsync() => (await review.GetCountsAsync()).Due;
 
@@ -64,6 +74,25 @@ public sealed partial class ReminderHost(
     public Task<bool> HasReviewedSinceAsync(DateTimeOffset since) => review.HasReviewedSinceAsync(since);
 
     public async Task<bool> HasActivityInWeekAsync(DateOnly weekStart) => (await reports.GetAsync(weekStart)).HasActivity;
+
+    private async void OnTick(DispatcherQueueTimer sender, object args) => await CheckAsync();
+
+    private void OnSettingsChanged(object? sender, EventArgs e) => dispatcher?.TryEnqueue(async () => await ApplySettingsAsync());
+
+    private void OnSuspendStatusChanged(object? sender, object e)
+    {
+        if (PowerManager.SystemSuspendStatus is not (SystemSuspendStatus.AutoResume or SystemSuspendStatus.ManualResume))
+        {
+            return;
+        }
+
+        dispatcher?.TryEnqueue(async () =>
+        {
+            // The learner may have travelled; .NET caches the local time zone.
+            TimeZoneInfo.ClearCachedData();
+            await CheckAsync();
+        });
+    }
 
     private async Task CheckAsync()
     {
@@ -82,10 +111,7 @@ public sealed partial class ReminderHost(
             }
 
             ReminderDecision decision = await ReminderPlanner.DecideAsync(plan, stateStore.Current, clock.GetUtcNow(), clock.LocalTimeZone, this);
-            if (decision.State != stateStore.Current)
-            {
-                stateStore.Save(decision.State);
-            }
+            Save(decision.State);
 
             switch (decision.Action)
             {
@@ -109,10 +135,11 @@ public sealed partial class ReminderHost(
         finally
         {
             checking = false;
+            Checked?.Invoke(this, EventArgs.Empty);
         }
     }
 
-    private async void OnSettingsChanged()
+    private async Task ApplySettingsAsync()
     {
         ReminderPlan changed = settings.Current.ToReminderPlan();
         if (SamePlan(changed, pendingPlan ?? plan))
@@ -135,11 +162,12 @@ public sealed partial class ReminderHost(
         ReminderState state = ReminderPlanner.SkipNewPast(plan, changed, stateStore.Current, clock.GetUtcNow(), clock.LocalTimeZone);
         plan = changed;
         pendingPlan = null;
-        if (state != stateStore.Current)
-        {
-            stateStore.Save(state);
-        }
+        Save(state);
     }
+
+    // A notification click may have recorded an answer (D84) while this check was waiting; that answer is kept.
+    private void Save(ReminderState computed) =>
+        stateStore.Update(current => computed with { AnsweredAt = current.AnsweredAt });
 
     private static bool SamePlan(ReminderPlan a, ReminderPlan b) =>
         a.Enabled == b.Enabled

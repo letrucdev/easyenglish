@@ -9,11 +9,17 @@ namespace EasyEnglish.App.Notifications;
 // issue https://github.com/microsoft/WindowsAppSDK/issues/2961). Clicks that arrive before the app is ready wait.
 public static class NotificationActivation
 {
+    // The COM server argument in Package.appxmanifest; Windows starts the process with it for a notification click.
+    private const string ComActivationArgument = "----AppNotificationActivated:";
+
     private static readonly Lock Gate = new();
     private static readonly List<NotificationClick> Pending = [];
     private static Action<NotificationClick>? handler;
 
     public static bool IsRegistered { get; private set; }
+
+    // Why Register() failed, logged once the app has a logger; reminders are then not shown.
+    public static Exception? RegistrationError { get; private set; }
 
     // True when Windows started this process for a notification click: the app then stays in the tray.
     public static bool StartedByNotification { get; private set; }
@@ -28,7 +34,8 @@ public static class NotificationActivation
         }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException)
         {
-            // Without notifications the app still works; reminders are then not shown.
+            // Without notifications the app still works; the error is logged when the app starts.
+            RegistrationError = ex;
             IsRegistered = false;
         }
     }
@@ -40,6 +47,12 @@ public static class NotificationActivation
         {
             StartedByNotification = true;
             Deliver(NotificationClick.From(click));
+        }
+        else if (arguments.Kind == ExtendedActivationKind.Launch && Environment.GetCommandLineArgs().Any(a => a.Contains(ComActivationArgument, StringComparison.Ordinal)))
+        {
+            // A cold start from a click can be reported as Launch; the click itself then comes through NotificationInvoked.
+            // https://learn.microsoft.com/windows/apps/develop/notifications/app-notifications/app-notifications-quickstart
+            StartedByNotification = true;
         }
     }
 
