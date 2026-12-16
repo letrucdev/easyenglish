@@ -32,8 +32,7 @@ public static class QuestionPicker
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(card);
 
-        // Newest sentence first: it is the one the learner met most recently.
-        List<ItemContext> contexts = item.Contexts.OrderByDescending(c => c.CapturedAt).ThenByDescending(c => c.Id).ToList();
+        List<ItemContext> contexts = item.Contexts.NewestFirst().ToList();
         (Cloze Cloze, ItemContext Context)? cloze = null;
         if (item.Kind is ItemKind.Word or ItemKind.Phrase)
         {

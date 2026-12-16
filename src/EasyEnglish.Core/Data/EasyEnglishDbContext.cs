@@ -9,8 +9,9 @@ namespace EasyEnglish.Core.Data;
 
 public sealed class EasyEnglishDbContext(DbContextOptions<EasyEnglishDbContext> options) : DbContext(options)
 {
-    // SQLite has no native timestamp type; this stores the current UTC time as Unix milliseconds (decision D31).
-    public const string UnixMillisecondsNowSql = "(CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))";
+    // SQLite has no native timestamp type; the current UTC time as Unix milliseconds (D31), with unixepoch('subsec')
+    // from SQLite 3.42 (D75): https://sqlite.org/lang_datefunc.html
+    public const string UnixMillisecondsNowSql = "(CAST(unixepoch('subsec') * 1000 AS INTEGER))";
 
     public DbSet<NotebookItem> Items => Set<NotebookItem>();
 
@@ -51,6 +52,7 @@ public sealed class EasyEnglishDbContext(DbContextOptions<EasyEnglishDbContext> 
         item.ToTable("Items", table => table.HasCheckConstraint("CK_Items_Kind", EnumCheckSql<ItemKind>(nameof(NotebookItem.Kind))));
         item.Property(i => i.Kind).HasConversion<string>();
         item.Property(i => i.Term).HasMaxLength(NotebookLimits.TermMaxLength);
+        // A copy of Term made by TermNormalizer, for the unique index below (D76).
         item.Property(i => i.NormalizedTerm).HasMaxLength(NotebookLimits.TermMaxLength);
         item.Property(i => i.Meaning).HasMaxLength(NotebookLimits.MeaningMaxLength);
         item.Property(i => i.CreatedAt).HasDefaultValueSql(UnixMillisecondsNowSql);
@@ -75,6 +77,13 @@ public sealed class EasyEnglishDbContext(DbContextOptions<EasyEnglishDbContext> 
         card.Property(c => c.ItemId).ValueGeneratedNever();
         card.Property(c => c.State).HasConversion<string>();
         card.Ignore(c => c.Memory);
+
+        // A new card (D75): the values of CardMemory.New, so every insert path, including migrations, gets them.
+        card.Property(c => c.State).HasDefaultValue(CardState.New);
+        card.Property(c => c.Due).HasDefaultValueSql(UnixMillisecondsNowSql);
+        card.Property(c => c.Reps).HasDefaultValue(0);
+        card.Property(c => c.Lapses).HasDefaultValue(0);
+        card.Property(c => c.IsLeech).HasDefaultValue(false);
         // Serves the due count and the review queue, which filter and sort on Due.
         card.HasIndex(c => c.Due);
     }
@@ -90,8 +99,10 @@ public sealed class EasyEnglishDbContext(DbContextOptions<EasyEnglishDbContext> 
         log.Property(l => l.Rating).HasConversion<string>();
         log.Property(l => l.QuestionType).HasConversion<string>();
         log.Property(l => l.StateBefore).HasConversion<string>();
-        log.HasOne<NotebookItem>().WithMany().HasForeignKey(l => l.ItemId).OnDelete(DeleteBehavior.Cascade);
-        // The item's history, and the daily new-item count and weekly report (phase 3), which filter on ReviewedAt.
+        log.Property(l => l.ReviewedAt).HasDefaultValueSql(UnixMillisecondsNowSql);
+        log.HasOne<NotebookItem>().WithMany(i => i.ReviewLogs).HasForeignKey(l => l.ItemId).OnDelete(DeleteBehavior.Cascade);
+        // SQLite does not index foreign keys: ItemId serves the cascade delete and the weekly report's join; ReviewedAt
+        // serves the daily new-item count and the weekly report, which filter on it.
         log.HasIndex(l => l.ItemId);
         log.HasIndex(l => l.ReviewedAt);
     }

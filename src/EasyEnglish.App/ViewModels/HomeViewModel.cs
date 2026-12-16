@@ -75,7 +75,7 @@ public sealed partial class HomeViewModel(
         try
         {
             int saved = await notebook.CountAsync();
-            int leeches = (await notebook.ListAsync(new NotebookQuery(OnlyLeeches: true))).Count;
+            int leeches = await notebook.CountLeechesAsync();
             ReviewCounts counts = await review.GetCountsAsync();
             SavedCount = saved.ToString(CultureInfo.CurrentCulture);
             LeechText = leeches > 0 ? Texts.LeechCount(leeches) : string.Empty;

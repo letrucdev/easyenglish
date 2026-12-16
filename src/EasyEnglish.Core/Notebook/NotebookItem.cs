@@ -25,4 +25,6 @@ public sealed class NotebookItem
     public List<ItemContext> Contexts { get; } = [];
 
     public ReviewCard? Card { get; set; }
+
+    public List<ReviewLog> ReviewLogs { get; } = [];
 }

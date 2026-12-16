@@ -35,6 +35,43 @@ public sealed class NotebookTransferTests : IDisposable
     }
 
     [TestMethod]
+    public async Task ImportAsync_ManyItems_RunsOneQuery()
+    {
+        NotebookService notebook = Notebook(source);
+        for (int i = 0; i < 20; i++)
+        {
+            await notebook.SaveAsync(new NotebookEntry(ItemKind.Word, $"word{i}", "nghĩa", null, new EntryContext($"Sentence {i}.", null, null)));
+        }
+
+        using MemoryStream file = new();
+        await new NotebookTransfer(source, clock).ExportAsync(file);
+        file.Position = 0;
+        target.QueryCount = 0;
+
+        ImportSummary summary = await new NotebookTransfer(target, clock).ImportAsync(file);
+
+        Assert.AreEqual(new ImportSummary(20, 0), summary);
+        // One query for the items to merge into, whatever the number of items (no N+1).
+        Assert.AreEqual(1, target.QueryCount);
+    }
+
+    [TestMethod]
+    public async Task ImportAsync_SameItemTwiceInTheFile_AddsItOnceAndMergesTheSecond()
+    {
+        NotebookService notebook = Notebook(source);
+        await notebook.SaveAsync(new NotebookEntry(ItemKind.Word, "echo", "tiếng vang", null, new EntryContext("An echo.", null, null)));
+        using MemoryStream single = new();
+        await new NotebookTransfer(source, clock).ExportAsync(single);
+        string json = Encoding.UTF8.GetString(single.ToArray());
+        string items = json[(json.IndexOf('[') + 1)..json.LastIndexOf(']')];
+        using MemoryStream twice = new(Encoding.UTF8.GetBytes(json.Replace(items, $"{items},{items}", StringComparison.Ordinal)));
+
+        ImportSummary summary = await new NotebookTransfer(target, clock).ImportAsync(twice);
+
+        Assert.AreEqual(new ImportSummary(1, 1), summary);
+    }
+
+    [TestMethod]
     public async Task ExportThenImport_IntoEmptyNotebook_KeepsItemsContextsCardsAndHistory()
     {
         NotebookService notebook = Notebook(source);

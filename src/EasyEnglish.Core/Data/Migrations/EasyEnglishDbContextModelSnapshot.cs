@@ -26,7 +26,7 @@ namespace EasyEnglish.Core.Data.Migrations
                     b.Property<long>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER")
-                        .HasDefaultValueSql("(CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))");
+                        .HasDefaultValueSql("(CAST(unixepoch('subsec') * 1000 AS INTEGER))");
 
                     b.Property<string>("Model")
                         .IsRequired()
@@ -67,7 +67,7 @@ namespace EasyEnglish.Core.Data.Migrations
                     b.Property<long>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER")
-                        .HasDefaultValueSql("(CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))");
+                        .HasDefaultValueSql("(CAST(unixepoch('subsec') * 1000 AS INTEGER))");
 
                     b.Property<long>("InputTokens")
                         .HasColumnType("INTEGER");
@@ -106,7 +106,7 @@ namespace EasyEnglish.Core.Data.Migrations
                     b.Property<long>("CapturedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER")
-                        .HasDefaultValueSql("(CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))");
+                        .HasDefaultValueSql("(CAST(unixepoch('subsec') * 1000 AS INTEGER))");
 
                     b.Property<long>("ItemId")
                         .HasColumnType("INTEGER");
@@ -140,7 +140,7 @@ namespace EasyEnglish.Core.Data.Migrations
                     b.Property<long>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER")
-                        .HasDefaultValueSql("(CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))");
+                        .HasDefaultValueSql("(CAST(unixepoch('subsec') * 1000 AS INTEGER))");
 
                     b.Property<string>("ExplanationJson")
                         .HasColumnType("TEXT");
@@ -187,26 +187,36 @@ namespace EasyEnglish.Core.Data.Migrations
                         .HasColumnType("REAL");
 
                     b.Property<long>("Due")
-                        .HasColumnType("INTEGER");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValueSql("(CAST(unixepoch('subsec') * 1000 AS INTEGER))");
 
                     b.Property<bool>("IsLeech")
-                        .HasColumnType("INTEGER");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
 
                     b.Property<int>("Lapses")
-                        .HasColumnType("INTEGER");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(0);
 
                     b.Property<long?>("LastReview")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Reps")
-                        .HasColumnType("INTEGER");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(0);
 
                     b.Property<double?>("Stability")
                         .HasColumnType("REAL");
 
                     b.Property<string>("State")
                         .IsRequired()
-                        .HasColumnType("TEXT");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("New");
 
                     b.Property<int?>("Step")
                         .HasColumnType("INTEGER");
@@ -242,7 +252,9 @@ namespace EasyEnglish.Core.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<long>("ReviewedAt")
-                        .HasColumnType("INTEGER");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValueSql("(CAST(unixepoch('subsec') * 1000 AS INTEGER))");
 
                     b.Property<int>("ScheduledDays")
                         .HasColumnType("INTEGER");
@@ -288,7 +300,7 @@ namespace EasyEnglish.Core.Data.Migrations
             modelBuilder.Entity("EasyEnglish.Core.Review.ReviewLog", b =>
                 {
                     b.HasOne("EasyEnglish.Core.Notebook.NotebookItem", null)
-                        .WithMany()
+                        .WithMany("ReviewLogs")
                         .HasForeignKey("ItemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -299,6 +311,8 @@ namespace EasyEnglish.Core.Data.Migrations
                     b.Navigation("Card");
 
                     b.Navigation("Contexts");
+
+                    b.Navigation("ReviewLogs");
                 });
 #pragma warning restore 612, 618
         }

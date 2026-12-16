@@ -18,7 +18,7 @@ public sealed class NotebookService(
 
     public async Task<ExistingItem?> FindAsync(ItemKind kind, string term, CancellationToken cancellationToken = default)
     {
-        string normalized = TermNormalizer.Normalize(term);
+        string normalized = NotebookLimits.TermKey(term);
         await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
         return await db.Items
             .Where(i => i.Kind == kind && i.NormalizedTerm == normalized)
@@ -35,7 +35,7 @@ public sealed class NotebookService(
     public async Task<SaveReceipt> SaveAsync(NotebookEntry entry, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(entry);
-        string normalized = TermNormalizer.Normalize(entry.Term);
+        string normalized = NotebookLimits.TermKey(entry.Term);
         DateTimeOffset now = clock.GetUtcNow();
 
         await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
@@ -70,9 +70,9 @@ public sealed class NotebookService(
         NotebookItem item = new()
         {
             Kind = entry.Kind,
-            Term = entry.Term.Trim(),
+            Term = NotebookLimits.Clip(entry.Term.Trim(), NotebookLimits.TermMaxLength),
             NormalizedTerm = normalized,
-            Meaning = entry.Meaning,
+            Meaning = NotebookLimits.Clip(entry.Meaning, NotebookLimits.MeaningMaxLength),
             ExplanationJson = entry.ExplanationJson,
             CreatedAt = now,
             Card = new ReviewCard(),
@@ -115,6 +115,12 @@ public sealed class NotebookService(
 
             await db.SaveChangesAsync(cancellationToken);
         }
+    }
+
+    public async Task<int> CountLeechesAsync(CancellationToken cancellationToken = default)
+    {
+        await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        return await db.Cards.CountAsync(c => c.IsLeech, cancellationToken);
     }
 
     // Newest first; the search matches the English term or the Vietnamese meaning.
@@ -162,7 +168,7 @@ public sealed class NotebookService(
         }
 
         MemoryHook? hook = MemoryHooks.Read(item.MemoryHookJson);
-        List<ItemContext> contexts = item.Contexts.OrderByDescending(c => c.CapturedAt).ThenByDescending(c => c.Id).ToList();
+        List<ItemContext> contexts = item.Contexts.NewestFirst().ToList();
         CardSnapshot card = item.Card?.Snapshot() ?? new CardSnapshot(CardMemory.New(item.CreatedAt), 0, 0, false);
         return new NotebookDetail(item.Id, item.Kind, item.Term, item.Meaning, item.CreatedAt, contexts, card, MemoryHooks.Latest(item), hook?.Examples ?? []);
     }
@@ -210,9 +216,9 @@ public sealed class NotebookService(
 
         return new ItemContext
         {
-            Sentence = context.Sentence.Trim(),
-            SurfaceForm = context.SurfaceForm,
-            SourceApp = context.SourceApp,
+            Sentence = NotebookLimits.Clip(context.Sentence.Trim(), NotebookLimits.SentenceMaxLength),
+            SurfaceForm = NotebookLimits.ClipOrNull(context.SurfaceForm, NotebookLimits.SurfaceFormMaxLength),
+            SourceApp = NotebookLimits.ClipOrNull(context.SourceApp, NotebookLimits.SourceAppMaxLength),
             CapturedAt = now,
         };
     }

@@ -162,7 +162,7 @@ public sealed class NotebookServiceTests : IDisposable
     {
         SaveReceipt receipt = await service.SaveAsync(Entry(ItemKind.Word, "resilient", "sentence"));
 
-        long stored = database.QueryScalar($"SELECT CreatedAt FROM Items WHERE Id = {receipt.ItemId}");
+        long stored = database.QueryScalar("SELECT CreatedAt FROM Items WHERE Id = $id", ("$id", receipt.ItemId));
 
         Assert.AreEqual(Start.ToUnixTimeMilliseconds(), stored);
     }

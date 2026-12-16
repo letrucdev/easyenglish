@@ -15,6 +15,7 @@ public sealed class NotebookTransfer(IDbContextFactory<EasyEnglishDbContext> con
 {
     public const int FormatVersion = 1;
     public const string Format = "easyenglish-notebook";
+    private const string NotAnExport = "The file is not an EasyEnglish notebook export.";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -52,12 +53,12 @@ public sealed class NotebookTransfer(IDbContextFactory<EasyEnglishDbContext> con
         }
         catch (JsonException exception)
         {
-            throw new InvalidDataException("The file is not an EasyEnglish notebook export.", exception);
+            throw new InvalidDataException(NotAnExport, exception);
         }
 
         if (file is null || file.Format != Format || file.Items is null)
         {
-            throw new InvalidDataException("The file is not an EasyEnglish notebook export.");
+            throw new InvalidDataException(NotAnExport);
         }
 
         if (file.Version > FormatVersion)
@@ -65,23 +66,24 @@ public sealed class NotebookTransfer(IDbContextFactory<EasyEnglishDbContext> con
             throw new InvalidDataException($"The file was written by a newer EasyEnglish (format {file.Version}).");
         }
 
+        List<ExportItem> valid = file.Items.Where(e => !string.IsNullOrWhiteSpace(e.Term) && Enum.IsDefined(e.Kind)).ToList();
+        List<string> keys = valid.Select(e => NotebookLimits.TermKey(e.Term)).Distinct().ToList();
+
         DateTimeOffset now = clock.GetUtcNow();
         await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
+        // One query for every item the file may merge into, and one save (one transaction) at the end.
+        Dictionary<(ItemKind Kind, string Key), NotebookItem> byKey = (await db.Items
+                .Include(i => i.Contexts)
+                .Where(i => keys.Contains(i.NormalizedTerm))
+                .ToListAsync(cancellationToken))
+            .ToDictionary(i => (i.Kind, i.NormalizedTerm));
         int added = 0;
         int merged = 0;
-        foreach (ExportItem exported in file.Items)
+        foreach (ExportItem exported in valid)
         {
-            if (string.IsNullOrWhiteSpace(exported.Term) || !Enum.IsDefined(exported.Kind))
-            {
-                continue;
-            }
-
-            string normalized = TermNormalizer.Normalize(exported.Term);
-            NotebookItem? existing = await db.Items
-                .Include(i => i.Contexts)
-                .SingleOrDefaultAsync(i => i.Kind == exported.Kind && i.NormalizedTerm == normalized, cancellationToken);
-            if (existing is not null)
+            string key = NotebookLimits.TermKey(exported.Term);
+            if (byKey.TryGetValue((exported.Kind, key), out NotebookItem? existing))
             {
                 HashSet<string> known = existing.Contexts.Select(c => c.Sentence).ToHashSet(StringComparer.Ordinal);
                 foreach (ExportContext context in exported.Contexts ?? [])
@@ -99,9 +101,9 @@ public sealed class NotebookTransfer(IDbContextFactory<EasyEnglishDbContext> con
             NotebookItem item = new()
             {
                 Kind = exported.Kind,
-                Term = Clip(exported.Term.Trim(), NotebookLimits.TermMaxLength),
-                NormalizedTerm = Clip(normalized, NotebookLimits.TermMaxLength),
-                Meaning = Clip(exported.Meaning ?? string.Empty, NotebookLimits.MeaningMaxLength),
+                Term = NotebookLimits.Clip(exported.Term.Trim(), NotebookLimits.TermMaxLength),
+                NormalizedTerm = key,
+                Meaning = NotebookLimits.Clip(exported.Meaning ?? string.Empty, NotebookLimits.MeaningMaxLength),
                 ExplanationJson = exported.ExplanationJson,
                 MemoryHookJson = exported.MemoryHookJson,
                 CreatedAt = exported.CreatedAt,
@@ -115,13 +117,10 @@ public sealed class NotebookTransfer(IDbContextFactory<EasyEnglishDbContext> con
                 }
             }
 
-            db.Items.Add(item);
-            await db.SaveChangesAsync(cancellationToken);
             foreach (ExportLog log in exported.Reviews ?? [])
             {
-                db.ReviewLogs.Add(new ReviewLog
+                item.ReviewLogs.Add(new ReviewLog
                 {
-                    ItemId = item.Id,
                     Rating = log.Rating,
                     QuestionType = log.QuestionType,
                     ReviewedAt = log.ReviewedAt,
@@ -131,11 +130,12 @@ public sealed class NotebookTransfer(IDbContextFactory<EasyEnglishDbContext> con
                 });
             }
 
+            db.Items.Add(item);
+            byKey[(item.Kind, key)] = item;
             added++;
         }
 
         await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
         return new ImportSummary(added, merged);
     }
 
@@ -152,9 +152,9 @@ public sealed class NotebookTransfer(IDbContextFactory<EasyEnglishDbContext> con
 
     private static ItemContext ToContext(ExportContext context) => new()
     {
-        Sentence = Clip(context.Sentence.Trim(), NotebookLimits.SentenceMaxLength),
-        SurfaceForm = context.SurfaceForm is null ? null : Clip(context.SurfaceForm, NotebookLimits.SurfaceFormMaxLength),
-        SourceApp = context.SourceApp is null ? null : Clip(context.SourceApp, NotebookLimits.SourceAppMaxLength),
+        Sentence = NotebookLimits.Clip(context.Sentence.Trim(), NotebookLimits.SentenceMaxLength),
+        SurfaceForm = NotebookLimits.ClipOrNull(context.SurfaceForm, NotebookLimits.SurfaceFormMaxLength),
+        SourceApp = NotebookLimits.ClipOrNull(context.SourceApp, NotebookLimits.SourceAppMaxLength),
         CapturedAt = context.CapturedAt,
     };
 
@@ -173,8 +173,6 @@ public sealed class NotebookTransfer(IDbContextFactory<EasyEnglishDbContext> con
         card.IsLeech = exported.IsLeech;
         return card;
     }
-
-    private static string Clip(string text, int maxLength) => text.Length <= maxLength ? text : text[..maxLength];
 
     private sealed record ExportFile(string Format, int Version, DateTimeOffset ExportedAt, List<ExportItem>? Items);
 

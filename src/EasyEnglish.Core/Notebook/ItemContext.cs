@@ -14,3 +14,9 @@ public sealed class ItemContext
 
     public DateTimeOffset CapturedAt { get; set; }
 }
+public static class ItemContexts
+{
+    // The sentence the learner met most recently comes first (questions, the notebook detail).
+    public static IOrderedEnumerable<ItemContext> NewestFirst(this IEnumerable<ItemContext> contexts) =>
+        contexts.OrderByDescending(c => c.CapturedAt).ThenByDescending(c => c.Id);
+}
