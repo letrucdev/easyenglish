@@ -46,16 +46,8 @@ public sealed class ReviewService(
     // Due cards first (most overdue first), then new items in the order they were saved, up to the daily limit.
     public async Task<IReadOnlyList<ReviewQuestion>> BuildQueueAsync(CancellationToken cancellationToken = default)
     {
-        DateTimeOffset now = clock.GetUtcNow();
         await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
-        List<NotebookItem> due = await db.Items
-            .AsNoTracking()
-            .Include(i => i.Card)
-            .Include(i => i.Contexts)
-            .Where(i => i.Card!.State != CardState.New && i.Card.Due <= now)
-            .OrderBy(i => i.Card!.Due)
-            .AsSplitQuery()
-            .ToListAsync(cancellationToken);
+        List<NotebookItem> due = await DueItems(db).ToListAsync(cancellationToken);
 
         int newAllowed = await RemainingNewTodayAsync(db, cancellationToken);
         List<NotebookItem> fresh = newAllowed == 0 ? [] : await db.Items
@@ -70,6 +62,34 @@ public sealed class ReviewService(
             .ToListAsync(cancellationToken);
 
         return due.Concat(fresh).Select(ToQuestion).ToList();
+    }
+
+    // D66: notifications ask due reviews only, most overdue first; new items are first shown in the app.
+    public async Task<IReadOnlyList<ReviewQuestion>> GetDueQuestionsAsync(int max, CancellationToken cancellationToken = default)
+    {
+        await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        List<NotebookItem> due = await DueItems(db).Take(max).ToListAsync(cancellationToken);
+        return due.Select(ToQuestion).ToList();
+    }
+
+    // The question of one item as it stands now, or null when the item was deleted.
+    public async Task<ReviewQuestion?> GetQuestionAsync(long itemId, CancellationToken cancellationToken = default)
+    {
+        await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        NotebookItem? item = await db.Items
+            .AsNoTracking()
+            .Include(i => i.Card)
+            .Include(i => i.Contexts)
+            .AsSplitQuery()
+            .SingleOrDefaultAsync(i => i.Id == itemId, cancellationToken);
+        return item?.Card is null ? null : ToQuestion(item);
+    }
+
+    // D64: a reminder answered in the app or in a notification is not repeated.
+    public async Task<bool> HasReviewedSinceAsync(DateTimeOffset since, CancellationToken cancellationToken = default)
+    {
+        await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        return await db.ReviewLogs.AnyAsync(l => l.ReviewedAt >= since && l.QuestionType != QuestionType.Lookup, cancellationToken);
     }
 
     public async Task<AnswerResult> AnswerAsync(long itemId, ReviewRating rating, QuestionType questionType, CancellationToken cancellationToken = default)
@@ -106,6 +126,18 @@ public sealed class ReviewService(
     }
 
     internal ReviewScheduler Scheduler() => new(options.Current.Clamp().DesiredRetention, EnableFuzzing);
+
+    private IQueryable<NotebookItem> DueItems(EasyEnglishDbContext db)
+    {
+        DateTimeOffset now = clock.GetUtcNow();
+        return db.Items
+            .AsNoTracking()
+            .Include(i => i.Card)
+            .Include(i => i.Contexts)
+            .Where(i => i.Card!.State != CardState.New && i.Card.Due <= now)
+            .OrderBy(i => i.Card!.Due)
+            .AsSplitQuery();
+    }
 
     private static ReviewQuestion ToQuestion(NotebookItem item) =>
         QuestionPicker.Build(item, item.Card!, MemoryHooks.Latest(item));

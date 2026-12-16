@@ -14,6 +14,7 @@ public sealed class ReviewServiceTests : IDisposable
     private static readonly DateTimeOffset Start = new(2026, 12, 2, 8, 30, 0, TimeSpan.Zero);
     private static readonly string[] FirstThreeSaved = ["word0", "word1", "word2"];
     private static readonly string[] DueThenNew = ["early", "late", "fresh"];
+    private static readonly string[] FirstTwoDue = ["first", "second"];
 
     private SqliteTestDatabase database = null!;
     private FakeTimeProvider clock = null!;
@@ -92,6 +93,55 @@ public sealed class ReviewServiceTests : IDisposable
 
         CollectionAssert.AreEqual(DueThenNew, queue.Select(q => q.Term).ToArray());
         Assert.AreEqual(new ReviewCounts(2, 1), await service.GetCountsAsync());
+    }
+
+    [TestMethod]
+    public async Task GetDueQuestionsAsync_DueAndNewItems_ReturnsDueOnlyMostOverdueFirstUpToMax()
+    {
+        long first = await SaveAsync("first");
+        long second = await SaveAsync("second");
+        long third = await SaveAsync("third");
+        await SaveAsync("fresh");
+        ReviewService service = Service(newPerDay: 15);
+        foreach (long id in new[] { first, second, third })
+        {
+            await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning);
+            clock.Advance(TimeSpan.FromMinutes(1));
+        }
+
+        clock.Advance(TimeSpan.FromDays(60));
+        IReadOnlyList<ReviewQuestion> questions = await service.GetDueQuestionsAsync(max: 2);
+
+        CollectionAssert.AreEqual(FirstTwoDue, questions.Select(q => q.Term).ToArray());
+    }
+
+    [TestMethod]
+    public async Task HasReviewedSinceAsync_OnlyALookupSince_ReturnsFalse()
+    {
+        long id = await SaveAsync("looked");
+        ReviewService service = Service(newPerDay: 15);
+        await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning);
+        DateTimeOffset reminder = clock.GetUtcNow().AddMinutes(1);
+        clock.Advance(TimeSpan.FromDays(30));
+
+        // Saving the learned item again records a Lookup lapse (D11), which is not a review.
+        await SaveAsync("looked");
+
+        Assert.IsFalse(await service.HasReviewedSinceAsync(reminder));
+        await service.AnswerAsync(id, ReviewRating.Good, QuestionType.Meaning);
+        Assert.IsTrue(await service.HasReviewedSinceAsync(reminder));
+    }
+
+    [TestMethod]
+    public async Task GetQuestionAsync_DeletedItem_ReturnsNull()
+    {
+        long id = await SaveAsync("gone");
+        ReviewService service = Service(newPerDay: 15);
+        Assert.AreEqual("gone", (await service.GetQuestionAsync(id))!.Term);
+
+        await notebook.DeleteAsync(id);
+
+        Assert.IsNull(await service.GetQuestionAsync(id));
     }
 
     [TestMethod]
