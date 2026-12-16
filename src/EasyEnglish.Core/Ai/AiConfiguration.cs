@@ -1,6 +1,29 @@
 namespace EasyEnglish.Core.Ai;
 
-public sealed record ProviderConfig(AiProvider Provider, string Model, Uri? Endpoint = null);
+// Id is the provider row's stable id; its API key is stored under it (D70).
+public sealed record ProviderConfig(string Id, AiProvider Provider, string Model, Uri? Endpoint = null)
+{
+    private const char TagSeparator = ':';
+    private const string CloudTag = "cloud";
+    private const string CloudTagSuffix = "-cloud";
+
+    // D71: private text may only reach an Ollama server on this machine running a model on this machine.
+    public bool KeepsTextOnDevice =>
+        Provider.IsSelfHosted() && (Endpoint is null || Endpoint.IsLoopback) && !IsOllamaCloudModel(Model);
+
+    // Ollama cloud models carry the "cloud" tag and run on ollama.com: https://docs.ollama.com/cloud/models.md
+    private static bool IsOllamaCloudModel(string model)
+    {
+        int separator = model.LastIndexOf(TagSeparator);
+        if (separator < 0)
+        {
+            return false;
+        }
+
+        string tag = model[(separator + 1)..];
+        return tag.Equals(CloudTag, StringComparison.OrdinalIgnoreCase) || tag.EndsWith(CloudTagSuffix, StringComparison.OrdinalIgnoreCase);
+    }
+}
 
 // Providers are tried in order; the first is the default. Prices are keyed by model id.
 public sealed record AiConfiguration(
@@ -16,5 +39,5 @@ public interface IAiConfigurationSource
 
 public interface IApiKeyStore
 {
-    string? GetKey(AiProvider provider);
+    string? GetKey(string providerId, AiProvider provider);
 }

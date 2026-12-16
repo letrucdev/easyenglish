@@ -74,7 +74,8 @@ public sealed class PopupCoordinator(
         {
             SelectionAction.Translate => OpenAsync(selection, autoSave: false),
             SelectionAction.QuickSave => OpenAsync(selection, autoSave: true),
-            _ => SpeakAsync(selection),
+            SelectionAction.Speak => SpeakAsync(selection),
+            _ => throw new ArgumentOutOfRangeException(nameof(action), action, null),
         };
     }
 
@@ -97,7 +98,7 @@ public sealed class PopupCoordinator(
         string? context = classified.Kind is SelectionKind.Word or SelectionKind.Phrase
             ? ContextFinder.SentenceContaining(selection.Paragraph, classified.Text)
             : null;
-        bool privateSource = selection.ProcessName is not null && AppRules.Matches(settings.Current.PrivateApps, selection.ProcessName);
+        bool privateSource = AppRules.IsPrivate(selection.ProcessName, settings.Current);
         PopupRequest request = new(classified.Text, context, selection.Point, selection.ProcessName, privateSource, autoSave);
         await popup.ShowAsync(request, classified);
     }
@@ -111,7 +112,7 @@ public sealed class PopupCoordinator(
         }
 
         button?.ShowBusy(selection.Point);
-        return await ClipboardSelectionReader.CopySelectionAsync(selection.ProcessName, CancellationToken.None);
+        return await ClipboardSelectionReader.CopySelectionAsync(selection, settings.Current, CancellationToken.None);
     }
 
     private async Task SpeakAsync(CapturedSelection selection)

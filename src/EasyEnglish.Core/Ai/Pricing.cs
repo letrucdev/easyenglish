@@ -14,10 +14,10 @@ public static class Pricing
     // Other providers' prices are entered by the user in Settings.
     public static IReadOnlyDictionary<string, ModelPrice> Defaults { get; } = new Dictionary<string, ModelPrice>(StringComparer.Ordinal)
     {
-        ["claude-opus-5-5"] = new(Input: 4_000_000, Output: 20_000_000, CacheRead: 200_000, CacheWrite: 5_000_000),
-        ["claude-sonnet-5-5"] = new(Input: 2_000_000, Output: 10_000_000, CacheRead: 100_000, CacheWrite: 2_500_000),
-        ["claude-haiku-5-5"] = new(Input: 100_000, Output: 500_000, CacheRead: 10_000, CacheWrite: 125_000),
-        ["claude-fable-5-2"] = new(Input: 8_000_000, Output: 40_000_000, CacheRead: 200_000, CacheWrite: 10_000_000),
+        [ClaudeModelIds.Opus] = new(Input: 4_000_000, Output: 20_000_000, CacheRead: 200_000, CacheWrite: 5_000_000),
+        [ClaudeModelIds.Sonnet] = new(Input: 2_000_000, Output: 10_000_000, CacheRead: 100_000, CacheWrite: 2_500_000),
+        [ClaudeModelIds.Haiku] = new(Input: 100_000, Output: 500_000, CacheRead: 10_000, CacheWrite: 125_000),
+        [ClaudeModelIds.Fable] = new(Input: 8_000_000, Output: 40_000_000, CacheRead: 200_000, CacheWrite: 10_000_000),
     };
 
     public static long CostMicroUsd(UsageCounts usage, ModelPrice price)

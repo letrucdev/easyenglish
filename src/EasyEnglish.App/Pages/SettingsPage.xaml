@@ -147,7 +147,7 @@
                                     <controls:ApiKeyField Row="{x:Bind}" />
                                 </toolkit:SettingsCard>
                                 <toolkit:SettingsCard x:Uid="EndpointCard" Visibility="{x:Bind infra:Ui.Show(AcceptsEndpoint), Mode=OneWay}">
-                                    <TextBox x:Uid="EndpointInput" Width="320" Text="{x:Bind Endpoint, Mode=TwoWay}" />
+                                    <TextBox x:Uid="EndpointInput" Width="320" Text="{x:Bind Endpoint, Mode=TwoWay}" Description="{x:Bind EndpointError, Mode=OneWay}" />
                                 </toolkit:SettingsCard>
                             </toolkit:SettingsExpander.Items>
                         </toolkit:SettingsExpander>

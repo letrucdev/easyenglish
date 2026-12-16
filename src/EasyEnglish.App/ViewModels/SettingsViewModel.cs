@@ -22,15 +22,17 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly AnalysisService analysis;
     private readonly IChatClientFactory clients;
     private readonly IModelCatalog catalog;
+    private readonly DpapiKeyStore keys;
     private readonly NotebookTransfer transfer;
     private bool loading;
 
-    public SettingsViewModel(SettingsStore settings, AnalysisService analysis, IChatClientFactory clients, IModelCatalog catalog, DictionaryService dictionary, NotebookTransfer transfer)
+    public SettingsViewModel(SettingsStore settings, AnalysisService analysis, IChatClientFactory clients, IModelCatalog catalog, DpapiKeyStore keys, DictionaryService dictionary, NotebookTransfer transfer)
     {
         this.settings = settings;
         this.analysis = analysis;
         this.clients = clients;
         this.catalog = catalog;
+        this.keys = keys;
         this.transfer = transfer;
         DictionaryStatus = Texts.Get(dictionary.IsAvailable ? "DictionaryInstalled" : "DictionaryMissing");
         loading = true;
@@ -49,7 +51,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         MonthlyLimitUsd = current.MonthlyLimitMicroUsd is long limit ? limit / (double)Pricing.MicroUsdPerUsd : double.NaN;
         foreach (ProviderSetting provider in current.Providers)
         {
-            ProviderRowViewModel row = new(provider, catalog);
+            ProviderRowViewModel row = new(provider, catalog, keys);
             row.IsExpanded = row.NeedsKey && !row.HasStoredKey;
             Track(row);
             Providers.Add(row);
@@ -210,7 +212,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public async Task LoadAsync()
     {
         IsLoadingSpend = true;
-        long spent = await analysis.GetMonthlySpendMicroUsdAsync();
+        MonthlySpend spent = await analysis.GetMonthlySpendAsync();
         IsLoadingSpend = false;
         SpendText = settings.Current.MonthlyLimitMicroUsd is long limit ? Texts.SpendWithLimit(spent, limit) : Texts.SpendValue(spent);
         StartupTask task = await StartupTask.GetAsync(StartupTaskId);
@@ -223,7 +225,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private void AddProvider()
     {
-        ProviderRowViewModel row = new(new ProviderSetting { Provider = AiProvider.Anthropic, Model = ProviderRowViewModel.DefaultClaudeModel }, catalog) { IsExpanded = true };
+        ProviderRowViewModel row = ProviderRowViewModel.CreateDefault(catalog, keys);
+        row.IsExpanded = true;
         Track(row);
         Providers.Add(row);
         PersistProviders();
@@ -233,6 +236,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private void RemoveProvider(ProviderRowViewModel row)
     {
         row.PropertyChanged -= OnProviderRowChanged;
+        row.ForgetKeys();
         Providers.Remove(row);
         PersistProviders();
     }

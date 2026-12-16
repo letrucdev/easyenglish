@@ -8,16 +8,19 @@ public static class ForegroundApp
 {
     private const int MaxPathLength = 1024;
 
-    public static unsafe string? ProcessName()
+    public static nint Window() => PInvoke.GetForegroundWindow();
+
+    public static bool IsInFront(nint window) => window != 0 && PInvoke.GetForegroundWindow() == (HWND)window;
+
+    public static unsafe string? ProcessName(nint window)
     {
-        HWND window = PInvoke.GetForegroundWindow();
-        if (window.IsNull)
+        if (window == 0)
         {
             return null;
         }
 
         uint processId;
-        _ = PInvoke.GetWindowThreadProcessId(window, &processId);
+        _ = PInvoke.GetWindowThreadProcessId((HWND)window, &processId);
         string? path = processId == 0 ? null : ImagePath(processId);
         return path is null ? null : Path.GetFileNameWithoutExtension(path);
     }

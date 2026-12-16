@@ -1,0 +1,45 @@
+using EasyEnglish.Core.Ai;
+
+namespace EasyEnglish.Core.Tests.Ai;
+
+[TestClass]
+public sealed class ProviderEndpointTests
+{
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [DataRow("   ")]
+    public void Parse_Empty_IsNone(string? text)
+    {
+        Assert.AreEqual(EndpointCheck.None, ProviderEndpoint.Parse(text, out Uri? endpoint));
+        Assert.IsNull(endpoint);
+    }
+
+    [TestMethod]
+    [DataRow("https://api.groq.com/openai/v1")]
+    [DataRow(" https://openrouter.ai/api/v1 ")]
+    [DataRow("http://localhost:1234/v1")]
+    [DataRow("http://127.0.0.1:11434")]
+    public void Parse_HttpsOrLocalHttp_IsValid(string text)
+    {
+        Assert.AreEqual(EndpointCheck.Valid, ProviderEndpoint.Parse(text, out Uri? endpoint));
+        Assert.IsNotNull(endpoint);
+    }
+
+    [TestMethod]
+    public void Parse_HttpToAnotherMachine_NeedsHttps()
+    {
+        Assert.AreEqual(EndpointCheck.NeedsHttps, ProviderEndpoint.Parse("http://192.168.1.20:11434", out Uri? endpoint));
+        Assert.IsNull(endpoint);
+    }
+
+    [TestMethod]
+    [DataRow("api.openai.com")]
+    [DataRow("htps//typo")]
+    [DataRow("ftp://example.com")]
+    public void Parse_NotAWebAddress_IsInvalid(string text)
+    {
+        Assert.AreEqual(EndpointCheck.Invalid, ProviderEndpoint.Parse(text, out Uri? endpoint));
+        Assert.IsNull(endpoint);
+    }
+}

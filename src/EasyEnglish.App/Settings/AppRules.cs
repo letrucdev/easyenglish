@@ -23,12 +23,27 @@ public static class AppRules
         "Slack", "Discord", "Notion", "Obsidian", "Figma", "Postman", "Signal", "WhatsApp", "Zalo",
     };
 
+    public const string ExeSuffix = ".exe";
+
     public static string Normalize(string processName) =>
-        processName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? processName[..^4] : processName;
+        processName.EndsWith(ExeSuffix, StringComparison.OrdinalIgnoreCase) ? processName[..^ExeSuffix.Length] : processName;
 
     public static bool Matches(IEnumerable<string> list, string processName)
     {
         string name = Normalize(processName);
         return list.Any(entry => string.Equals(Normalize(entry), name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public static bool IsExcluded(string processName, AppSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return Matches(AlwaysExcluded, processName) || Matches(settings.ExcludedApps, processName);
+    }
+
+    // D15, D71: an app is private when listed, and also when its name could not be read.
+    public static bool IsPrivate(string? processName, AppSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return processName is null || Matches(settings.PrivateApps, processName);
     }
 }

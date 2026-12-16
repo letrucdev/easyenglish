@@ -105,7 +105,8 @@ public partial class App : Application
         services.AddDbContextFactory<EasyEnglishDbContext>(options => options.UseSqlite($"Data Source={AppPaths.DatabaseFile}"));
 
         services.AddSingleton<SettingsStore>();
-        services.AddSingleton<IApiKeyStore, DpapiKeyStore>();
+        services.AddSingleton(new DpapiKeyStore(AppPaths.KeysFolder));
+        services.AddSingleton<IApiKeyStore>(provider => provider.GetRequiredService<DpapiKeyStore>());
         services.AddSingleton<IAiConfigurationSource, AiConfigurationSource>();
         services.AddSingleton<IChatClientFactory, SdkChatClientFactory>();
         services.AddSingleton<AnalysisService>();

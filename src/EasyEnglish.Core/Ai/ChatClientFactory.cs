@@ -46,7 +46,7 @@ public sealed class SdkChatClientFactory(IApiKeyStore keys) : IChatClientFactory
     public async Task<bool> IsReachableAsync(ProviderConfig config, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(config);
-        if (config.Provider != AiProvider.Ollama)
+        if (!config.Provider.IsSelfHosted())
         {
             return true;
         }
@@ -78,7 +78,7 @@ public sealed class SdkChatClientFactory(IApiKeyStore keys) : IChatClientFactory
 
     private ProviderClient BuildAnthropic(ProviderConfig config)
     {
-        AnthropicClient anthropic = new() { ApiKey = keys.GetKey(AiProvider.Anthropic) };
+        AnthropicClient anthropic = new() { ApiKey = keys.GetKey(config.Id, config.Provider) };
         IChatClient client = anthropic.Beta.AsIChatClient(config.Model, MaxOutputTokens);
         ChatOptions options = new()
         {
@@ -106,14 +106,14 @@ public sealed class SdkChatClientFactory(IApiKeyStore keys) : IChatClientFactory
             clientOptions.Endpoint = config.Endpoint;
         }
 
-        string key = keys.GetKey(AiProvider.OpenAiCompatible) ?? NoKeyPlaceholder;
+        string key = keys.GetKey(config.Id, config.Provider) ?? NoKeyPlaceholder;
         IChatClient client = new OpenAI.Chat.ChatClient(config.Model, new ApiKeyCredential(key), clientOptions).AsIChatClient();
         return new ProviderClient(client, PlainOptions(config), PlainSystemMessage());
     }
 
     private ProviderClient BuildGemini(ProviderConfig config)
     {
-        IChatClient client = new Google.GenAI.Client(apiKey: keys.GetKey(AiProvider.Gemini)).AsIChatClient(config.Model);
+        IChatClient client = new Google.GenAI.Client(apiKey: keys.GetKey(config.Id, config.Provider)).AsIChatClient(config.Model);
         return new ProviderClient(client, PlainOptions(config), PlainSystemMessage());
     }
 

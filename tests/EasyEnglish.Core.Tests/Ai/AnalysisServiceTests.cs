@@ -15,9 +15,9 @@ public sealed class AnalysisServiceTests : IDisposable
     private const string TranslationJson = """{"translation":"Xin chào thế giới."}""";
     private const string OpusModel = "claude-opus-5-5";
 
-    private static readonly ProviderConfig Claude = new(AiProvider.Anthropic, OpusModel);
-    private static readonly ProviderConfig LocalOllama = new(AiProvider.Ollama, "llama3.1");
-    private static readonly ProviderConfig Gemini = new(AiProvider.Gemini, "gemini-model");
+    private static readonly ProviderConfig Claude = new("claude-row", AiProvider.Anthropic, OpusModel);
+    private static readonly ProviderConfig LocalOllama = new("ollama-row", AiProvider.Ollama, "llama3.1");
+    private static readonly ProviderConfig Gemini = new("gemini-row", AiProvider.Gemini, "gemini-model");
     private static readonly LearnerProfile Profile = new(CefrLevel.B1, LearningGoals.Conversation);
     private static readonly AnalysisOptions Normal = new(ExplanationDepth.Standard, PrivateSource: false);
     private static readonly AnalysisOptions Private = new(ExplanationDepth.Standard, PrivateSource: true);
@@ -212,7 +212,7 @@ public sealed class AnalysisServiceTests : IDisposable
         AnalysisResult<ParagraphTranslation> result = await service.TranslateParagraphAsync("Hello world.", Normal);
 
         Assert.AreEqual(AnalysisStatus.Success, result.Status);
-        Assert.AreEqual(0, await service.GetMonthlySpendMicroUsdAsync());
+        Assert.AreEqual(0, (await service.GetMonthlySpendAsync()).MicroUsd);
     }
 
     [TestMethod]
@@ -233,6 +233,90 @@ public sealed class AnalysisServiceTests : IDisposable
         Assert.AreEqual(SegmentRole.Subject, analysis.Structure.Segments[1].Role);
         Assert.AreEqual("Had I known", Assert.ContainsSingle(analysis.Grammar).AlternativeForm);
         Assert.AreEqual("had known", Assert.ContainsSingle(analysis.Tenses).VerbPhrase);
+    }
+
+    [TestMethod]
+    public async Task TranslateParagraphAsync_PrivateSourceWithRemoteOllama_NeverCallsIt()
+    {
+        configuration.Value = Config([LocalOllama with { Endpoint = new Uri("http://192.168.1.20:11434") }], limit: null);
+        FakeChatClient ollama = FakeChatClient.Returning(TranslationJson);
+        factory.Clients[AiProvider.Ollama] = ollama;
+
+        AnalysisResult<ParagraphTranslation> result = await service.TranslateParagraphAsync("Hello world.", Private);
+
+        Assert.AreEqual(AnalysisStatus.PrivateNeedsOllama, result.Status);
+        Assert.AreEqual(0, ollama.Calls);
+    }
+
+    [TestMethod]
+    public async Task TranslateParagraphAsync_MonthlyLimitReachedWithUnpricedModel_ReportsBudgetExceeded()
+    {
+        configuration.Value = Config([Gemini], limit: 10_000);
+        await SeedUsageAsync(costMicroUsd: 10_000, at: clock.GetUtcNow());
+        FakeChatClient gemini = FakeChatClient.Returning(TranslationJson);
+        factory.Clients[AiProvider.Gemini] = gemini;
+
+        AnalysisResult<ParagraphTranslation> result = await service.TranslateParagraphAsync("Hello world.", Normal);
+
+        Assert.AreEqual(AnalysisStatus.BudgetExceeded, result.Status);
+        Assert.AreEqual(0, gemini.Calls);
+    }
+
+    [TestMethod]
+    public async Task GetMonthlySpendAsync_CallToUnpricedModel_SaysPricesAreMissing()
+    {
+        configuration.Value = Config([Gemini], limit: null);
+        factory.Clients[AiProvider.Gemini] = FakeChatClient.Returning(TranslationJson, inputTokens: 100, outputTokens: 100);
+
+        await service.TranslateParagraphAsync("Hello world.", Normal);
+
+        MonthlySpend spend = await service.GetMonthlySpendAsync();
+        Assert.AreEqual(0, spend.MicroUsd);
+        Assert.IsTrue(spend.IncludesUnknownPrices);
+    }
+
+    [TestMethod]
+    public async Task TranslateParagraphAsync_SameResultCachedMeanwhile_KeepsAnswerAndCallsNoOtherProvider()
+    {
+        string key = AnalysisService.CacheKey(AnalysisTask.TranslateParagraph, Claude, Profile, ExplanationDepth.Standard, "Hello world.", null);
+        FakeChatClient ollama = FakeChatClient.Returning(TranslationJson);
+        factory.Clients[AiProvider.Ollama] = ollama;
+        factory.Clients[AiProvider.Anthropic] = new FakeChatClient((_, _) =>
+        {
+            // A parallel request for the same text stores its result while this one waits for the provider.
+            using EasyEnglishDbContext db = database.CreateDbContext();
+            db.AiResults.Add(new AiResult { CacheKey = key, Model = OpusModel, ResultJson = TranslationJson, CreatedAt = clock.GetUtcNow() });
+            db.SaveChanges();
+            return new Microsoft.Extensions.AI.ChatResponse(new Microsoft.Extensions.AI.ChatMessage(Microsoft.Extensions.AI.ChatRole.Assistant, TranslationJson));
+        });
+
+        AnalysisResult<ParagraphTranslation> result = await service.TranslateParagraphAsync("Hello world.", Normal);
+
+        Assert.AreEqual(AnalysisStatus.Success, result.Status);
+        Assert.AreEqual(Claude, result.Provider);
+        Assert.AreEqual(0, ollama.Calls);
+        await using EasyEnglishDbContext check = database.CreateDbContext();
+        Assert.AreEqual(1, await check.AiUsage.CountAsync());
+    }
+
+    [TestMethod]
+    public async Task TranslateParagraphAsync_UnreadableCachedResult_AsksProviderAgain()
+    {
+        string key = AnalysisService.CacheKey(AnalysisTask.TranslateParagraph, Claude, Profile, ExplanationDepth.Standard, "Hello world.", null);
+        await using (EasyEnglishDbContext db = database.CreateDbContext())
+        {
+            db.AiResults.Add(new AiResult { CacheKey = key, Model = OpusModel, ResultJson = "{broken", CreatedAt = clock.GetUtcNow() });
+            await db.SaveChangesAsync();
+        }
+
+        FakeChatClient claude = FakeChatClient.Returning(TranslationJson);
+        factory.Clients[AiProvider.Anthropic] = claude;
+
+        AnalysisResult<ParagraphTranslation> result = await service.TranslateParagraphAsync("Hello world.", Normal);
+
+        Assert.AreEqual(AnalysisStatus.Success, result.Status);
+        Assert.AreEqual(1, claude.Calls);
+        Assert.IsFalse(result.FromCache);
     }
 
     [TestMethod]

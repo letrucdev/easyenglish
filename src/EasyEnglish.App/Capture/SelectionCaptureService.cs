@@ -12,8 +12,9 @@ public enum CaptureOrigin
     Hotkey,
 }
 
-// Text is null when UI Automation could not read the selection; the clipboard fallback can still run on demand.
-public sealed record CapturedSelection(CaptureOrigin Origin, string? Text, string? Paragraph, ScreenPoint Point, string? ProcessName);
+// Text is null when UI Automation could not read the selection; the clipboard fallback can still run on demand, but
+// only while Window is still in front.
+public sealed record CapturedSelection(CaptureOrigin Origin, string? Text, string? Paragraph, ScreenPoint Point, string? ProcessName, nint Window);
 
 public sealed partial class SelectionCaptureService(
     NativeInputThread input,
@@ -89,7 +90,7 @@ public sealed partial class SelectionCaptureService(
             case NativeInputKind.Gesture when !IsPaused && settings.Current.Trigger != TriggerMode.HotkeyOnly:
                 await CaptureAsync(CaptureOrigin.Gesture, item, item.Gesture == SelectionGesture.MultiClick ? MultiClickSettle : DragSettle, cancellationToken);
                 break;
-            case NativeInputKind.Hotkey:
+            case NativeInputKind.Hotkey when !IsPaused:
                 await CaptureAsync(CaptureOrigin.Hotkey, item, TimeSpan.Zero, cancellationToken);
                 break;
         }
@@ -103,20 +104,23 @@ public sealed partial class SelectionCaptureService(
         CancellationToken token = pending.Token;
 
         await Task.Delay(settle, token);
-        string? process = ForegroundApp.ProcessName();
-        if (process is not null && IsExcluded(process))
+        nint window = ForegroundApp.Window();
+        string? process = ForegroundApp.ProcessName(window);
+        if (process is not null && AppRules.IsExcluded(process, settings.Current))
         {
             return;
         }
 
-        SelectionRead? read = await uia.ReadAsync(token);
+        UiaReadResult read = await uia.ReadAsync(token);
         token.ThrowIfCancellationRequested();
-        CapturedSelection selection = new(origin, read?.Text, read?.Paragraph, item.Point, process);
+        if (read.InPasswordField)
+        {
+            return;
+        }
+
+        CapturedSelection selection = new(origin, read.Selection?.Text, read.Selection?.Paragraph, item.Point, process, window);
         Post(() => SelectionCaptured?.Invoke(this, selection));
     }
-
-    private bool IsExcluded(string process) =>
-        AppRules.Matches(AppRules.AlwaysExcluded, process) || AppRules.Matches(settings.Current.ExcludedApps, process);
 
     private void Post(Action action) => dispatcher?.TryEnqueue(() => action());
 

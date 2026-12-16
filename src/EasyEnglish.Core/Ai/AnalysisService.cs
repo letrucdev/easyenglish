@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using EasyEnglish.Core.Ai.Analysis;
 using EasyEnglish.Core.Data;
 using EasyEnglish.Core.Notebook;
+using EasyEnglish.Core.Reminders;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
@@ -25,6 +26,9 @@ public enum AnalysisStatus
 
 public sealed record AnalysisOptions(ExplanationDepth Depth, bool PrivateSource);
 
+// IncludesUnknownPrices: some paid calls this month used a model with no known price, so they count as 0 (D72).
+public sealed record MonthlySpend(long MicroUsd, bool IncludesUnknownPrices);
+
 public sealed record AnalysisResult<T>(AnalysisStatus Status, T? Value, ProviderConfig? Provider, bool FromCache)
     where T : class;
 
@@ -42,6 +46,10 @@ public sealed partial class AnalysisService(
     ILogger<AnalysisService> logger)
 {
     private const int ParseAttempts = 2;
+    private const char CacheKeySeparator = '\u001F';
+
+    // Key the Anthropic adapter uses in UsageDetails.AdditionalCounts for prompt-cache writes.
+    private const string CacheCreationCount = "CacheCreationInputTokens";
 
     public static JsonSerializerOptions SerializerOptions { get; } = CreateSerializerOptions();
 
@@ -55,19 +63,17 @@ public sealed partial class AnalysisService(
         RunAsync<ParagraphTranslation>(AnalysisTask.TranslateParagraph, text, null, options, cancellationToken);
 
     // Decision D22: an often-forgotten item gets a hook from a new angle; the previous hook is passed as context.
-    public Task<AnalysisResult<MemoryHook>> CreateMemoryHookAsync(string term, string meaning, string? previousHook, AnalysisOptions options, CancellationToken cancellationToken = default)
-    {
-        string context = string.IsNullOrWhiteSpace(previousHook)
-            ? $"Meaning: {meaning}"
-            : $"Meaning: {meaning}\nPrevious hook: {previousHook}";
-        return RunAsync<MemoryHook>(AnalysisTask.MemoryHook, term, context, options, cancellationToken);
-    }
+    public Task<AnalysisResult<MemoryHook>> CreateMemoryHookAsync(string term, string meaning, string? previousHook, AnalysisOptions options, CancellationToken cancellationToken = default) =>
+        RunAsync<MemoryHook>(AnalysisTask.MemoryHook, term, Prompts.MemoryHookContext(meaning, previousHook), options, cancellationToken);
 
-    public async Task<long> GetMonthlySpendMicroUsdAsync(CancellationToken cancellationToken = default)
+    public async Task<MonthlySpend> GetMonthlySpendAsync(CancellationToken cancellationToken = default)
     {
         DateTimeOffset monthStart = CurrentMonthStart();
         await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
-        return await db.AiUsage.Where(u => u.CreatedAt >= monthStart).SumAsync(u => u.CostMicroUsd, cancellationToken);
+        IQueryable<AiUsageRecord> thisMonth = db.AiUsage.Where(u => u.CreatedAt >= monthStart);
+        long spent = await thisMonth.SumAsync(u => u.CostMicroUsd, cancellationToken);
+        bool unknown = await thisMonth.AnyAsync(u => !u.PriceKnown, cancellationToken);
+        return new MonthlySpend(spent, unknown);
     }
 
     public async Task ClearCacheAsync(CancellationToken cancellationToken = default)
@@ -76,12 +82,12 @@ public sealed partial class AnalysisService(
         await db.AiResults.ExecuteDeleteAsync(cancellationToken);
     }
 
-    public static string CacheKey(AnalysisTask task, ProviderConfig provider, LearnerProfile profile, ExplanationDepth depth, string text, string? context)
+    internal static string CacheKey(AnalysisTask task, ProviderConfig provider, LearnerProfile profile, ExplanationDepth depth, string text, string? context)
     {
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentNullException.ThrowIfNull(profile);
         string material = string.Join(
-            '\u001F',
+            CacheKeySeparator,
             task,
             Prompts.Version,
             provider.Provider,
@@ -101,14 +107,14 @@ public sealed partial class AnalysisService(
         ArgumentNullException.ThrowIfNull(options);
         AiConfiguration configuration = await configurationSource.GetAsync(cancellationToken);
         List<ProviderConfig> candidates = configuration.Providers
-            .Where(p => !options.PrivateSource || p.Provider == AiProvider.Ollama)
+            .Where(p => !options.PrivateSource || p.KeepsTextOnDevice)
             .ToList();
         if (candidates.Count == 0)
         {
             return AnalysisResult.Failure<T>(options.PrivateSource ? AnalysisStatus.PrivateNeedsOllama : AnalysisStatus.NoProviderConfigured);
         }
 
-        long spent = await GetMonthlySpendMicroUsdAsync(cancellationToken);
+        long spent = (await GetMonthlySpendAsync(cancellationToken)).MicroUsd;
         AnalysisStatus lastFailure = AnalysisStatus.Failed;
         foreach (ProviderConfig provider in candidates)
         {
@@ -119,8 +125,7 @@ public sealed partial class AnalysisService(
                 return new AnalysisResult<T>(AnalysisStatus.Success, cached, provider, FromCache: true);
             }
 
-            ModelPrice? price = configuration.Prices.GetValueOrDefault(provider.Model);
-            if (IsOverBudget(provider, price, spent, configuration.MonthlyLimitMicroUsd))
+            if (IsOverBudget(provider, spent, configuration.MonthlyLimitMicroUsd))
             {
                 lastFailure = AnalysisStatus.BudgetExceeded;
                 continue;
@@ -132,18 +137,24 @@ public sealed partial class AnalysisService(
                 continue;
             }
 
+            T value;
+            UsageDetails? usage;
             try
             {
-                (T value, UsageDetails? usage) = await CallAsync<T>(provider, task, text, context, configuration.Profile, options.Depth, cancellationToken);
-                await StoreAsync(key, provider, value, usage, price, cancellationToken);
-                return new AnalysisResult<T>(AnalysisStatus.Success, value, provider, FromCache: false);
+                (value, usage) = await CallAsync<T>(provider, task, text, context, configuration.Profile, options.Depth, cancellationToken);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
                 // Any provider error (network, quota, refusal, bad output) moves on to the next provider in the list.
                 LogProviderFailed(provider.Provider, provider.Model, exception);
                 lastFailure = AnalysisStatus.Failed;
+                continue;
             }
+
+            // The answer is paid for: record its cost and keep it even if the request was cancelled meanwhile.
+            await RecordUsageAsync(provider, usage, configuration.Prices.GetValueOrDefault(provider.Model));
+            await CacheAsync(key, provider, value);
+            return new AnalysisResult<T>(AnalysisStatus.Success, value, provider, FromCache: false);
         }
 
         return AnalysisResult.Failure<T>(lastFailure);
@@ -190,23 +201,28 @@ public sealed partial class AnalysisService(
     {
         await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
         string? json = await db.AiResults.Where(r => r.CacheKey == key).Select(r => r.ResultJson).SingleOrDefaultAsync(cancellationToken);
-        return json is null ? null : JsonSerializer.Deserialize<T>(json, SerializerOptions);
+        if (json is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<T>(json, SerializerOptions);
+        }
+        catch (JsonException exception)
+        {
+            // An unreadable result (for example written by an older shape) is dropped so the provider is asked again.
+            LogCacheUnreadable(exception);
+            await db.AiResults.Where(r => r.CacheKey == key).ExecuteDeleteAsync(cancellationToken);
+            return null;
+        }
     }
 
-    private async Task StoreAsync<T>(string key, ProviderConfig provider, T value, UsageDetails? usage, ModelPrice? price, CancellationToken cancellationToken)
+    private async Task RecordUsageAsync(ProviderConfig provider, UsageDetails? usage, ModelPrice? price)
     {
-        DateTimeOffset now = clock.GetUtcNow();
         UsageCounts counts = ToCounts(usage);
-        await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
-        db.AiResults.Add(new AiResult
-        {
-            CacheKey = key,
-            Provider = provider.Provider,
-            Model = provider.Model,
-            PromptVersion = Prompts.Version,
-            ResultJson = JsonSerializer.Serialize(value, SerializerOptions),
-            CreatedAt = now,
-        });
+        await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(CancellationToken.None);
         db.AiUsage.Add(new AiUsageRecord
         {
             Provider = provider.Provider,
@@ -215,23 +231,43 @@ public sealed partial class AnalysisService(
             CachedInputTokens = counts.CachedInputTokens,
             OutputTokens = counts.OutputTokens,
             CostMicroUsd = price is null ? 0 : Pricing.CostMicroUsd(counts, price),
-            PriceKnown = price is not null || provider.Provider == AiProvider.Ollama,
-            CreatedAt = now,
+            PriceKnown = price is not null || !provider.Provider.IsBilledPerToken(),
+            CreatedAt = clock.GetUtcNow(),
         });
-        await db.SaveChangesAsync(cancellationToken);
+        await db.SaveChangesAsync(CancellationToken.None);
     }
 
-    private static bool IsOverBudget(ProviderConfig provider, ModelPrice? price, long spent, long? limit) =>
-        limit is long max
-        && provider.Provider != AiProvider.Ollama
-        && price is not null
-        && spent >= max;
+    private async Task CacheAsync<T>(string key, ProviderConfig provider, T value)
+    {
+        await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(CancellationToken.None);
+        db.AiResults.Add(new AiResult
+        {
+            CacheKey = key,
+            Provider = provider.Provider,
+            Model = provider.Model,
+            PromptVersion = Prompts.Version,
+            ResultJson = JsonSerializer.Serialize(value, SerializerOptions),
+            CreatedAt = clock.GetUtcNow(),
+        });
+        try
+        {
+            await db.SaveChangesAsync(CancellationToken.None);
+        }
+        catch (DbUpdateException exception)
+        {
+            // The same request finished twice at once; the first stored result stays.
+            LogCacheWriteSkipped(exception);
+        }
+    }
+
+    // D16, D72: above the limit every paid model pauses, also one whose price is unknown.
+    private static bool IsOverBudget(ProviderConfig provider, long spent, long? limit) =>
+        limit is long max && provider.Provider.IsBilledPerToken() && spent >= max;
 
     private DateTimeOffset CurrentMonthStart()
     {
-        DateTimeOffset local = TimeZoneInfo.ConvertTime(clock.GetUtcNow(), clock.LocalTimeZone);
-        DateTime firstDay = new(local.Year, local.Month, 1, 0, 0, 0, DateTimeKind.Unspecified);
-        return new DateTimeOffset(firstDay, clock.LocalTimeZone.GetUtcOffset(firstDay));
+        DateOnly today = LocalCalendar.LocalDate(clock.GetUtcNow(), clock.LocalTimeZone);
+        return LocalCalendar.ToInstant(new DateOnly(today.Year, today.Month, 1), TimeOnly.MinValue, clock.LocalTimeZone);
     }
 
     private static UsageCounts ToCounts(UsageDetails? usage)
@@ -268,9 +304,12 @@ public sealed partial class AnalysisService(
         return options;
     }
 
-    // Key the Anthropic adapter uses in UsageDetails.AdditionalCounts for prompt-cache writes.
-    private const string CacheCreationCount = "CacheCreationInputTokens";
-
     [LoggerMessage(Level = LogLevel.Warning, Message = "AI provider {Provider} ({Model}) failed; trying the next provider.")]
     private partial void LogProviderFailed(AiProvider provider, string model, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "A cached AI result could not be read and was removed.")]
+    private partial void LogCacheUnreadable(Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "An AI result was already cached by a parallel request.")]
+    private partial void LogCacheWriteSkipped(Exception exception);
 }

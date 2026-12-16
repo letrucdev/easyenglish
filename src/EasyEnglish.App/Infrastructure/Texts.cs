@@ -31,9 +31,12 @@ public static class Texts
 
     public static string Usd(long microUsd) => (microUsd / (decimal)Pricing.MicroUsdPerUsd).ToString("0.00", Vietnamese);
 
-    public static string SpendValue(long microUsd) => Format("SpendValue", Usd(microUsd));
+    public static string SpendValue(MonthlySpend spend) => WithUnknownPrices(Format("SpendValue", Usd(spend.MicroUsd)), spend);
 
-    public static string SpendWithLimit(long spentMicroUsd, long limitMicroUsd) => Format("SpendWithLimit", Usd(spentMicroUsd), Usd(limitMicroUsd));
+    public static string SpendWithLimit(MonthlySpend spend, long limitMicroUsd) => WithUnknownPrices(Format("SpendWithLimit", Usd(spend.MicroUsd), Usd(limitMicroUsd)), spend);
+
+    // D72: calls to models with no known price are counted as 0, so the total is a lower bound.
+    private static string WithUnknownPrices(string text, MonthlySpend spend) => spend.IncludesUnknownPrices ? Format("SpendIncludesUnknownPrices", text) : text;
 
     public static string Level(CefrLevel level) => Get($"Level{level}");
 

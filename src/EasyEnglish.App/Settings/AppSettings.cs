@@ -28,11 +28,16 @@ public enum AppTheme
 
 public sealed class ProviderSetting
 {
+    // Stable across edits and moves; the row's API key is stored under it (D70). Settings written before D70 have none.
+    public string? Id { get; set; }
+
     public AiProvider Provider { get; set; }
 
     public string Model { get; set; } = string.Empty;
 
     public string? Endpoint { get; set; }
+
+    public static string NewId() => Guid.NewGuid().ToString("N");
 }
 
 public sealed class AppSettings
@@ -85,6 +90,18 @@ public sealed class AppSettings
         ReminderTimes.Distinct().Order().Take(ReminderPlan.MaxTimes).ToList(),
         ReminderDays.Distinct().ToList(),
         WeeklyReport);
+
+    // Returns the rows that had no id yet (settings written before D70).
+    public IReadOnlyList<ProviderSetting> AssignMissingProviderIds()
+    {
+        List<ProviderSetting> assigned = Providers.Where(p => string.IsNullOrEmpty(p.Id)).ToList();
+        foreach (ProviderSetting provider in assigned)
+        {
+            provider.Id = ProviderSetting.NewId();
+        }
+
+        return assigned;
+    }
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true, UseStringEnumConverter = true)]

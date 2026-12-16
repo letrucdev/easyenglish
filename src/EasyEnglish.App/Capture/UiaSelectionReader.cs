@@ -9,6 +9,14 @@ namespace EasyEnglish.App.Capture;
 // Paragraph is the text around the selection, used to find the sentence a word was selected in.
 public sealed record SelectionRead(string Text, string? Paragraph);
 
+// InPasswordField: the focus is in a password box, which is never read, not even through the clipboard (D14).
+public readonly record struct UiaReadResult(SelectionRead? Selection, bool InPasswordField)
+{
+    public static UiaReadResult Unreadable => default;
+
+    public static UiaReadResult PasswordField => new(null, InPasswordField: true);
+}
+
 // Reads the current text selection through UI Automation on a thread-pool (MTA) thread, one call at a time.
 public sealed partial class UiaSelectionReader(ILogger<UiaSelectionReader> logger) : IDisposable
 {
@@ -24,18 +32,18 @@ public sealed partial class UiaSelectionReader(ILogger<UiaSelectionReader> logge
 
     public void Dispose() => oneAtATime.Dispose();
 
-    public async Task<SelectionRead?> ReadAsync(CancellationToken cancellationToken)
+    public async Task<UiaReadResult> ReadAsync(CancellationToken cancellationToken)
     {
         if (!await oneAtATime.WaitAsync(0, cancellationToken))
         {
-            return null;
+            return UiaReadResult.Unreadable;
         }
 
-        Task<SelectionRead?> read = Task.Run(ReadSelection, cancellationToken);
+        Task<UiaReadResult> read = Task.Run(ReadSelection, cancellationToken);
         try
         {
             Task finished = await Task.WhenAny(read, Task.Delay(Timeout, cancellationToken));
-            return finished == read ? await read : null;
+            return finished == read ? await read : UiaReadResult.Unreadable;
         }
         finally
         {
@@ -44,7 +52,7 @@ public sealed partial class UiaSelectionReader(ILogger<UiaSelectionReader> logge
         }
     }
 
-    private SelectionRead? ReadSelection()
+    private UiaReadResult ReadSelection()
     {
         try
         {
@@ -55,12 +63,12 @@ public sealed partial class UiaSelectionReader(ILogger<UiaSelectionReader> logge
             {
                 if (element.CurrentIsPassword)
                 {
-                    return null;
+                    return UiaReadResult.PasswordField;
                 }
 
                 if (element.GetCurrentPattern(UIA_PATTERN_ID.UIA_TextPatternId) is IUIAutomationTextPattern pattern)
                 {
-                    return Read(pattern);
+                    return new UiaReadResult(Read(pattern), InPasswordField: false);
                 }
 
                 element = walker.GetParentElement(element);
@@ -71,7 +79,7 @@ public sealed partial class UiaSelectionReader(ILogger<UiaSelectionReader> logge
             LogReadFailed(exception.HResult);
         }
 
-        return null;
+        return UiaReadResult.Unreadable;
     }
 
     private static SelectionRead? Read(IUIAutomationTextPattern pattern)

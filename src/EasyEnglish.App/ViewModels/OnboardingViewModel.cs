@@ -9,7 +9,7 @@ namespace EasyEnglish.App.ViewModels;
 
 public sealed record LevelOption(CefrLevel Level, string Label);
 
-public sealed partial class OnboardingViewModel(SettingsStore settings, AnalysisService analysis, IChatClientFactory clients, IModelCatalog catalog) : ObservableObject
+public sealed partial class OnboardingViewModel(SettingsStore settings, AnalysisService analysis, IChatClientFactory clients, IModelCatalog catalog, DpapiKeyStore keys) : ObservableObject
 {
     public const int LevelStep = 0;
     public const int AiStep = 1;
@@ -20,7 +20,7 @@ public sealed partial class OnboardingViewModel(SettingsStore settings, Analysis
     public static IReadOnlyList<LevelOption> Levels { get; } =
         Enum.GetValues<CefrLevel>().Select(l => new LevelOption(l, Texts.Level(l))).ToList();
 
-    public ProviderRowViewModel Provider { get; } = new(new ProviderSetting { Provider = AiProvider.Anthropic, Model = ProviderRowViewModel.DefaultClaudeModel }, catalog);
+    public ProviderRowViewModel Provider { get; } = ProviderRowViewModel.CreateDefault(catalog, keys);
 
     [ObservableProperty]
     public partial int Step { get; set; }

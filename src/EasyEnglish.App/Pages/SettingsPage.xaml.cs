@@ -13,7 +13,7 @@ namespace EasyEnglish.App.Pages;
 
 public sealed partial class SettingsPage : ResponsivePage
 {
-    private const string ExeFilter = ".exe";
+    private const string ExeFilter = AppRules.ExeSuffix;
     private const string JsonFilter = ".json";
 
     public SettingsPage()

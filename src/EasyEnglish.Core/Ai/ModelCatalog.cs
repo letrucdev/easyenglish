@@ -24,13 +24,12 @@ public interface IModelCatalog
 // Models offered in Settings. Claude models are listed from the documentation; other providers are asked for their list.
 public sealed partial class ModelCatalog : IModelCatalog
 {
-    // Current models from https://platform.claude.com/docs/en/about-claude/models/overview (checked 2026-12-16).
     public static IReadOnlyList<ModelOption> ClaudeModels { get; } =
     [
-        new("claude-haiku-5-5", ModelTier.FastAndCheap),
-        new("claude-sonnet-5-5", ModelTier.Balanced),
-        new("claude-opus-5-5", ModelTier.Balanced),
-        new("claude-fable-5-2", ModelTier.Strongest),
+        new(ClaudeModelIds.Haiku, ModelTier.FastAndCheap),
+        new(ClaudeModelIds.Sonnet, ModelTier.Balanced),
+        new(ClaudeModelIds.Opus, ModelTier.Balanced),
+        new(ClaudeModelIds.Fable, ModelTier.Strongest),
     ];
 
     private const string GeminiModelPrefix = "models/";
@@ -45,17 +44,16 @@ public sealed partial class ModelCatalog : IModelCatalog
 
     public async Task<IReadOnlyList<ModelOption>> ListAsync(AiProvider provider, string? apiKey, Uri? endpoint, CancellationToken cancellationToken)
     {
-        IEnumerable<string> ids = provider switch
+        return provider switch
         {
-            AiProvider.Anthropic => ClaudeModels.Select(m => m.Id),
-            AiProvider.OpenAiCompatible => await ListOpenAiAsync(apiKey, endpoint, cancellationToken).ConfigureAwait(false),
-            AiProvider.Gemini => await ListGeminiAsync(apiKey, cancellationToken).ConfigureAwait(false),
+            AiProvider.Anthropic => ClaudeModels,
+            AiProvider.OpenAiCompatible => Rank(await ListOpenAiAsync(apiKey, endpoint, cancellationToken).ConfigureAwait(false)),
+            AiProvider.Gemini => Rank(await ListGeminiAsync(apiKey, cancellationToken).ConfigureAwait(false)),
             _ => [],
         };
-        return provider == AiProvider.Anthropic ? ClaudeModels : Rank(ids);
     }
 
-    public static ModelTier Classify(string id)
+    internal static ModelTier Classify(string id)
     {
         ArgumentNullException.ThrowIfNull(id);
         string lower = id.ToLowerInvariant();
@@ -65,7 +63,7 @@ public sealed partial class ModelCatalog : IModelCatalog
     }
 
     // Drops models that cannot chat and dated snapshots of a listed model; fast models first, newest names first.
-    public static IReadOnlyList<ModelOption> Rank(IEnumerable<string> ids)
+    internal static IReadOnlyList<ModelOption> Rank(IEnumerable<string> ids)
     {
         ArgumentNullException.ThrowIfNull(ids);
         HashSet<string> unique = ids.Where(id => !NonChatMarkers.Any(id.ToLowerInvariant().Contains)).ToHashSet(StringComparer.Ordinal);

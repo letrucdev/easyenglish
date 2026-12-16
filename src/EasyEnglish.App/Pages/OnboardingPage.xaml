@@ -55,7 +55,7 @@
                             <controls:ApiKeyField Row="{x:Bind ViewModel.Provider}" />
                         </toolkit:SettingsCard>
                         <toolkit:SettingsCard x:Uid="EndpointCard" Visibility="{x:Bind infra:Ui.Show(ViewModel.Provider.AcceptsEndpoint), Mode=OneWay}">
-                            <TextBox x:Uid="EndpointInput" Width="320" Text="{x:Bind ViewModel.Provider.Endpoint, Mode=TwoWay, FallbackValue=''}" />
+                            <TextBox x:Uid="EndpointInput" Width="320" Text="{x:Bind ViewModel.Provider.Endpoint, Mode=TwoWay, FallbackValue=''}" Description="{x:Bind ViewModel.Provider.EndpointError, Mode=OneWay, FallbackValue=''}" />
                         </toolkit:SettingsCard>
                     </StackPanel>
 

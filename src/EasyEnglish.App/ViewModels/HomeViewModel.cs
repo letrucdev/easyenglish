@@ -85,7 +85,7 @@ public sealed partial class HomeViewModel(
                 : saved == 0 ? Texts.Get("DueEmptyNotebook")
                 : await review.GetNextDueAsync() is DateTimeOffset next ? Texts.NextReviewAt(next)
                 : Texts.Get("DueNothing");
-            MonthSpend = Texts.SpendValue(await analysis.GetMonthlySpendMicroUsdAsync());
+            MonthSpend = Texts.SpendValue(await analysis.GetMonthlySpendAsync());
 
             WeeklyReport week = await reports.GetAsync(reports.CurrentWeekStart());
             WeekLearned = week.ItemsLearned.ToString(CultureInfo.CurrentCulture);

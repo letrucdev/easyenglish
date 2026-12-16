@@ -18,37 +18,56 @@ public sealed class ClipboardSelectionReader
     private static readonly VIRTUAL_KEY[] ModifiersToRelease = [VIRTUAL_KEY.VK_MENU, VIRTUAL_KEY.VK_SHIFT, VIRTUAL_KEY.VK_LWIN, VIRTUAL_KEY.VK_RWIN];
 
     // Must run on the UI thread: the WinRT clipboard needs a thread with a dispatcher.
-    public static async Task<string?> CopySelectionAsync(string? processName, CancellationToken cancellationToken)
+    public static async Task<string?> CopySelectionAsync(CapturedSelection selection, AppSettings settings, CancellationToken cancellationToken)
     {
-        if (processName is null || AppRules.Matches(AppRules.NoClipboardFallback, processName))
+        ArgumentNullException.ThrowIfNull(selection);
+        if (!MayCopy(selection, settings))
         {
             return null;
         }
 
+        string processName = selection.ProcessName!;
         DataPackageView before = Clipboard.GetContent();
         bool wasEmpty = before.AvailableFormats.Count == 0;
         string? previousText = before.Contains(StandardDataFormats.Text) ? await before.GetTextAsync() : null;
 
         uint sequence = PInvoke.GetClipboardSequenceNumber();
         SendCopyShortcut();
-
-        TimeSpan wait = AppRules.Matches(AppRules.SlowClipboardApps, processName) ? SlowAppWait : Wait;
-        DateTimeOffset deadline = DateTimeOffset.UtcNow + wait;
-        while (PInvoke.GetClipboardSequenceNumber() == sequence)
+        try
         {
-            if (DateTimeOffset.UtcNow >= deadline)
+            TimeSpan wait = AppRules.Matches(AppRules.SlowClipboardApps, processName) ? SlowAppWait : Wait;
+            DateTimeOffset deadline = DateTimeOffset.UtcNow + wait;
+            while (PInvoke.GetClipboardSequenceNumber() == sequence)
             {
-                return null;
+                if (DateTimeOffset.UtcNow >= deadline)
+                {
+                    return null;
+                }
+
+                await Task.Delay(PollInterval, cancellationToken);
             }
 
-            await Task.Delay(PollInterval, cancellationToken);
+            DataPackageView after = Clipboard.GetContent();
+            string? copied = after.Contains(StandardDataFormats.Text) ? await after.GetTextAsync() : null;
+            return string.IsNullOrWhiteSpace(copied) ? null : copied;
         }
-
-        DataPackageView after = Clipboard.GetContent();
-        string? copied = after.Contains(StandardDataFormats.Text) ? await after.GetTextAsync() : null;
-        Restore(previousText, wasEmpty);
-        return string.IsNullOrWhiteSpace(copied) ? null : copied;
+        finally
+        {
+            // Whatever happened after the shortcut, a clipboard we changed gets the user's text back.
+            if (PInvoke.GetClipboardSequenceNumber() != sequence)
+            {
+                Restore(previousText, wasEmpty);
+            }
+        }
     }
+
+    // Ctrl+C goes to the front window, so it must still be the app the selection came from, and that app must still
+    // be allowed: not unknown (private, D71), not a terminal, not excluded (D14).
+    private static bool MayCopy(CapturedSelection selection, AppSettings settings) =>
+        selection.ProcessName is string process
+        && !AppRules.Matches(AppRules.NoClipboardFallback, process)
+        && !AppRules.IsExcluded(process, settings)
+        && ForegroundApp.IsInFront(selection.Window);
 
     private static void Restore(string? previousText, bool wasEmpty)
     {

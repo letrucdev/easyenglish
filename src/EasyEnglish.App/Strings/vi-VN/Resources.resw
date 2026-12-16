@@ -121,6 +121,7 @@
   <data name="MissingVoice"><value>Máy chưa có giọng đọc tiếng Anh này. Thêm giọng trong Settings › Time &amp; language › Speech.</value></data>
   <data name="SpendValue"><value>{0} USD</value></data>
   <data name="SpendWithLimit"><value>Tháng này đã dùng {0} / {1} USD</value></data>
+  <data name="SpendIncludesUnknownPrices"><value>{0} (chưa tính các model chưa rõ giá)</value></data>
   <data name="RoleSubject"><value>Chủ ngữ</value></data>
   <data name="RoleVerb"><value>Động từ</value></data>
   <data name="RoleObject"><value>Tân ngữ</value></data>
@@ -262,6 +263,8 @@
   <data name="EndpointCard.Header"><value>Địa chỉ máy chủ</value></data>
   <data name="EndpointCard.Description"><value>Không bắt buộc. Ví dụ OpenRouter, Groq, LM Studio hoặc Ollama trên máy khác.</value></data>
   <data name="EndpointInput.PlaceholderText"><value>https://…</value></data>
+  <data name="EndpointInvalid"><value>Địa chỉ không hợp lệ. Hãy nhập địa chỉ đầy đủ bắt đầu bằng https://.</value></data>
+  <data name="EndpointNeedsHttps"><value>Máy chủ khác máy này phải dùng https:// để khóa API không bị gửi đi không mã hóa.</value></data>
   <data name="ProviderKeySaved"><value>đã có khóa API</value></data>
   <data name="ProviderKeyMissing"><value>chưa có khóa API</value></data>
   <data name="ProviderRunsLocally"><value>chạy trên máy này</value></data>

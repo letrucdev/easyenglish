@@ -10,7 +10,7 @@ namespace EasyEnglish.App.ViewModels;
 // One app in a privacy list or in the running-apps picker.
 public sealed partial class AppRowViewModel : ObservableObject
 {
-    private const string ExeExtension = ".exe";
+    private const string ExeExtension = AppRules.ExeSuffix;
 
     public AppRowViewModel(AppIdentity app)
     {

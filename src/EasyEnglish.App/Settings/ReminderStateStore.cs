@@ -1,51 +1,28 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 using EasyEnglish.App.Infrastructure;
 using EasyEnglish.Core.Reminders;
 
+using Microsoft.Extensions.Logging;
+
 namespace EasyEnglish.App.Settings;
 
-// What was last sent (D68): app state, kept apart from the learner's settings.
-public sealed class ReminderStateStore
+// What was last sent (D68): app state, kept apart from the learner's settings. A lost file only means a reminder
+// may be sent once more.
+public sealed class ReminderStateStore(ILogger<ReminderStateStore> logger)
 {
     private readonly Lock gate = new();
-    private ReminderState current = Load();
+    private ReminderState current = JsonFile.Load(AppPaths.ReminderStateFile, ReminderStateJsonContext.Default.ReminderState, logger);
 
-    public ReminderState Current
-    {
-        get
-        {
-            lock (gate)
-            {
-                return current;
-            }
-        }
-    }
+    public ReminderState Current => Volatile.Read(ref current);
 
     public void Save(ReminderState state)
     {
         ArgumentNullException.ThrowIfNull(state);
         lock (gate)
         {
-            current = state;
-            Directory.CreateDirectory(AppPaths.DataFolder);
-            File.WriteAllText(AppPaths.ReminderStateFile, JsonSerializer.Serialize(state, ReminderStateJsonContext.Default.ReminderState));
-        }
-    }
-
-    private static ReminderState Load()
-    {
-        try
-        {
-            return File.Exists(AppPaths.ReminderStateFile)
-                ? JsonSerializer.Deserialize(File.ReadAllText(AppPaths.ReminderStateFile), ReminderStateJsonContext.Default.ReminderState) ?? new ReminderState()
-                : new ReminderState();
-        }
-        catch (JsonException)
-        {
-            // A damaged file only means a reminder may be sent once more.
-            return new ReminderState();
+            JsonFile.Save(AppPaths.ReminderStateFile, state, ReminderStateJsonContext.Default.ReminderState);
+            Volatile.Write(ref current, state);
         }
     }
 }

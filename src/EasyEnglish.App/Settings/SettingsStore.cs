@@ -2,59 +2,44 @@ using System.Text.Json;
 
 using EasyEnglish.App.Infrastructure;
 
+using Microsoft.Extensions.Logging;
+
 namespace EasyEnglish.App.Settings;
 
+// Readers on any thread get a snapshot that is never changed afterwards; Update changes a copy and swaps it in.
 public sealed class SettingsStore
 {
     private readonly Lock gate = new();
-    private readonly AppSettings current;
+    private AppSettings current;
 
-    public SettingsStore()
+    public SettingsStore(DpapiKeyStore keys, ILogger<SettingsStore> logger)
     {
-        current = Load();
+        current = JsonFile.Load(AppPaths.SettingsFile, SettingsJsonContext.Default.AppSettings, logger);
+        if (current.AssignMissingProviderIds().Count > 0)
+        {
+            keys.MoveLegacyKeys(current.Providers);
+            JsonFile.Save(AppPaths.SettingsFile, current, SettingsJsonContext.Default.AppSettings);
+        }
     }
 
     public event EventHandler? Changed;
 
-    public AppSettings Current
-    {
-        get
-        {
-            lock (gate)
-            {
-                return current;
-            }
-        }
-    }
+    public AppSettings Current => Volatile.Read(ref current);
 
     public void Update(Action<AppSettings> change)
     {
         ArgumentNullException.ThrowIfNull(change);
         lock (gate)
         {
-            change(current);
-            Directory.CreateDirectory(AppPaths.DataFolder);
-            File.WriteAllText(AppPaths.SettingsFile, JsonSerializer.Serialize(current, SettingsJsonContext.Default.AppSettings));
+            AppSettings copy = Copy(current);
+            change(copy);
+            JsonFile.Save(AppPaths.SettingsFile, copy, SettingsJsonContext.Default.AppSettings);
+            Volatile.Write(ref current, copy);
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    private static AppSettings Load()
-    {
-        if (!File.Exists(AppPaths.SettingsFile))
-        {
-            return new AppSettings();
-        }
-
-        try
-        {
-            return JsonSerializer.Deserialize(File.ReadAllText(AppPaths.SettingsFile), SettingsJsonContext.Default.AppSettings) ?? new AppSettings();
-        }
-        catch (JsonException)
-        {
-            // A damaged settings file must not stop the app from starting; defaults are used instead.
-            return new AppSettings();
-        }
-    }
+    private static AppSettings Copy(AppSettings settings) =>
+        JsonSerializer.Deserialize(JsonSerializer.Serialize(settings, SettingsJsonContext.Default.AppSettings), SettingsJsonContext.Default.AppSettings)!;
 }

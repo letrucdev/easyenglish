@@ -49,6 +49,11 @@ public static class Prompts
         return request.ToString();
     }
 
+    public static string MemoryHookContext(string meaning, string? previousHook) =>
+        string.IsNullOrWhiteSpace(previousHook)
+            ? $"Meaning: {meaning}"
+            : $"Meaning: {meaning}\nPrevious hook: {previousHook}";
+
     private static string TaskInstruction(AnalysisTask task) => task switch
     {
         AnalysisTask.ExplainWord => "explain the selected word or phrase as used in the context sentence",

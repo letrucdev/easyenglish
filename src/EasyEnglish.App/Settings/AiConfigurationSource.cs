@@ -7,10 +7,16 @@ public sealed class AiConfigurationSource(SettingsStore settings) : IAiConfigura
     public Task<AiConfiguration> GetAsync(CancellationToken cancellationToken)
     {
         AppSettings current = settings.Current;
-        List<ProviderConfig> providers = current.Providers
-            .Where(p => !string.IsNullOrWhiteSpace(p.Model))
-            .Select(p => new ProviderConfig(p.Provider, p.Model.Trim(), Uri.TryCreate(p.Endpoint, UriKind.Absolute, out Uri? endpoint) ? endpoint : null))
-            .ToList();
+        List<ProviderConfig> providers = [];
+        foreach (ProviderSetting row in current.Providers)
+        {
+            // A row with a bad endpoint is left out rather than sent, with its key, to the SDK's default host.
+            EndpointCheck check = ProviderEndpoint.Parse(row.Endpoint, out Uri? endpoint);
+            if (!string.IsNullOrWhiteSpace(row.Model) && row.Id is not null && check is EndpointCheck.None or EndpointCheck.Valid)
+            {
+                providers.Add(new ProviderConfig(row.Id, row.Provider, row.Model.Trim(), endpoint));
+            }
+        }
 
         Dictionary<string, ModelPrice> prices = new(Pricing.Defaults, StringComparer.Ordinal);
         foreach ((string model, ModelPrice price) in current.CustomPrices)
