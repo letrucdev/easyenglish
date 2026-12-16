@@ -2,6 +2,8 @@ using System.Globalization;
 
 using EasyEnglish.Core.Ai;
 using EasyEnglish.Core.Ai.Analysis;
+using EasyEnglish.Core.Notebook;
+using EasyEnglish.Core.Review;
 
 using Microsoft.Windows.ApplicationModel.Resources;
 
@@ -75,6 +77,98 @@ public static class Texts
         AnalysisStatus.ProviderUnreachable => Get("ErrorUnreachable"),
         _ => Get("ErrorFailed"),
     };
+
+    public static string Kind(ItemKind kind) => Get($"Kind{kind}");
+
+    public static string ItemCount(int count) => Format("ItemCount", count);
+
+    public static string FilteredCount(int shown, int total) => Format("FilteredCount", shown, total);
+
+    public static string LeechCount(int count) => Format("LeechCount", count);
+
+    public static string LeechMessage(int lapses) => Format("LeechMessage", lapses);
+
+    public static string DueBreakdown(int due, int fresh) => Format("DueBreakdown", due, fresh);
+
+    public static string NextReviewAt(DateTimeOffset time) => Format("NextReviewAt", When(time));
+
+    public static string SavedOn(DateTimeOffset time) => Format("SavedOn", Date(time));
+
+    public static string DeleteItemTitle(string term) => Format("DeleteItemTitle", term);
+
+    public static string ReviewStats(int reps, int lapses) => Format("ReviewStats", reps, lapses);
+
+    public static string ReviewRemaining(int count) => Format("ReviewRemaining", count);
+
+    public static string ReviewSummary(int count) => Format("ReviewSummary", count);
+
+    public static string ExportDone(int count) => Format("ExportDone", count);
+
+    public static string ImportDone(int added, int merged) => Format("ImportDone", added, merged);
+
+    public static string TrayReviewDue(int count) => Format("TrayReviewDue", count);
+
+    public static string TrayToolTipDue(int count) => Format("TrayToolTipDue", count);
+
+    public static string ContextSource(string? app, DateTimeOffset capturedAt) =>
+        string.IsNullOrWhiteSpace(app) ? Date(capturedAt) : Format("ContextSourceApp", app, Date(capturedAt));
+
+    public static string Schedule(CardMemory card)
+    {
+        ArgumentNullException.ThrowIfNull(card);
+        return card.State == CardState.New ? Get("ScheduleNew")
+            : card.Due <= DateTimeOffset.UtcNow ? Get("ScheduleDue")
+            : Format("ScheduleAt", When(card.Due));
+    }
+
+    public static string QuestionType(QuestionType type) => Get($"Question{type}");
+
+    public static string Instruction(QuestionType type, ItemKind kind) => type switch
+    {
+        Core.Review.QuestionType.Cloze => Get("InstructionCloze"),
+        Core.Review.QuestionType.TypeWord => Get("InstructionTypeWord"),
+        _ => kind switch
+        {
+            ItemKind.Word or ItemKind.Phrase => Get("InstructionMeaningWord"),
+            ItemKind.Sentence => Get("InstructionMeaningSentence"),
+            ItemKind.Structure => Get("InstructionMeaningStructure"),
+            _ => Get("InstructionMeaningGrammar"),
+        },
+    };
+
+    // Rounded like Anki's button labels: minutes, hours, days, then months and years.
+    public static string Interval(TimeSpan interval)
+    {
+        const double DaysPerMonth = 30.4;
+        const double DaysPerYear = 365;
+        if (interval < TimeSpan.FromHours(1))
+        {
+            return Format("IntervalMinutes", Math.Max(1, (int)Math.Round(interval.TotalMinutes)));
+        }
+
+        if (interval < TimeSpan.FromDays(1))
+        {
+            return Format("IntervalHours", (int)Math.Round(interval.TotalHours));
+        }
+
+        double days = interval.TotalDays;
+        return days < DaysPerMonth ? Format("IntervalDays", (int)Math.Round(days))
+            : days < DaysPerYear ? Format("IntervalMonths", Math.Round(days / DaysPerMonth, 1))
+            : Format("IntervalYears", Math.Round(days / DaysPerYear, 1));
+    }
+
+    // "today at 14:30", "tomorrow at 08:00", or a date.
+    public static string When(DateTimeOffset time)
+    {
+        DateTime local = time.ToLocalTime().DateTime;
+        DateTime today = DateTime.Today;
+        string clock = local.ToString("HH:mm", Vietnamese);
+        return local.Date == today ? Format("WhenToday", clock)
+            : local.Date == today.AddDays(1) ? Format("WhenTomorrow", clock)
+            : Format("WhenDate", local.ToString("dd/MM/yyyy", Vietnamese));
+    }
+
+    private static string Date(DateTimeOffset time) => time.ToLocalTime().ToString("dd/MM/yyyy", Vietnamese);
 
     private static string Format(string key, params object[] values) => string.Format(Vietnamese, Get(key), values);
 }

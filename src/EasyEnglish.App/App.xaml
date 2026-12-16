@@ -78,6 +78,25 @@
                 <Setter Property="CornerRadius" Value="10" />
                 <Setter Property="Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
             </Style>
+            <Style x:Key="CardBorderStyle" TargetType="Border">
+                <Setter Property="Padding" Value="16,14" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+            </Style>
+            <!-- "Often forgotten" tag (D22): the critical colours of the system, readable in light, dark and high contrast. -->
+            <Style x:Key="LeechPillStyle" TargetType="Border">
+                <Setter Property="Padding" Value="8,1" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Background" Value="{ThemeResource SystemFillColorCriticalBackgroundBrush}" />
+            </Style>
+            <Style x:Key="LeechTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+            </Style>
+            <Style x:Key="PageTitleTextStyle" TargetType="TextBlock" BasedOn="{StaticResource TitleTextBlockStyle}">
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
             <Style x:Key="QuoteBorderStyle" TargetType="Border">
                 <Setter Property="Padding" Value="12,10" />
                 <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />

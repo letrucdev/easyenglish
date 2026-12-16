@@ -7,6 +7,8 @@ using EasyEnglish.App.Infrastructure;
 using EasyEnglish.App.Settings;
 using EasyEnglish.Core.Ai;
 using EasyEnglish.Core.Dictionary;
+using EasyEnglish.Core.Notebook;
+using EasyEnglish.Core.Review;
 
 using Windows.ApplicationModel;
 
@@ -20,14 +22,16 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly AnalysisService analysis;
     private readonly IChatClientFactory clients;
     private readonly IModelCatalog catalog;
+    private readonly NotebookTransfer transfer;
     private bool loading;
 
-    public SettingsViewModel(SettingsStore settings, AnalysisService analysis, IChatClientFactory clients, IModelCatalog catalog, DictionaryService dictionary)
+    public SettingsViewModel(SettingsStore settings, AnalysisService analysis, IChatClientFactory clients, IModelCatalog catalog, DictionaryService dictionary, NotebookTransfer transfer)
     {
         this.settings = settings;
         this.analysis = analysis;
         this.clients = clients;
         this.catalog = catalog;
+        this.transfer = transfer;
         DictionaryStatus = Texts.Get(dictionary.IsAvailable ? "DictionaryInstalled" : "DictionaryMissing");
         loading = true;
         AppSettings current = settings.Current;
@@ -40,6 +44,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         Basics = current.Goals.HasFlag(LearningGoals.Basics);
         AccentIndex = (int)current.DefaultAccent;
         ThemeIndex = (int)current.Theme;
+        RetentionPercent = Math.Round(Math.Clamp(current.DesiredRetention, ReviewOptions.MinRetention, ReviewOptions.MaxRetention) * 100);
+        NewItemsPerDay = Math.Clamp(current.NewItemsPerDay, 0, ReviewOptions.MaxNewItemsPerDay);
         MonthlyLimitUsd = current.MonthlyLimitMicroUsd is long limit ? limit / (double)Pricing.MicroUsdPerUsd : double.NaN;
         foreach (ProviderSetting provider in current.Providers)
         {
@@ -128,7 +134,78 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool StartupAvailable { get; set; }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RetentionText))]
+    public partial double RetentionPercent { get; set; }
+
+    public string RetentionText => $"{RetentionPercent:0}%";
+
+    public static double MinRetentionPercent => ReviewOptions.MinRetention * 100;
+
+    public static double MaxRetentionPercent => ReviewOptions.MaxRetention * 100;
+
+    public static double MaxNewItemsPerDay => ReviewOptions.MaxNewItemsPerDay;
+
+    [ObservableProperty]
+    public partial double NewItemsPerDay { get; set; }
+
+    [ObservableProperty]
+    public partial string TransferStatus { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool TransferFailed { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsTransferring { get; set; }
+
     public bool UsesGemini => Providers.Any(p => p.Provider == AiProvider.Gemini);
+
+    public async Task ExportAsync(string path)
+    {
+        await RunTransferAsync(async () =>
+        {
+            await using FileStream file = new(path, FileMode.Create, FileAccess.Write, FileShare.None);
+            return Texts.ExportDone(await transfer.ExportAsync(file));
+        });
+    }
+
+    public async Task<bool> ImportAsync(string path)
+    {
+        return await RunTransferAsync(async () =>
+        {
+            await using FileStream file = new(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            ImportSummary summary = await transfer.ImportAsync(file);
+            return Texts.ImportDone(summary.Added, summary.Merged);
+        });
+    }
+
+    private async Task<bool> RunTransferAsync(Func<Task<string>> work)
+    {
+        IsTransferring = true;
+        TransferStatus = string.Empty;
+        TransferFailed = false;
+        try
+        {
+            TransferStatus = await work();
+            return true;
+        }
+        catch (InvalidDataException)
+        {
+            TransferFailed = true;
+            TransferStatus = Texts.Get("ImportFailed");
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            TransferFailed = true;
+            TransferStatus = Texts.Get("TransferFailed");
+        }
+        finally
+        {
+            IsTransferring = false;
+        }
+
+        return false;
+    }
 
     public async Task LoadAsync()
     {
@@ -241,6 +318,17 @@ public sealed partial class SettingsViewModel : ObservableObject
     partial void OnAccentIndexChanged(int value) => Save(s => s.DefaultAccent = (Accent)value);
 
     partial void OnThemeIndexChanged(int value) => Save(s => s.Theme = (AppTheme)value);
+
+    partial void OnRetentionPercentChanged(double value) =>
+        Save(s => s.DesiredRetention = Math.Clamp(Math.Round(value) / 100, ReviewOptions.MinRetention, ReviewOptions.MaxRetention));
+
+    partial void OnNewItemsPerDayChanged(double value)
+    {
+        if (!double.IsNaN(value))
+        {
+            Save(s => s.NewItemsPerDay = (int)Math.Clamp(Math.Round(value), 0, ReviewOptions.MaxNewItemsPerDay));
+        }
+    }
 
     partial void OnMonthlyLimitUsdChanged(double value) =>
         Save(s => s.MonthlyLimitMicroUsd = double.IsNaN(value) || value < 0 ? null : (long)Math.Round(value * Pricing.MicroUsdPerUsd));

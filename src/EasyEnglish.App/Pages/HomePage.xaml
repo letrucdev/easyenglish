@@ -6,72 +6,134 @@
     x:DefaultBindMode="OneWay"
     xmlns:infra="using:EasyEnglish.App.Infrastructure">
 
-    <ScrollViewer>
-        <StackPanel MaxWidth="920" Padding="40,28,40,28" Spacing="16" HorizontalAlignment="Stretch">
-            <TextBlock x:Uid="HomeTitle" Style="{StaticResource TitleTextBlockStyle}" />
+    <Grid x:Name="LayoutRoot">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup>
+                <VisualState x:Name="Wide" />
+                <VisualState x:Name="Narrow">
+                    <VisualState.Setters>
+                        <Setter Target="ContentPanel.Padding" Value="16,20,16,24" />
+                        <Setter Target="ReviewButton.(Grid.Row)" Value="1" />
+                        <Setter Target="ReviewButton.(Grid.Column)" Value="0" />
+                        <Setter Target="ReviewButton.HorizontalAlignment" Value="Stretch" />
+                        <Setter Target="ReviewButton.Margin" Value="0,12,0,0" />
+                        <Setter Target="StatsGrid.RowSpacing" Value="12" />
+                        <Setter Target="SpendCard.(Grid.Row)" Value="1" />
+                        <Setter Target="SpendCard.(Grid.Column)" Value="0" />
+                        <Setter Target="SavedCard.(Grid.ColumnSpan)" Value="2" />
+                        <Setter Target="SpendCard.(Grid.ColumnSpan)" Value="2" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
 
-            <InfoBar x:Uid="NoProviderInfo" Severity="Warning" IsClosable="False" IsOpen="{x:Bind ViewModel.NoProvider, Mode=OneWay}" Visibility="{x:Bind infra:Ui.Show(ViewModel.NoProvider), Mode=OneWay}">
-                <InfoBar.ActionButton>
-                    <Button x:Uid="OpenSettingsButton" Click="OnOpenSettingsClick" />
-                </InfoBar.ActionButton>
-            </InfoBar>
-            <InfoBar x:Uid="HotkeyInfo" Severity="Warning" IsClosable="True" IsOpen="{x:Bind ViewModel.HotkeyFailed, Mode=OneWay}" Visibility="{x:Bind infra:Ui.Show(ViewModel.HotkeyFailed), Mode=OneWay}" />
-            <InfoBar x:Uid="PausedInfo" Severity="Informational" IsClosable="False" IsOpen="{x:Bind ViewModel.IsPaused, Mode=OneWay}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsPaused), Mode=OneWay}">
-                <InfoBar.ActionButton>
-                    <Button x:Uid="ResumeButton" Command="{x:Bind ViewModel.ResumeCommand}" />
-                </InfoBar.ActionButton>
-            </InfoBar>
+        <ScrollViewer>
+            <!-- The full-width grid lets the content column keep its MaxWidth without the ScrollViewer shifting it. -->
+            <Grid>
+                <StackPanel x:Name="ContentPanel" MaxWidth="1000" Padding="40,28,40,28" Spacing="16" HorizontalAlignment="Stretch">
+                    <TextBlock x:Uid="HomeTitle" Style="{StaticResource PageTitleTextStyle}" />
 
-            <Grid ColumnSpacing="12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Border Padding="16,14" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
-                    <StackPanel Spacing="6">
-                        <TextBlock x:Uid="SavedCountLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="{x:Bind ViewModel.SavedCount, Mode=OneWay}" Style="{StaticResource TitleTextBlockStyle}" />
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="1" Padding="16,14" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
-                    <StackPanel Spacing="6">
-                        <TextBlock x:Uid="MonthSpendLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="{x:Bind ViewModel.MonthSpend, Mode=OneWay}" Style="{StaticResource TitleTextBlockStyle}" />
-                    </StackPanel>
-                </Border>
-            </Grid>
+                    <InfoBar x:Uid="NoProviderInfo" Severity="Warning" IsClosable="False" IsOpen="{x:Bind ViewModel.NoProvider, Mode=OneWay}" Visibility="{x:Bind infra:Ui.Show(ViewModel.NoProvider), Mode=OneWay}">
+                        <InfoBar.ActionButton>
+                            <Button x:Uid="OpenSettingsButton" Click="OnOpenSettingsClick" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
+                    <InfoBar x:Uid="HotkeyInfo" Severity="Warning" IsClosable="True" IsOpen="{x:Bind ViewModel.HotkeyFailed, Mode=OneWay}" Visibility="{x:Bind infra:Ui.Show(ViewModel.HotkeyFailed), Mode=OneWay}" />
+                    <InfoBar x:Uid="PausedInfo" Severity="Informational" IsClosable="False" IsOpen="{x:Bind ViewModel.IsPaused, Mode=OneWay}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsPaused), Mode=OneWay}">
+                        <InfoBar.ActionButton>
+                            <Button x:Uid="ResumeButton" Command="{x:Bind ViewModel.ResumeCommand}" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
 
-            <Border Padding="20,16" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
-                <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xEA80;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                        <TextBlock x:Uid="HowToTitle" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                    </StackPanel>
-                    <Grid ColumnSpacing="12" RowSpacing="12">
+                    <!-- Today's review: the main thing to do on this page. -->
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="20,18">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Spacing="4">
+                                <TextBlock x:Uid="DueTodayLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <TextBlock Text="{x:Bind ViewModel.DueTotal}" Style="{StaticResource TitleLargeTextBlockStyle}" />
+                                    <ProgressRing Width="20" Height="20" IsActive="{x:Bind ViewModel.IsLoading}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsLoading)}" />
+                                </StackPanel>
+                                <TextBlock Text="{x:Bind ViewModel.DueDetail}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <Button x:Name="ReviewButton" Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource AccentButtonStyle}"
+                                    IsEnabled="{x:Bind ViewModel.CanReview}" Click="OnStartReviewClick">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE768;" FontSize="14" />
+                                    <TextBlock x:Uid="StartReviewText" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <Grid x:Name="StatsGrid" ColumnSpacing="12">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <Border Width="24" Height="24" CornerRadius="12" Background="{ThemeResource AccentFillColorDefaultBrush}">
-                            <TextBlock Text="1" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
+                        <Button x:Name="SavedCard" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="16,14" CornerRadius="8" Click="OnOpenNotebookClick">
+                            <Grid>
+                                <StackPanel Spacing="6">
+                                    <TextBlock x:Uid="SavedCountLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.SavedCount}" Style="{StaticResource TitleTextBlockStyle}" />
+                                    <TextBlock Text="{x:Bind ViewModel.LeechText}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.LeechText)}" />
+                                </StackPanel>
+                                <FontIcon Glyph="&#xE76C;" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </Grid>
+                        </Button>
+                        <Border x:Name="SpendCard" Grid.Column="1" Style="{StaticResource CardBorderStyle}">
+                            <StackPanel Spacing="6">
+                                <TextBlock x:Uid="MonthSpendLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Text="{x:Bind ViewModel.MonthSpend}" Style="{StaticResource TitleTextBlockStyle}" />
+                            </StackPanel>
                         </Border>
-                        <TextBlock x:Uid="HowToStep1" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        <Border Grid.Row="1" Width="24" Height="24" CornerRadius="12" Background="{ThemeResource AccentFillColorDefaultBrush}">
-                            <TextBlock Text="2" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
-                        </Border>
-                        <TextBlock x:Uid="HowToStep2" Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        <Border Grid.Row="2" Width="24" Height="24" CornerRadius="12" Background="{ThemeResource AccentFillColorDefaultBrush}">
-                            <TextBlock Text="3" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
-                        </Border>
-                        <TextBlock x:Uid="HowToStep3" Grid.Row="2" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" />
                     </Grid>
+
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="20,16">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xEA80;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <TextBlock x:Uid="HowToTitle" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            </StackPanel>
+                            <Grid ColumnSpacing="12" RowSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Border Width="24" Height="24" CornerRadius="12" VerticalAlignment="Top" Background="{ThemeResource AccentFillColorDefaultBrush}">
+                                    <TextBlock Text="1" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
+                                </Border>
+                                <TextBlock x:Uid="HowToStep1" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <Border Grid.Row="1" Width="24" Height="24" CornerRadius="12" VerticalAlignment="Top" Background="{ThemeResource AccentFillColorDefaultBrush}">
+                                    <TextBlock Text="2" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
+                                </Border>
+                                <TextBlock x:Uid="HowToStep2" Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <Border Grid.Row="2" Width="24" Height="24" CornerRadius="12" VerticalAlignment="Top" Background="{ThemeResource AccentFillColorDefaultBrush}">
+                                    <TextBlock Text="3" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
+                                </Border>
+                                <TextBlock x:Uid="HowToStep3" Grid.Row="2" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
-            </Border>
-        </StackPanel>
-    </ScrollViewer>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
 </Page>

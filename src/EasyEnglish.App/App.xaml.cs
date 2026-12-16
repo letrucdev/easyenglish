@@ -10,6 +10,7 @@ using EasyEnglish.Core.Ai;
 using EasyEnglish.Core.Data;
 using EasyEnglish.Core.Dictionary;
 using EasyEnglish.Core.Notebook;
+using EasyEnglish.Core.Review;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -49,6 +50,14 @@ public partial class App : Application
 
     public static void FinishOnboarding() => ShowMainWindow(typeof(HomePage));
 
+    // Updates the count of items to review on the navigation badge and in the tray (D25).
+    public static async Task RefreshDueCountAsync()
+    {
+        ReviewCounts counts = await Services.GetRequiredService<ReviewService>().GetCountsAsync();
+        mainWindow?.SetDueCount(counts.Total);
+        Services.GetRequiredService<TrayIconHost>().SetDueCount(counts.Total);
+    }
+
     public static void ExitApp()
     {
         Services.GetRequiredService<TrayIconHost>().Dispose();
@@ -61,6 +70,7 @@ public partial class App : Application
         MigrateDatabase();
         DispatcherQueue dispatcher = DispatcherQueue.GetForCurrentThread();
         Services.GetRequiredService<TrayIconHost>().Create();
+        await RefreshDueCountAsync();
         Services.GetRequiredService<PopupCoordinator>().Start();
         await Services.GetRequiredService<SelectionCaptureService>().StartAsync(dispatcher);
 
@@ -92,7 +102,10 @@ public partial class App : Application
         services.AddSingleton<IAiConfigurationSource, AiConfigurationSource>();
         services.AddSingleton<IChatClientFactory, SdkChatClientFactory>();
         services.AddSingleton<AnalysisService>();
+        services.AddSingleton<IReviewOptionsSource, ReviewOptionsSource>();
         services.AddSingleton<NotebookService>();
+        services.AddSingleton<ReviewService>();
+        services.AddSingleton<NotebookTransfer>();
         services.AddSingleton(new DictionaryService(AppPaths.DictionaryFile));
         services.AddSingleton<IModelCatalog, ModelCatalog>();
 
@@ -107,6 +120,8 @@ public partial class App : Application
         services.AddTransient<SentencePopupViewModel>();
         services.AddTransient<ParagraphPopupViewModel>();
         services.AddTransient<HomeViewModel>();
+        services.AddTransient<NotebookViewModel>();
+        services.AddTransient<ReviewViewModel>();
         services.AddTransient<SettingsViewModel>();
         services.AddTransient<OnboardingViewModel>();
         return services.BuildServiceProvider();

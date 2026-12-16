@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 
 using EasyEnglish.Core.Ai;
+using EasyEnglish.Core.Review;
 
 namespace EasyEnglish.App.Settings;
 
@@ -63,6 +64,11 @@ public sealed class AppSettings
     public Dictionary<string, string> AppPaths { get; set; } = [];
 
     public AppTheme Theme { get; set; } = AppTheme.System;
+
+    // Review (D18 and phase 2 Q4): FSRS desired retention and new items introduced per day.
+    public double DesiredRetention { get; set; } = ReviewOptions.Default.DesiredRetention;
+
+    public int NewItemsPerDay { get; set; } = ReviewOptions.Default.NewItemsPerDay;
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true, UseStringEnumConverter = true)]

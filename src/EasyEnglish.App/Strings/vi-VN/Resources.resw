@@ -42,7 +42,7 @@
   <data name="HowToTitle.Text"><value>Cách dùng</value></data>
   <data name="HowToStep1.Text"><value>Bôi đen một từ hoặc một câu tiếng Anh ở bất kỳ ứng dụng nào.</value></data>
   <data name="HowToStep2.Text"><value>Bấm nút dịch hiện cạnh con trỏ, hoặc nhấn Ctrl + Alt + E.</value></data>
-  <data name="HowToStep3.Text"><value>Tích vào mục muốn nhớ để lưu vào sổ tay. Sổ tay và ôn tập có ở bản tiếp theo.</value></data>
+  <data name="HowToStep3.Text"><value>Tích vào mục muốn nhớ để lưu vào sổ tay, rồi ôn lại ở trang Ôn tập khi đến hạn.</value></data>
   <data name="SavedCountLabel.Text"><value>Mục đã lưu</value></data>
   <data name="MonthSpendLabel.Text"><value>Chi phí AI tháng này</value></data>
   <data name="NoProviderInfo.Title"><value>Chưa kết nối dịch vụ AI</value></data>
@@ -306,4 +306,132 @@
   <data name="ClearCacheTitle"><value>Xóa kết quả AI đã lưu?</value></data>
   <data name="ClearCacheQuestion"><value>Những từ và câu đã hỏi AI sẽ phải hỏi lại từ đầu, và có thể tốn phí.</value></data>
   <data name="ClearCacheConfirm"><value>Xóa</value></data>
+
+  <!-- Phase 2: navigation and home -->
+  <data name="NavReview.Content"><value>Ôn tập</value></data>
+  <data name="NavNotebook.Content"><value>Sổ tay</value></data>
+  <data name="DueTodayLabel.Text"><value>Hôm nay cần ôn</value></data>
+  <data name="StartReviewText.Text"><value>Bắt đầu ôn tập</value></data>
+  <data name="DueBreakdown"><value>{0} mục đến hạn ôn, {1} mục mới</value></data>
+  <data name="DueEmptyNotebook"><value>Lưu từ hoặc câu trong popup dịch để bắt đầu ôn tập.</value></data>
+  <data name="DueNothing"><value>Không có mục nào cần ôn lúc này.</value></data>
+  <data name="NextReviewAt"><value>Lượt ôn tiếp theo: {0}.</value></data>
+  <data name="WhenToday"><value>hôm nay lúc {0}</value></data>
+  <data name="WhenTomorrow"><value>ngày mai lúc {0}</value></data>
+  <data name="WhenDate"><value>ngày {0}</value></data>
+  <data name="LeechCount"><value>{0} mục hay quên</value></data>
+
+  <!-- Item kinds -->
+  <data name="KindAll"><value>Tất cả loại</value></data>
+  <data name="KindWord"><value>Từ</value></data>
+  <data name="KindPhrase"><value>Cụm từ</value></data>
+  <data name="KindSentence"><value>Câu</value></data>
+  <data name="KindStructure"><value>Cấu trúc</value></data>
+  <data name="KindGrammar"><value>Ngữ pháp</value></data>
+  <data name="KindTense"><value>Thì</value></data>
+
+  <!-- Notebook page -->
+  <data name="NotebookTitle.Text"><value>Sổ tay</value></data>
+  <data name="NotebookSearch.PlaceholderText"><value>Tìm từ hoặc nghĩa</value></data>
+  <data name="NotebookSearch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tìm trong sổ tay</value></data>
+  <data name="KindFilter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Loại mục</value></data>
+  <data name="OnlyLeechesText.Text"><value>Hay quên</value></data>
+  <data name="LeechTag.Text"><value>Hay quên</value></data>
+  <data name="ItemCount"><value>{0} mục</value></data>
+  <data name="FilteredCount"><value>{0} / {1} mục</value></data>
+  <data name="NotebookEmptyTitle.Text"><value>Sổ tay còn trống</value></data>
+  <data name="NotebookEmptyHint.Text"><value>Bôi đen một từ hoặc câu tiếng Anh ở bất kỳ ứng dụng nào, mở popup dịch rồi tích vào mục muốn lưu.</value></data>
+  <data name="NotebookNoMatches.Text"><value>Không tìm thấy mục nào khớp.</value></data>
+  <data name="NotebookNoSelection.Text"><value>Chọn một mục trong danh sách để xem chi tiết.</value></data>
+  <data name="BackToListButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Quay lại danh sách</value></data>
+  <data name="BackToListText.Text"><value>Danh sách</value></data>
+  <data name="DeleteItemButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Xóa khỏi sổ tay</value></data>
+  <data name="DeleteItemButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Xóa khỏi sổ tay</value></data>
+  <data name="DeleteItemTitle"><value>Xóa “{0}” khỏi sổ tay?</value></data>
+  <data name="DeleteItemQuestion"><value>Mục này, các câu đã lưu kèm và lịch sử ôn tập của nó sẽ bị xóa.</value></data>
+  <data name="DeleteItemConfirm"><value>Xóa</value></data>
+  <data name="SavedOn"><value>Lưu ngày {0}</value></data>
+  <data name="MeaningSection.Text"><value>Nghĩa</value></data>
+  <data name="MeaningBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Nghĩa</value></data>
+  <data name="SaveMeaningButton.Content"><value>Lưu</value></data>
+  <data name="MeaningSavedStatus"><value>Đã lưu nghĩa mới.</value></data>
+  <data name="ScheduleSection.Text"><value>Lịch ôn</value></data>
+  <data name="ScheduleNew"><value>Mục mới, chưa ôn lần nào.</value></data>
+  <data name="ScheduleDue"><value>Đã đến hạn ôn.</value></data>
+  <data name="ScheduleAt"><value>Ôn lại {0}.</value></data>
+  <data name="ReviewStats"><value>Đã ôn {0} lần · Quên {1} lần</value></data>
+  <data name="HookSection.Text"><value>Mẹo nhớ</value></data>
+  <data name="NoHookText.Text"><value>Chưa có mẹo nhớ.</value></data>
+  <data name="NewHookText.Text"><value>Tạo mẹo nhớ mới (AI)</value></data>
+  <data name="LeechMessage"><value>Bạn đã quên mục này {0} lần. Thử một mẹo nhớ khác với cách cũ.</value></data>
+  <data name="ContextsSection.Text"><value>Gặp trong câu</value></data>
+  <data name="NoContextsText.Text"><value>Chưa lưu câu nào.</value></data>
+  <data name="ContextSourceApp"><value>{0} · {1}</value></data>
+
+  <!-- Review page -->
+  <data name="ReviewTitle.Text"><value>Ôn tập</value></data>
+  <data name="ReviewRemaining"><value>Còn {0} mục</value></data>
+  <data name="OpenNotebookButton.Content"><value>Mở sổ tay</value></data>
+  <data name="ReviewEmptyNotebook"><value>Sổ tay còn trống, chưa có gì để ôn.</value></data>
+  <data name="ReviewNothingDue"><value>Đã ôn xong. Không có mục nào cần ôn lúc này.</value></data>
+  <data name="QuestionMeaning"><value>Nhớ nghĩa</value></data>
+  <data name="QuestionCloze"><value>Điền vào chỗ trống</value></data>
+  <data name="QuestionTypeWord"><value>Gõ từ tiếng Anh</value></data>
+  <data name="InstructionMeaningWord"><value>Từ này nghĩa là gì? Nghĩ ra câu trả lời rồi hiện đáp án.</value></data>
+  <data name="InstructionMeaningSentence"><value>Câu này nghĩa là gì? Dịch trong đầu rồi hiện đáp án.</value></data>
+  <data name="InstructionMeaningStructure"><value>Cấu trúc này dùng để diễn đạt điều gì?</value></data>
+  <data name="InstructionMeaningGrammar"><value>Nhớ lại điểm ngữ pháp này dùng khi nào.</value></data>
+  <data name="InstructionCloze"><value>Gõ phần còn thiếu trong câu:</value></data>
+  <data name="InstructionTypeWord"><value>Gõ từ hoặc cụm từ tiếng Anh có nghĩa:</value></data>
+  <data name="AnswerBox.PlaceholderText"><value>Gõ câu trả lời rồi nhấn Enter</value></data>
+  <data name="AnswerBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Câu trả lời</value></data>
+  <data name="ShowAnswerText"><value>Hiện đáp án</value></data>
+  <data name="CheckAnswerText"><value>Kiểm tra</value></data>
+  <data name="VerdictExact"><value>Chính xác</value></data>
+  <data name="VerdictClose"><value>Gần đúng</value></data>
+  <data name="VerdictWrong"><value>Chưa đúng</value></data>
+  <data name="ExpectedAnswerLabel.Text"><value>Đáp án:</value></data>
+  <data name="RateQuestion.Text"><value>Bạn nhớ mục này thế nào?</value></data>
+  <data name="RateAgainText.Text"><value>Quên</value></data>
+  <data name="RateHardText.Text"><value>Khó</value></data>
+  <data name="RateGoodText.Text"><value>Được</value></data>
+  <data name="RateEasyText.Text"><value>Dễ</value></data>
+  <data name="IntervalMinutes"><value>{0} phút</value></data>
+  <data name="IntervalHours"><value>{0} giờ</value></data>
+  <data name="IntervalDays"><value>{0} ngày</value></data>
+  <data name="IntervalMonths"><value>{0} tháng</value></data>
+  <data name="IntervalYears"><value>{0} năm</value></data>
+  <data name="ReviewShortcutRecall"><value>Phím tắt: Space hoặc Enter để hiện đáp án; 1 Quên, 2 Khó, 3 Được, 4 Dễ.</value></data>
+  <data name="ReviewShortcutTyped"><value>Phím tắt: Enter để kiểm tra; sau đó 1 Quên, 2 Khó, 3 Được, 4 Dễ.</value></data>
+  <data name="ReviewDoneTitle.Text"><value>Xong phiên ôn tập</value></data>
+  <data name="ReviewSummary"><value>Bạn đã ôn {0} mục.</value></data>
+  <data name="ReviewAgainButton.Content"><value>Ôn tiếp</value></data>
+  <data name="BackHomeButton.Content"><value>Về trang chủ</value></data>
+
+  <!-- Settings: review and data -->
+  <data name="GroupReview.Text"><value>Ôn tập</value></data>
+  <data name="RetentionCard.Header"><value>Tỉ lệ nhớ mong muốn</value></data>
+  <data name="RetentionCard.Description"><value>Cao hơn thì nhớ chắc hơn nhưng phải ôn nhiều hơn. Mặc định 90%.</value></data>
+  <data name="RetentionSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tỉ lệ nhớ mong muốn</value></data>
+  <data name="NewPerDayCard.Header"><value>Mục mới mỗi ngày</value></data>
+  <data name="NewPerDayCard.Description"><value>Số mục chưa ôn lần nào được đưa vào mỗi ngày. Mục đến hạn thì luôn được ôn hết.</value></data>
+  <data name="NewPerDayBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Mục mới mỗi ngày</value></data>
+  <data name="GroupData.Text"><value>Dữ liệu</value></data>
+  <data name="ExportCard.Header"><value>Xuất sổ tay</value></data>
+  <data name="ExportCard.Description"><value>Lưu toàn bộ sổ tay, lịch ôn và lịch sử ôn vào một file JSON.</value></data>
+  <data name="ExportButton.Content"><value>Xuất...</value></data>
+  <data name="ImportCard.Header"><value>Nhập sổ tay</value></data>
+  <data name="ImportCard.Description"><value>Thêm các mục từ một file đã xuất. Mục đã có giữ nguyên lịch ôn và được thêm các câu còn thiếu.</value></data>
+  <data name="ImportButton.Content"><value>Nhập...</value></data>
+  <data name="ExportDone"><value>Đã xuất {0} mục.</value></data>
+  <data name="ImportDone"><value>Đã thêm {0} mục mới, gộp {1} mục đã có.</value></data>
+  <data name="ImportFailed"><value>Không nhập được: file này không phải file sổ tay EasyEnglish.</value></data>
+  <data name="TransferFailed"><value>Không đọc hoặc ghi được file. Hãy thử chọn vị trí khác.</value></data>
+  <data name="ExportFileName"><value>so-tay-easyenglish</value></data>
+  <data name="JsonFileType"><value>Sổ tay EasyEnglish (JSON)</value></data>
+
+  <!-- Tray -->
+  <data name="TrayReview"><value>Ôn tập</value></data>
+  <data name="TrayReviewDue"><value>Ôn tập ({0} mục cần ôn)</value></data>
+  <data name="TrayToolTipDue"><value>EasyEnglish · {0} mục cần ôn</value></data>
 </root>

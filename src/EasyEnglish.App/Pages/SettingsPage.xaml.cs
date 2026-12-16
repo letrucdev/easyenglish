@@ -14,11 +14,13 @@ namespace EasyEnglish.App.Pages;
 public sealed partial class SettingsPage : Page
 {
     private const string ExeFilter = ".exe";
+    private const string JsonFilter = ".json";
 
     public SettingsPage()
     {
         ViewModel = App.Services.GetRequiredService<SettingsViewModel>();
         InitializeComponent();
+        Responsive.Track(this, LayoutRoot);
     }
 
     public SettingsViewModel ViewModel { get; }
@@ -110,5 +112,35 @@ public sealed partial class SettingsPage : Page
         picker.FileTypeFilter.Add(ExeFilter);
         IReadOnlyList<PickFileResult> files = await picker.PickMultipleFilesAsync();
         return files.Select(file => AppIdentity.FromPath(file.Path)).ToList();
+    }
+
+    private async void OnExportClick(object sender, RoutedEventArgs e)
+    {
+        FileSavePicker picker = new(XamlRoot.ContentIslandEnvironment.AppWindowId)
+        {
+            SuggestedFileName = $"{Texts.Get("ExportFileName")}-{DateTime.Now:yyyy-MM-dd}",
+            DefaultFileExtension = JsonFilter,
+            SuggestedStartFolder = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+        };
+        picker.FileTypeChoices.Add(Texts.Get("JsonFileType"), [JsonFilter]);
+        PickFileResult? file = await picker.PickSaveFileAsync();
+        if (file is not null)
+        {
+            await ViewModel.ExportAsync(file.Path);
+        }
+    }
+
+    private async void OnImportClick(object sender, RoutedEventArgs e)
+    {
+        FileOpenPicker picker = new(XamlRoot.ContentIslandEnvironment.AppWindowId)
+        {
+            SuggestedStartFolder = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+        };
+        picker.FileTypeFilter.Add(JsonFilter);
+        PickFileResult? file = await picker.PickSingleFileAsync();
+        if (file is not null && await ViewModel.ImportAsync(file.Path))
+        {
+            await App.RefreshDueCountAsync();
+        }
     }
 }

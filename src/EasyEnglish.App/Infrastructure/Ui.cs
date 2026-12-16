@@ -15,6 +15,10 @@ public static class Ui
 
     public static Visibility ShowText(string? value) => string.IsNullOrWhiteSpace(value) ? Visibility.Collapsed : Visibility.Visible;
 
+    public static Visibility HideText(string? value) => string.IsNullOrWhiteSpace(value) ? Visibility.Visible : Visibility.Collapsed;
+
+    public static InfoBarSeverity ErrorOrSuccess(bool failed) => failed ? InfoBarSeverity.Error : InfoBarSeverity.Success;
+
     public static bool HasText(string? value) => !string.IsNullOrWhiteSpace(value);
 
     public static bool Not(bool value) => !value;

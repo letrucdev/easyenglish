@@ -1,3 +1,4 @@
+using EasyEnglish.App.Infrastructure;
 using EasyEnglish.App.ViewModels;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -13,6 +14,7 @@ public sealed partial class HomePage : Page
     {
         ViewModel = App.Services.GetRequiredService<HomeViewModel>();
         InitializeComponent();
+        Responsive.Track(this, LayoutRoot);
     }
 
     public HomeViewModel ViewModel { get; }
@@ -21,7 +23,12 @@ public sealed partial class HomePage : Page
     {
         base.OnNavigatedTo(e);
         await ViewModel.RefreshAsync();
+        await App.RefreshDueCountAsync();
     }
 
     private void OnOpenSettingsClick(object sender, RoutedEventArgs e) => App.ShowMainWindow(typeof(SettingsPage));
+
+    private void OnStartReviewClick(object sender, RoutedEventArgs e) => App.ShowMainWindow(typeof(ReviewPage));
+
+    private void OnOpenNotebookClick(object sender, RoutedEventArgs e) => App.ShowMainWindow(typeof(NotebookPage));
 }

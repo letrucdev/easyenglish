@@ -14,23 +14,39 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <TitleBar x:Name="AppTitleBar" Title="EasyEnglish">
+        <!-- The pane button lives in the title bar, so it never covers page content in the narrow (minimal) layout. -->
+        <TitleBar x:Name="AppTitleBar" Title="EasyEnglish" IsPaneToggleButtonVisible="True" PaneToggleRequested="OnPaneToggleRequested">
             <TitleBar.IconSource>
                 <ImageIconSource ImageSource="Assets/AppIcon.ico" />
             </TitleBar.IconSource>
         </TitleBar>
 
+        <!-- Auto: expanded pane on wide windows, icons only below 1008 px, a menu button below 641 px. -->
         <NavigationView
             x:Name="Navigation"
             Grid.Row="1"
             IsBackButtonVisible="Collapsed"
+            IsPaneToggleButtonVisible="False"
             IsSettingsVisible="False"
-            PaneDisplayMode="Left"
+            PaneDisplayMode="Auto"
             SelectionChanged="OnNavigationSelectionChanged">
             <NavigationView.MenuItems>
                 <NavigationViewItem x:Name="HomeItem" x:Uid="NavHome" Tag="Home">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE80F;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="ReviewItem" x:Uid="NavReview" Tag="Review">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8EE;" />
+                    </NavigationViewItem.Icon>
+                    <NavigationViewItem.InfoBadge>
+                        <InfoBadge x:Name="DueBadge" Visibility="Collapsed" />
+                    </NavigationViewItem.InfoBadge>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NotebookItem" x:Uid="NavNotebook" Tag="Notebook">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8F1;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>

@@ -18,6 +18,7 @@ public sealed class TrayIconHost(SelectionCaptureService capture) : IDisposable
     private TaskbarIcon? icon;
     private MenuFlyoutSubItem? pauseMenu;
     private MenuFlyoutItem? resumeItem;
+    private MenuFlyoutItem? reviewItem;
 
     public void Create()
     {
@@ -29,9 +30,12 @@ public sealed class TrayIconHost(SelectionCaptureService capture) : IDisposable
         resumeItem.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
 
         MenuFlyout menu = new();
+        menu.Opening += async (_, _) => await App.RefreshDueCountAsync();
         menu.Items.Add(pauseMenu);
         menu.Items.Add(resumeItem);
         menu.Items.Add(new MenuFlyoutSeparator());
+        reviewItem = Item(Texts.Get("TrayReview"), "", () => App.ShowMainWindow(typeof(ReviewPage)));
+        menu.Items.Add(reviewItem);
         menu.Items.Add(Item(Texts.Get("TrayOpen"), "", () => App.ShowMainWindow(typeof(HomePage))));
         menu.Items.Add(Item(Texts.Get("TraySettings"), "", () => App.ShowMainWindow(typeof(SettingsPage))));
         menu.Items.Add(new MenuFlyoutSeparator());
@@ -46,6 +50,20 @@ public sealed class TrayIconHost(SelectionCaptureService capture) : IDisposable
             LeftClickCommand = new CommunityToolkit.Mvvm.Input.RelayCommand(() => App.ShowMainWindow(typeof(HomePage))),
         };
         icon.ForceCreate(enablesEfficiencyMode: false);
+    }
+
+    // D25: the tray shows how many items are waiting, in the menu and the tooltip.
+    public void SetDueCount(int count)
+    {
+        if (reviewItem is not null)
+        {
+            reviewItem.Text = count > 0 ? Texts.TrayReviewDue(count) : Texts.Get("TrayReview");
+        }
+
+        if (icon is not null)
+        {
+            icon.ToolTipText = count > 0 ? Texts.TrayToolTipDue(count) : Texts.Get("TrayToolTip");
+        }
     }
 
     public void Dispose() => icon?.Dispose();

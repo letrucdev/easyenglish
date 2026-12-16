@@ -15,8 +15,22 @@
         </Style>
     </Page.Resources>
 
+    <Grid x:Name="LayoutRoot">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup>
+                <VisualState x:Name="Wide" />
+                <VisualState x:Name="Narrow">
+                    <VisualState.Setters>
+                        <Setter Target="ContentPanel.Padding" Value="16,20,16,24" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
     <ScrollViewer>
-        <StackPanel MaxWidth="880" Padding="40,28,40,28" Spacing="4" HorizontalAlignment="Stretch">
+        <!-- The full-width grid lets the content column keep its MaxWidth without the ScrollViewer shifting it. -->
+        <Grid>
+        <StackPanel x:Name="ContentPanel" MaxWidth="1000" Padding="40,28,40,28" Spacing="4" HorizontalAlignment="Stretch">
             <TextBlock x:Uid="SettingsTitle" Style="{StaticResource TitleTextBlockStyle}" Margin="0,0,0,8" />
 
             <TextBlock x:Uid="GroupCapture" Style="{StaticResource GroupHeaderStyle}" Margin="0,0,0,4" />
@@ -275,6 +289,25 @@
             </toolkit:SettingsExpander>
 
 
+            <TextBlock x:Uid="GroupReview" Style="{StaticResource GroupHeaderStyle}" />
+            <toolkit:SettingsCard x:Uid="RetentionCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE9D9;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{x:Bind ViewModel.RetentionText, Mode=OneWay}" VerticalAlignment="Center" MinWidth="36" TextAlignment="Right" />
+                    <Slider x:Uid="RetentionSlider" Width="200" Minimum="{x:Bind vm:SettingsViewModel.MinRetentionPercent}" Maximum="{x:Bind vm:SettingsViewModel.MaxRetentionPercent}"
+                            StepFrequency="1" SmallChange="1" TickFrequency="5" Value="{x:Bind ViewModel.RetentionPercent, Mode=TwoWay}" />
+                </StackPanel>
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="NewPerDayCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE710;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <NumberBox x:Uid="NewPerDayBox" MinWidth="120" Minimum="0" Maximum="{x:Bind vm:SettingsViewModel.MaxNewItemsPerDay}" SmallChange="5" LargeChange="10"
+                           SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.NewItemsPerDay, Mode=TwoWay}" />
+            </toolkit:SettingsCard>
+
             <TextBlock x:Uid="GroupGeneral" Style="{StaticResource GroupHeaderStyle}" />
             <toolkit:SettingsCard x:Uid="StartupCard">
                 <toolkit:SettingsCard.HeaderIcon>
@@ -293,6 +326,26 @@
                 </toolkit:SettingsCard.HeaderIcon>
                 <ComboBox MinWidth="200" ItemsSource="{x:Bind vm:SettingsViewModel.Themes}" SelectedIndex="{x:Bind ViewModel.ThemeIndex, Mode=TwoWay}" />
             </toolkit:SettingsCard>
+
+            <TextBlock x:Uid="GroupData" Style="{StaticResource GroupHeaderStyle}" />
+            <toolkit:SettingsCard x:Uid="ExportCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xEDE1;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <Button x:Uid="ExportButton" Click="OnExportClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsTransferring), Mode=OneWay}" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="ImportCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE8B5;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <Button x:Uid="ImportButton" Click="OnImportClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsTransferring), Mode=OneWay}" />
+            </toolkit:SettingsCard>
+            <InfoBar IsClosable="False" Margin="0,4,0,0" Message="{x:Bind ViewModel.TransferStatus, Mode=OneWay}"
+                     Visibility="{x:Bind infra:Ui.ShowText(ViewModel.TransferStatus), Mode=OneWay}"
+                     Severity="{x:Bind infra:Ui.ErrorOrSuccess(ViewModel.TransferFailed), Mode=OneWay}"
+                     IsOpen="{x:Bind infra:Ui.HasText(ViewModel.TransferStatus), Mode=OneWay}" />
         </StackPanel>
+        </Grid>
     </ScrollViewer>
+    </Grid>
 </Page>
