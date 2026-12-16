@@ -8,6 +8,7 @@ public enum AnalysisTask
     ExplainWord,
     AnalyzeSentence,
     TranslateParagraph,
+    MemoryHook,
 }
 
 public static class Prompts
@@ -53,6 +54,7 @@ public static class Prompts
         AnalysisTask.ExplainWord => "explain the selected word or phrase as used in the context sentence",
         AnalysisTask.AnalyzeSentence => "translate and analyse the selected sentence: word meanings, structure, grammar points and tenses",
         AnalysisTask.TranslateParagraph => "translate the selected text",
+        AnalysisTask.MemoryHook => "the learner keeps forgetting the selected item; write a new memory hook for it, different from the previous hook given in the context, and two example sentences",
         _ => throw new ArgumentOutOfRangeException(nameof(task), task, null),
     };
 

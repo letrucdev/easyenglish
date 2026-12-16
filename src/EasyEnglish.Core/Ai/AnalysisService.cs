@@ -54,6 +54,15 @@ public sealed partial class AnalysisService(
     public Task<AnalysisResult<ParagraphTranslation>> TranslateParagraphAsync(string text, AnalysisOptions options, CancellationToken cancellationToken = default) =>
         RunAsync<ParagraphTranslation>(AnalysisTask.TranslateParagraph, text, null, options, cancellationToken);
 
+    // Decision D22: an often-forgotten item gets a hook from a new angle; the previous hook is passed as context.
+    public Task<AnalysisResult<MemoryHook>> CreateMemoryHookAsync(string term, string meaning, string? previousHook, AnalysisOptions options, CancellationToken cancellationToken = default)
+    {
+        string context = string.IsNullOrWhiteSpace(previousHook)
+            ? $"Meaning: {meaning}"
+            : $"Meaning: {meaning}\nPrevious hook: {previousHook}";
+        return RunAsync<MemoryHook>(AnalysisTask.MemoryHook, term, context, options, cancellationToken);
+    }
+
     public async Task<long> GetMonthlySpendMicroUsdAsync(CancellationToken cancellationToken = default)
     {
         DateTimeOffset monthStart = CurrentMonthStart();

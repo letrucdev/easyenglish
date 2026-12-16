@@ -1,5 +1,6 @@
 using EasyEnglish.Core.Ai;
 using EasyEnglish.Core.Notebook;
+using EasyEnglish.Core.Review;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -15,6 +16,10 @@ public sealed class EasyEnglishDbContext(DbContextOptions<EasyEnglishDbContext> 
 
     public DbSet<ItemContext> Contexts => Set<ItemContext>();
 
+    public DbSet<ReviewCard> Cards => Set<ReviewCard>();
+
+    public DbSet<ReviewLog> ReviewLogs => Set<ReviewLog>();
+
     public DbSet<AiResult> AiResults => Set<AiResult>();
 
     public DbSet<AiUsageRecord> AiUsage => Set<AiUsageRecord>();
@@ -28,6 +33,8 @@ public sealed class EasyEnglishDbContext(DbContextOptions<EasyEnglishDbContext> 
     {
         ConfigureItems(modelBuilder.Entity<NotebookItem>());
         ConfigureContexts(modelBuilder.Entity<ItemContext>());
+        ConfigureCards(modelBuilder.Entity<ReviewCard>());
+        ConfigureReviewLogs(modelBuilder.Entity<ReviewLog>());
         ConfigureAiResults(modelBuilder.Entity<AiResult>());
         ConfigureAiUsage(modelBuilder.Entity<AiUsageRecord>());
     }
@@ -49,6 +56,7 @@ public sealed class EasyEnglishDbContext(DbContextOptions<EasyEnglishDbContext> 
         item.Property(i => i.CreatedAt).HasDefaultValueSql(UnixMillisecondsNowSql);
         item.HasIndex(i => new { i.Kind, i.NormalizedTerm }).IsUnique();
         item.HasMany(i => i.Contexts).WithOne().HasForeignKey(c => c.ItemId).OnDelete(DeleteBehavior.Cascade);
+        item.HasOne(i => i.Card).WithOne().HasForeignKey<ReviewCard>(c => c.ItemId).OnDelete(DeleteBehavior.Cascade);
     }
 
     private static void ConfigureContexts(EntityTypeBuilder<ItemContext> context)
@@ -58,6 +66,34 @@ public sealed class EasyEnglishDbContext(DbContextOptions<EasyEnglishDbContext> 
         context.Property(c => c.SurfaceForm).HasMaxLength(NotebookLimits.SurfaceFormMaxLength);
         context.Property(c => c.SourceApp).HasMaxLength(NotebookLimits.SourceAppMaxLength);
         context.Property(c => c.CapturedAt).HasDefaultValueSql(UnixMillisecondsNowSql);
+    }
+
+    private static void ConfigureCards(EntityTypeBuilder<ReviewCard> card)
+    {
+        card.ToTable("Cards", table => table.HasCheckConstraint("CK_Cards_State", EnumCheckSql<CardState>(nameof(ReviewCard.State))));
+        card.HasKey(c => c.ItemId);
+        card.Property(c => c.ItemId).ValueGeneratedNever();
+        card.Property(c => c.State).HasConversion<string>();
+        card.Ignore(c => c.Memory);
+        // Serves the due count and the review queue, which filter and sort on Due.
+        card.HasIndex(c => c.Due);
+    }
+
+    private static void ConfigureReviewLogs(EntityTypeBuilder<ReviewLog> log)
+    {
+        log.ToTable("ReviewLogs", table =>
+        {
+            table.HasCheckConstraint("CK_ReviewLogs_Rating", EnumCheckSql<ReviewRating>(nameof(ReviewLog.Rating)));
+            table.HasCheckConstraint("CK_ReviewLogs_QuestionType", EnumCheckSql<QuestionType>(nameof(ReviewLog.QuestionType)));
+            table.HasCheckConstraint("CK_ReviewLogs_StateBefore", EnumCheckSql<CardState>(nameof(ReviewLog.StateBefore)));
+        });
+        log.Property(l => l.Rating).HasConversion<string>();
+        log.Property(l => l.QuestionType).HasConversion<string>();
+        log.Property(l => l.StateBefore).HasConversion<string>();
+        log.HasOne<NotebookItem>().WithMany().HasForeignKey(l => l.ItemId).OnDelete(DeleteBehavior.Cascade);
+        // The item's history, and the daily new-item count and weekly report (phase 3), which filter on ReviewedAt.
+        log.HasIndex(l => l.ItemId);
+        log.HasIndex(l => l.ReviewedAt);
     }
 
     private static void ConfigureAiResults(EntityTypeBuilder<AiResult> result)

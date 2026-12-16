@@ -1,3 +1,6 @@
+using EasyEnglish.Core.Ai.Analysis;
+using EasyEnglish.Core.Review;
+
 namespace EasyEnglish.Core.Notebook;
 
 public sealed record NotebookEntry(
@@ -15,6 +18,31 @@ public enum SaveOutcome
     MergedIntoExisting,
 }
 
-public sealed record SaveReceipt(SaveOutcome Outcome, long ItemId, long? ContextId);
+// CardBefore and LookupLogId are set when a merge counted as a lapse (D11), so that undo can put the card back.
+public sealed record SaveReceipt(SaveOutcome Outcome, long ItemId, long? ContextId, CardSnapshot? CardBefore = null, long? LookupLogId = null);
 
 public sealed record ExistingItem(long Id, DateTimeOffset CreatedAt);
+
+public sealed record NotebookQuery(string? Search = null, ItemKind? Kind = null, bool OnlyLeeches = false);
+
+public sealed record NotebookRow(
+    long Id,
+    ItemKind Kind,
+    string Term,
+    string Meaning,
+    DateTimeOffset CreatedAt,
+    CardState State,
+    DateTimeOffset Due,
+    int Lapses,
+    bool IsLeech);
+
+public sealed record NotebookDetail(
+    long Id,
+    ItemKind Kind,
+    string Term,
+    string Meaning,
+    DateTimeOffset CreatedAt,
+    IReadOnlyList<ItemContext> Contexts,
+    CardSnapshot Card,
+    string? MemoryHook,
+    IReadOnlyList<HookExample> HookExamples);

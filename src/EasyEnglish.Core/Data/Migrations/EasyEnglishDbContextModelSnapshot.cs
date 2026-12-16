@@ -154,6 +154,9 @@ namespace EasyEnglish.Core.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("MemoryHookJson")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("NormalizedTerm")
                         .IsRequired()
                         .HasMaxLength(1000)
@@ -175,6 +178,95 @@ namespace EasyEnglish.Core.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("EasyEnglish.Core.Review.ReviewCard", b =>
+                {
+                    b.Property<long>("ItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double?>("Difficulty")
+                        .HasColumnType("REAL");
+
+                    b.Property<long>("Due")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsLeech")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Lapses")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("LastReview")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Reps")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double?>("Stability")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("Step")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ItemId");
+
+                    b.HasIndex("Due");
+
+                    b.ToTable("Cards", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Cards_State", "\"State\" IN ('New', 'Learning', 'Review', 'Relearning')");
+                        });
+                });
+
+            modelBuilder.Entity("EasyEnglish.Core.Review.ReviewLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ElapsedDays")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("ItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("QuestionType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Rating")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("ReviewedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ScheduledDays")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("StateBefore")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("ReviewedAt");
+
+                    b.ToTable("ReviewLogs", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ReviewLogs_QuestionType", "\"QuestionType\" IN ('Meaning', 'Cloze', 'TypeWord', 'Lookup')");
+
+                            t.HasCheckConstraint("CK_ReviewLogs_Rating", "\"Rating\" IN ('Again', 'Hard', 'Good', 'Easy')");
+
+                            t.HasCheckConstraint("CK_ReviewLogs_StateBefore", "\"StateBefore\" IN ('New', 'Learning', 'Review', 'Relearning')");
+                        });
+                });
+
             modelBuilder.Entity("EasyEnglish.Core.Notebook.ItemContext", b =>
                 {
                     b.HasOne("EasyEnglish.Core.Notebook.NotebookItem", null)
@@ -184,8 +276,28 @@ namespace EasyEnglish.Core.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("EasyEnglish.Core.Review.ReviewCard", b =>
+                {
+                    b.HasOne("EasyEnglish.Core.Notebook.NotebookItem", null)
+                        .WithOne("Card")
+                        .HasForeignKey("EasyEnglish.Core.Review.ReviewCard", "ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("EasyEnglish.Core.Review.ReviewLog", b =>
+                {
+                    b.HasOne("EasyEnglish.Core.Notebook.NotebookItem", null)
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("EasyEnglish.Core.Notebook.NotebookItem", b =>
                 {
+                    b.Navigation("Card");
+
                     b.Navigation("Contexts");
                 });
 #pragma warning restore 612, 618
