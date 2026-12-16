@@ -479,7 +479,9 @@
   <data name="NotifyOpenApp"><value>Ôn trong app</value></data>
   <data name="NotifyYouTyped"><value>Bạn gõ: {0}</value></data>
   <data name="NotifyNothingTyped"><value>Bạn chưa gõ gì.</value></data>
-  <data name="NotifyRate"><value>{0} · {1}</value></data>
+  <data name="NotifyTermMeaning"><value>{0}: {1}</value></data>
+  <data name="NotifyInterval"><value>{0} {1}</value></data>
+  <data name="NotifyIntervals"><value>Lần ôn sau: {0}</value></data>
   <data name="NotifyRateAgain"><value>Quên</value></data>
   <data name="NotifyRateHard"><value>Khó</value></data>
   <data name="NotifyRateGood"><value>Được</value></data>

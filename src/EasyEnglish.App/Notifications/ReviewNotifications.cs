@@ -140,30 +140,35 @@ public sealed partial class ReviewNotifications(
             return;
         }
 
-        AppNotificationBuilder builder = new();
+        // Three text lines at most: the answer, one detail, and when each rating brings the item back. The rating
+        // buttons carry only their word, so four of them fit one row without being cut off.
+        AppNotificationBuilder builder = new AppNotificationBuilder().AddArgument(ActionKey, ActionOpenReview);
+        string answer = Texts.NotifyTermMeaning(question.Term, question.Meaning);
+        string? detail;
         if (question.NeedsTypedAnswer)
         {
             string typed = click.UserInput.GetValueOrDefault(AnswerInput) ?? string.Empty;
             AnswerCheck check = AnswerChecker.Check(question.ExpectedAnswer, typed);
             string verdict = Texts.Get(check.IsExact ? "VerdictExact" : check.IsClose ? "VerdictClose" : "VerdictWrong");
-            builder.AddText($"{verdict} · {question.Term}");
-            builder.AddText(question.Meaning);
-            builder.AddText(check.IsExact ? question.Sentence ?? string.Empty : Texts.NotifyYouTyped(typed));
+            builder.AddText($"{verdict} · {answer}");
+            detail = check.IsExact ? question.Sentence : Texts.NotifyYouTyped(typed);
         }
         else
         {
-            builder.AddText(question.Term);
-            builder.AddText(question.Meaning);
-            if ((question.MemoryHook ?? question.Sentence) is { Length: > 0 } extra)
-            {
-                builder.AddText(extra);
-            }
+            builder.AddText(answer);
+            detail = question.MemoryHook ?? question.Sentence;
+        }
+
+        if (!string.IsNullOrWhiteSpace(detail))
+        {
+            builder.AddText(detail);
         }
 
         IReadOnlyDictionary<ReviewRating, TimeSpan> intervals = review.PreviewIntervals(question.Card);
+        builder.AddText(Texts.NotifyIntervals(intervals));
         foreach (ReviewRating rating in Enum.GetValues<ReviewRating>())
         {
-            builder.AddButton(new AppNotificationButton(Texts.NotifyRate(rating, intervals[rating]))
+            builder.AddButton(new AppNotificationButton(Texts.Get($"NotifyRate{rating}"))
                 .AddArgument(ActionKey, ActionRate)
                 .AddArgument(ItemKey, Invariant(question.ItemId))
                 .AddArgument(TypeKey, type.ToString())
@@ -171,7 +176,9 @@ public sealed partial class ReviewNotifications(
                 .AddArgument(RatingKey, rating.ToString()));
         }
 
-        builder.AddButton(OpenAppButton());
+        // A fifth button would squeeze the ratings; "Continue in app" goes to the "..." menu (clicking the body opens
+        // the app too).
+        builder.AddButton(OpenAppButton().SetContextMenuPlacement());
         Show(builder, ReviewTag, followUp: true);
     }
 

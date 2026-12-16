@@ -119,7 +119,16 @@ public static class Texts
     public static string NotifyYouTyped(string typed) =>
         string.IsNullOrWhiteSpace(typed) ? Get("NotifyNothingTyped") : Format("NotifyYouTyped", typed);
 
-    public static string NotifyRate(ReviewRating rating, TimeSpan interval) => Format("NotifyRate", Get($"NotifyRate{rating}"), Interval(interval));
+    public static string NotifyTermMeaning(string term, string meaning) =>
+        string.IsNullOrWhiteSpace(meaning) ? term : Format("NotifyTermMeaning", term, meaning);
+
+    // "Next review: Forgot 10 min · Hard 6 days · Good 8 days · Easy 14 days".
+    public static string NotifyIntervals(IReadOnlyDictionary<ReviewRating, TimeSpan> intervals)
+    {
+        ArgumentNullException.ThrowIfNull(intervals);
+        IEnumerable<string> parts = intervals.OrderBy(p => p.Key).Select(p => Format("NotifyInterval", Get($"NotifyRate{p.Key}"), Interval(p.Value)));
+        return Format("NotifyIntervals", string.Join(" · ", parts));
+    }
 
     public static string NotifyDoneTitle(int count) => Format("NotifyDoneTitle", count);
 
