@@ -160,7 +160,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="12">
                     <TextBlock Text="{x:Bind ViewModel.CacheStatus, Mode=OneWay}" VerticalAlignment="Center" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
                     <ProgressRing IsActive="{x:Bind ViewModel.ClearCacheCommand.IsRunning, Mode=OneWay, FallbackValue=False}" Width="16" Height="16" />
-                    <Button x:Uid="ClearCacheButton" Command="{x:Bind ViewModel.ClearCacheCommand}" />
+                    <Button x:Uid="ClearCacheButton" Click="OnClearCacheClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.ClearCacheCommand.IsRunning), Mode=OneWay, FallbackValue=True}" />
                 </StackPanel>
             </toolkit:SettingsCard>
 

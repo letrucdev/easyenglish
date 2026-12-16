@@ -1,3 +1,4 @@
+using EasyEnglish.App.Infrastructure;
 using EasyEnglish.App.ViewModels;
 
 using Microsoft.UI.Xaml;
@@ -21,10 +22,11 @@ public sealed partial class ApiKeyField : UserControl
         set => SetValue(RowProperty, value);
     }
 
-    // Deleting a saved key needs a second click in the flyout, so it never happens by accident.
-    private void OnRemoveKeyConfirmed(object sender, RoutedEventArgs e)
+    private async void OnRemoveKeyClick(object sender, RoutedEventArgs e)
     {
-        RemoveKeyFlyout.Hide();
-        Row?.RemoveKeyCommand.Execute(null);
+        if (Row is not null && await Confirmation.AskAsync(XamlRoot, Texts.Get("RemoveKeyTitle"), Texts.Get("RemoveKeyQuestion"), Texts.Get("RemoveConfirm")))
+        {
+            Row.RemoveKeyCommand.Execute(null);
+        }
     }
 }

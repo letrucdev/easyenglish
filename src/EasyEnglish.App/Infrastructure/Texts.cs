@@ -39,6 +39,10 @@ public static class Texts
 
     public static string ModelTier(ModelTier tier) => Get($"ModelTier{tier}");
 
+    public static string RemoveProviderTitle(string provider) => Format("RemoveProviderTitle", provider);
+
+    public static string RemoveAppTitle(string app) => Format("RemoveAppTitle", app);
+
     // Shows only the last characters of a saved key, enough to tell which key it is.
     public static string StoredKeyHint(string? key)
     {

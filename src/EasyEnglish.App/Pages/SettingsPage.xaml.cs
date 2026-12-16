@@ -34,7 +34,14 @@ public sealed partial class SettingsPage : Page
 
     private void OnMoveUpClick(object sender, RoutedEventArgs e) => WithRow(sender, ViewModel.MoveProviderUpCommand.Execute);
 
-    private void OnRemoveProviderClick(object sender, RoutedEventArgs e) => WithRow(sender, ViewModel.RemoveProviderCommand.Execute);
+    private async void OnRemoveProviderClick(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).Tag is ProviderRowViewModel row
+            && await Confirmation.AskAsync(XamlRoot, Texts.RemoveProviderTitle(row.ProviderName), Texts.Get("RemoveProviderQuestion"), Texts.Get("RemoveConfirm")))
+        {
+            ViewModel.RemoveProviderCommand.Execute(row);
+        }
+    }
 
     private static void WithRow(object sender, Action<ProviderRowViewModel> action)
     {
@@ -44,9 +51,28 @@ public sealed partial class SettingsPage : Page
         }
     }
 
-    private void OnRemovePrivateAppClick(object sender, RoutedEventArgs e) => WithApp(sender, ViewModel.RemovePrivateAppCommand.Execute);
+    private async void OnRemovePrivateAppClick(object sender, RoutedEventArgs e) =>
+        await RemoveAppAsync(sender, "RemovePrivateAppQuestion", ViewModel.RemovePrivateAppCommand.Execute);
 
-    private void OnRemoveExcludedAppClick(object sender, RoutedEventArgs e) => WithApp(sender, ViewModel.RemoveExcludedAppCommand.Execute);
+    private async void OnRemoveExcludedAppClick(object sender, RoutedEventArgs e) =>
+        await RemoveAppAsync(sender, "RemoveExcludedAppQuestion", ViewModel.RemoveExcludedAppCommand.Execute);
+
+    private async void OnClearCacheClick(object sender, RoutedEventArgs e)
+    {
+        if (await Confirmation.AskAsync(XamlRoot, Texts.Get("ClearCacheTitle"), Texts.Get("ClearCacheQuestion"), Texts.Get("ClearCacheConfirm")))
+        {
+            await ViewModel.ClearCacheCommand.ExecuteAsync(null);
+        }
+    }
+
+    private async Task RemoveAppAsync(object sender, string questionKey, Action<AppRowViewModel> remove)
+    {
+        if (((FrameworkElement)sender).Tag is AppRowViewModel app
+            && await Confirmation.AskAsync(XamlRoot, Texts.RemoveAppTitle(app.DisplayName), Texts.Get(questionKey), Texts.Get("RemoveAppConfirm")))
+        {
+            remove(app);
+        }
+    }
 
     private async void OnAddPrivateFromRunningClick(object sender, RoutedEventArgs e) => ViewModel.AddPrivateApps(await PickRunningAppsAsync());
 
@@ -55,14 +81,6 @@ public sealed partial class SettingsPage : Page
     private async void OnAddPrivateFromExeClick(object sender, RoutedEventArgs e) => ViewModel.AddPrivateApps(await PickExeFilesAsync());
 
     private async void OnAddExcludedFromExeClick(object sender, RoutedEventArgs e) => ViewModel.AddExcludedApps(await PickExeFilesAsync());
-
-    private static void WithApp(object sender, Action<AppRowViewModel> action)
-    {
-        if (((FrameworkElement)sender).Tag is AppRowViewModel app)
-        {
-            action(app);
-        }
-    }
 
     private async Task<IReadOnlyList<AppIdentity>> PickRunningAppsAsync()
     {

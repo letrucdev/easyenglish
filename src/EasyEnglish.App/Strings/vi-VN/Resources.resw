@@ -257,8 +257,7 @@
   <data name="SaveKeyText.Text"><value>Lưu khóa</value></data>
   <data name="ChangeKeyText.Text"><value>Đổi khóa</value></data>
   <data name="RemoveKeyText.Text"><value>Xóa khóa</value></data>
-  <data name="RemoveKeyQuestion.Text"><value>Xóa khóa API đã lưu? Bạn sẽ phải nhập lại khóa để dùng dịch vụ này.</value></data>
-  <data name="RemoveKeyConfirm.Content"><value>Xóa khóa</value></data>
+  <data name="RemoveKeyQuestion"><value>Bạn sẽ phải nhập lại khóa để dùng dịch vụ này.</value></data>
   <data name="EndpointCard.Header"><value>Địa chỉ máy chủ</value></data>
   <data name="EndpointCard.Description"><value>Không bắt buộc. Ví dụ OpenRouter, Groq, LM Studio hoặc Ollama trên máy khác.</value></data>
   <data name="EndpointInput.PlaceholderText"><value>https://…</value></data>
@@ -295,4 +294,16 @@
   <data name="AppSearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tìm ứng dụng</value></data>
   <data name="FindingAppsText.Text"><value>Đang tìm ứng dụng đang chạy…</value></data>
   <data name="NoAppsFoundText.Text"><value>Không tìm thấy ứng dụng nào.</value></data>
+
+  <data name="RemoveConfirm"><value>Xóa</value></data>
+  <data name="RemoveKeyTitle"><value>Xóa khóa API đã lưu?</value></data>
+  <data name="RemoveProviderTitle"><value>Xóa dịch vụ {0}?</value></data>
+  <data name="RemoveProviderQuestion"><value>Dịch vụ này sẽ bị xóa khỏi danh sách cùng model và địa chỉ máy chủ đã chọn. Khóa API đã lưu vẫn được giữ trên máy.</value></data>
+  <data name="RemoveAppTitle"><value>Gỡ {0} khỏi danh sách?</value></data>
+  <data name="RemoveAppConfirm"><value>Gỡ</value></data>
+  <data name="RemovePrivateAppQuestion"><value>Văn bản bạn chọn trong ứng dụng này sẽ lại có thể được gửi tới dịch vụ AI khi bạn bấm nút AI.</value></data>
+  <data name="RemoveExcludedAppQuestion"><value>EasyEnglish sẽ lại đọc vùng chọn trong ứng dụng này.</value></data>
+  <data name="ClearCacheTitle"><value>Xóa kết quả AI đã lưu?</value></data>
+  <data name="ClearCacheQuestion"><value>Những từ và câu đã hỏi AI sẽ phải hỏi lại từ đầu, và có thể tốn phí.</value></data>
+  <data name="ClearCacheConfirm"><value>Xóa</value></data>
 </root>
