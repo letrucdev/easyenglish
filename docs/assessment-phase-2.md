@@ -1,6 +1,6 @@
 # Assessment: phase 2 (notebook and FSRS review, leech tagging)
 
-Status: draft, waiting for the owner's answers to "Open questions". Written 2026-12-16 before any code.
+Status: approved 2026-12-16; the owner accepted every recommendation (decisions D51-D57). Written 2026-12-16 before any code.
 
 ## Problem
 
@@ -74,3 +74,12 @@ Recommendation: option 1 if it passes the reference vectors, otherwise option 2 
 5. **Typed answers**: show the difference and let the user rate themselves (recommended), or grade automatically
    (exact = Good, small typo = Hard, wrong = Again)?
 6. **Export / Import (D28)**: in phase 2 as a JSON file in Settings (recommended), or later?
+
+## Answers (2026-12-16)
+
+1. Fsrs.Sharp, which passes the py-fsrs reference vectors (D51).
+2. One card per item, question type rotating (D52).
+3. Recall the meaning, fill the blank, type the word (D53).
+4. 15 new items a day, no cap on due reviews (D54).
+5. Show the difference and let the learner rate (D55).
+6. Export / Import as a JSON file in Settings, in phase 2 (D57).

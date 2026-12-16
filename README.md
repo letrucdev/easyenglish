@@ -6,10 +6,13 @@ translation popup next to the cursor, and tick what you want to keep in your not
 - Words and phrases: meaning in the sentence you are reading, US/UK pronunciation, memory hook.
 - Sentences: translation, word-by-word meanings, structure, grammar points and tenses.
 - Paragraphs: full translation, then analysis of any sentence on demand.
+- Review: FSRS scheduling with three question types (recall the meaning, fill the blank, type the word), a daily
+  limit for new items, and an "Often forgotten" tag with a new AI memory hook on request.
+- Notebook: search, filter by kind, edit meanings, delete, and export or import everything as JSON.
 - AI providers: Claude (Anthropic), OpenAI and OpenAI-compatible endpoints, Google Gemini, local Ollama.
 
 Product decisions are recorded in [docs/decisions.md](docs/decisions.md); the current phase plan is in
-[docs/assessment-phase-1.md](docs/assessment-phase-1.md).
+[docs/assessment-phase-2.md](docs/assessment-phase-2.md) (phase 1: [docs/assessment-phase-1.md](docs/assessment-phase-1.md)).
 
 ## Requirements
 
@@ -38,8 +41,8 @@ dotnet ef migrations add <Name> --project src\EasyEnglish.Core --startup-project
 
 | Path | Contents |
 |---|---|
-| `src/EasyEnglish.App` | WinUI 3 app: selection capture (mouse hook, hotkey, UI Automation, clipboard fallback), popups, tray icon, settings, onboarding. User-facing texts are in `Strings/vi-VN/Resources.resw`. |
-| `src/EasyEnglish.Core` | Notebook storage (EF Core + SQLite), AI analysis for all providers, selection classification. |
+| `src/EasyEnglish.App` | WinUI 3 app: selection capture (mouse hook, hotkey, UI Automation, clipboard fallback), popups, notebook and review pages, tray icon, settings, onboarding. User-facing texts are in `Strings/vi-VN/Resources.resw`. |
+| `src/EasyEnglish.Core` | Notebook storage (EF Core + SQLite), FSRS review scheduling (`Review/`), export and import, AI analysis for all providers, selection classification. |
 | `tests/EasyEnglish.Core.Tests` | MSTest unit tests for Core. |
 | `tools/EasyEnglish.DictionaryBuilder` | Converts the Wiktionary extract and ECDICT lemma list into the offline dictionary file (see THIRD-PARTY-NOTICES.md). |
 | `docs/` | Decision log and phase assessments. |
@@ -49,6 +52,7 @@ dotnet ef migrations add <Name> --project src\EasyEnglish.Core --startup-project
 Everything stays on this computer, in the app's package folder
 (`%LOCALAPPDATA%\Packages\<package>\LocalState`): `easyenglish.db` (notebook, AI cache, usage),
 `settings.json`, `keys\` (API keys encrypted with DPAPI for the current Windows user) and `logs\app.log`.
+Settings > Data exports the notebook, its review schedule and history to a JSON file you choose.
 
 Words are looked up in the offline dictionary on this computer. Selected text is sent to an AI provider only when you press an AI button in a popup. Password managers and password fields are never
 read; apps you mark as private are analysed only by a local Ollama.
