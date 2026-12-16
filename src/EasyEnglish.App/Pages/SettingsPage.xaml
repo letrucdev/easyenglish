@@ -320,6 +320,19 @@
                         <TextBlock x:Uid="AddReminderTimeText" />
                     </StackPanel>
                 </Button>
+                <toolkit:SettingsExpander.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ReminderTimeRow">
+                        <toolkit:SettingsCard>
+                            <toolkit:SettingsCard.Header>
+                                <TimePicker x:Uid="ReminderTimePicker" ClockIdentifier="24HourClock" MinuteIncrement="5"
+                                            Time="{x:Bind Time, Mode=TwoWay}" />
+                            </toolkit:SettingsCard.Header>
+                            <Button x:Uid="RemoveReminderTimeButton" Style="{StaticResource PopupIconButtonStyle}" Tag="{x:Bind}" Click="OnRemoveReminderTimeClick">
+                                <FontIcon Glyph="&#xE74D;" Style="{StaticResource IconStyle}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                            </Button>
+                        </toolkit:SettingsCard>
+                    </DataTemplate>
+                </toolkit:SettingsExpander.ItemTemplate>
                 <toolkit:SettingsExpander.ItemsFooter>
                     <TextBlock x:Uid="NoReminderTimesText" Style="{StaticResource ExpanderFooterTextStyle}"
                                Visibility="{x:Bind infra:Ui.Show(Reminders.HasNoTimes), Mode=OneWay}" />
