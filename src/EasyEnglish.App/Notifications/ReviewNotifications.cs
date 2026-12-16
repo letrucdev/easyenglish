@@ -17,6 +17,7 @@ namespace EasyEnglish.App.Notifications;
 public sealed partial class ReviewNotifications(
     ReviewService review,
     WeeklyReportService reports,
+    TimeProvider clock,
     ILogger<ReviewNotifications> logger)
 {
     private const string ReviewTag = "review";
@@ -117,7 +118,9 @@ public sealed partial class ReviewNotifications(
                     break;
             }
         }
-        catch (Exception ex) when (ex is InvalidOperationException or FormatException or System.Runtime.InteropServices.COMException)
+#pragma warning disable CA1031 // A click handler must never end the tray app; the failure is logged.
+        catch (Exception ex)
+#pragma warning restore CA1031
         {
             LogClickFailed(logger, ex);
         }
@@ -125,15 +128,18 @@ public sealed partial class ReviewNotifications(
 
     private async Task ShowAnswerAsync(NotificationClick click)
     {
-        int done = ParseInt(click.Get(DoneKey));
-        ReviewQuestion? question = await review.GetQuestionAsync(ParseLong(click.Get(ItemKey)));
+        if (!TryReadStep(click, out long itemId, out QuestionType type, out int done))
+        {
+            return;
+        }
+
+        ReviewQuestion? question = await StillAskedAsync(itemId, type);
         if (question is null)
         {
             await ShowNextAsync(done);
             return;
         }
 
-        QuestionType type = Enum.Parse<QuestionType>(click.Get(TypeKey) ?? nameof(QuestionType.Meaning));
         AppNotificationBuilder builder = new();
         if (question.NeedsTypedAnswer)
         {
@@ -171,20 +177,39 @@ public sealed partial class ReviewNotifications(
 
     private async Task RateAsync(NotificationClick click)
     {
-        long itemId = ParseLong(click.Get(ItemKey));
-        QuestionType type = Enum.Parse<QuestionType>(click.Get(TypeKey) ?? nameof(QuestionType.Meaning));
-        ReviewRating rating = Enum.Parse<ReviewRating>(click.Get(RatingKey) ?? nameof(ReviewRating.Good));
-        try
+        if (!TryReadStep(click, out long itemId, out QuestionType type, out int done)
+            || !Enum.TryParse(click.Get(RatingKey), out ReviewRating rating))
         {
-            await review.AnswerAsync(itemId, rating, type);
-        }
-        catch (InvalidOperationException)
-        {
-            // The item was deleted after the question was shown; go on with the next one.
+            return;
         }
 
-        await App.RefreshDueCountAsync();
-        await ShowNextAsync(ParseInt(click.Get(DoneKey)) + 1);
+        // Deleted, or already reviewed in the app since this notification was shown: never rate a card twice.
+        if (await StillAskedAsync(itemId, type) is not null)
+        {
+            await review.AnswerAsync(itemId, rating, type);
+            await App.RefreshDueCountAsync();
+        }
+
+        await ShowNextAsync(done + 1);
+    }
+
+    // The question as it stands now, or null when the card is no longer due or now asks another question type.
+    private async Task<ReviewQuestion?> StillAskedAsync(long itemId, QuestionType type)
+    {
+        ReviewQuestion? question = await review.GetQuestionAsync(itemId);
+        bool due = question is not null && question.Card.State != CardState.New && question.Card.Due <= clock.GetUtcNow();
+        return due && question!.Type == type ? question : null;
+    }
+
+    // Buttons from an older version of the app, or tampered arguments, are ignored.
+    private static bool TryReadStep(NotificationClick click, out long itemId, out QuestionType type, out int done)
+    {
+        type = default;
+        done = 0;
+        return long.TryParse(click.Get(ItemKey), NumberStyles.None, CultureInfo.InvariantCulture, out itemId)
+            && Enum.TryParse(click.Get(TypeKey), out type)
+            && type != QuestionType.Lookup
+            && int.TryParse(click.Get(DoneKey), NumberStyles.None, CultureInfo.InvariantCulture, out done);
     }
 
     private async Task ShowNextAsync(int done)
@@ -273,14 +298,16 @@ public sealed partial class ReviewNotifications(
         AppNotification notification = builder.BuildNotification();
         if (tag == ReviewTag)
         {
-            notification.Expiration = DateTimeOffset.Now + ReminderLifetime;
+            notification.Expiration = clock.GetUtcNow() + ReminderLifetime;
         }
 
         try
         {
             AppNotificationManager.Default.Show(notification);
         }
-        catch (System.Runtime.InteropServices.COMException ex)
+#pragma warning disable CA1031 // CsWinRT maps failures to several exception types; a lost notification must not end the app.
+        catch (Exception ex)
+#pragma warning restore CA1031
         {
             LogShowFailed(logger, ex);
         }
@@ -295,10 +322,6 @@ public sealed partial class ReviewNotifications(
     }
 
     private static string Invariant(long value) => value.ToString(CultureInfo.InvariantCulture);
-
-    private static long ParseLong(string? value) => long.Parse(value ?? string.Empty, CultureInfo.InvariantCulture);
-
-    private static int ParseInt(string? value) => int.Parse(value ?? "0", CultureInfo.InvariantCulture);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not show a notification")]
     private static partial void LogShowFailed(ILogger logger, Exception exception);

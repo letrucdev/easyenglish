@@ -74,12 +74,22 @@ public static class ReminderPlanner
             : None(state);
     }
 
-    // Marks every reminder time up to now as dealt with, so a time added or a plan turned on later does not fire
-    // for a moment that has already passed.
-    public static ReminderState SkipPast(ReminderPlan plan, ReminderState state, DateTimeOffset now, TimeZoneInfo zone)
+    // After the plan changed: a reminder time that only the new plan has in the past (a time added earlier today, or
+    // reminders just turned on) is marked as dealt with, so it does not fire for a moment that has already passed.
+    // A time both plans share keeps its state, so a held reminder (D65) survives an unrelated change.
+    public static ReminderState SkipNewPast(ReminderPlan before, ReminderPlan after, ReminderState state, DateTimeOffset now, TimeZoneInfo zone)
     {
+        ArgumentNullException.ThrowIfNull(before);
+        ArgumentNullException.ThrowIfNull(after);
         ArgumentNullException.ThrowIfNull(state);
-        return state with { HandledSlot = ReminderSchedule.LatestAtOrBefore(plan, now, zone) ?? state.HandledSlot, HeldSlot = null };
+        DateTimeOffset? latestAfter = after.Enabled ? ReminderSchedule.LatestAtOrBefore(after, now, zone) : null;
+        DateTimeOffset? latestBefore = before.Enabled ? ReminderSchedule.LatestAtOrBefore(before, now, zone) : null;
+        if (latestAfter is not DateTimeOffset added || added == latestBefore || added <= state.HandledSlot)
+        {
+            return state;
+        }
+
+        return state with { HandledSlot = added };
     }
 
     private static async Task<ReminderDecision?> DecideReminderAsync(

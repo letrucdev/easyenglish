@@ -185,11 +185,36 @@ public sealed class ReminderPlannerTests
     }
 
     [TestMethod]
-    public void SkipPast_TimeAddedEarlierToday_IsMarkedAsHandled()
+    public void SkipNewPast_TimeAddedEarlierToday_IsMarkedAsHandled()
     {
-        ReminderState skipped = ReminderPlanner.SkipPast(ReminderPlan.Default, HandledUpTo(Local(2026, 12, 15, 21, 0)), Noon.AddHours(2), Hanoi);
+        ReminderPlan eveningOnly = NoReport with { Times = [new TimeOnly(21, 0)] };
+
+        ReminderState skipped = ReminderPlanner.SkipNewPast(
+            eveningOnly, NoReport, HandledUpTo(Local(2026, 12, 15, 21, 0)), Noon.AddMinutes(20), Hanoi);
 
         Assert.AreEqual(Noon, skipped.HandledSlot);
+    }
+
+    [TestMethod]
+    public void SkipNewPast_RemindersTurnedOn_SkipsTheTimeThatAlreadyPassed()
+    {
+        ReminderPlan off = NoReport with { Enabled = false };
+
+        ReminderState skipped = ReminderPlanner.SkipNewPast(
+            off, NoReport, HandledUpTo(Local(2026, 12, 15, 21, 0)), Noon.AddMinutes(30), Hanoi);
+
+        Assert.AreEqual(Noon, skipped.HandledSlot);
+    }
+
+    [TestMethod]
+    public void SkipNewPast_UnrelatedChange_KeepsAHeldReminder()
+    {
+        ReminderState held = HandledUpTo(Local(2026, 12, 15, 21, 0)) with { HeldSlot = Noon };
+        ReminderPlan reportOn = NoReport with { WeeklyReport = true };
+
+        ReminderState after = ReminderPlanner.SkipNewPast(NoReport, reportOn, held, Noon.AddHours(1), Hanoi);
+
+        Assert.AreEqual(held, after);
     }
 
     private static Task<ReminderDecision> DecideAsync(ReminderPlan plan, ReminderState state, DateTimeOffset now, FakeFacts facts) =>

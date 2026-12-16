@@ -9,7 +9,7 @@ using Microsoft.Windows.System.Power;
 namespace EasyEnglish.App.Notifications;
 
 // Runs the reminder plan inside the tray app (D68): a check every minute and after the computer wakes, so the time
-// of day is read from the clock each time rather than from elapsed timer time.
+// of day is read from the clock each time rather than from elapsed timer time. Everything runs on the UI thread.
 public sealed partial class ReminderHost(
     SettingsStore settings,
     ReminderStateStore stateStore,
@@ -23,6 +23,9 @@ public sealed partial class ReminderHost(
 
     private DispatcherQueueTimer? timer;
     private ReminderPlan plan = settings.Current.ToReminderPlan();
+
+    // A changed plan waits here until no check is running, so a check never saves state computed from the old one.
+    private ReminderPlan? pendingPlan;
     private bool checking;
 
     public void Start(DispatcherQueue dispatcher)
@@ -34,7 +37,12 @@ public sealed partial class ReminderHost(
         timer.Tick += async (_, _) => await CheckAsync();
         timer.Start();
         settings.Changed += (_, _) => dispatcher.TryEnqueue(OnSettingsChanged);
-        PowerManager.SystemSuspendStatusChanged += (_, _) => dispatcher.TryEnqueue(async () => await CheckAsync());
+        PowerManager.SystemSuspendStatusChanged += (_, _) => dispatcher.TryEnqueue(async () =>
+        {
+            // The learner may have travelled; .NET caches the local time zone.
+            TimeZoneInfo.ClearCachedData();
+            await CheckAsync();
+        });
         dispatcher.TryEnqueue(async () => await CheckAsync());
     }
 
@@ -59,7 +67,7 @@ public sealed partial class ReminderHost(
 
     private async Task CheckAsync()
     {
-        if (checking || !ReviewNotifications.IsEnabled)
+        if (checking)
         {
             return;
         }
@@ -67,6 +75,12 @@ public sealed partial class ReminderHost(
         checking = true;
         try
         {
+            ApplyPendingPlan();
+            if (!ReviewNotifications.IsEnabled)
+            {
+                return;
+            }
+
             ReminderDecision decision = await ReminderPlanner.DecideAsync(plan, stateStore.Current, clock.GetUtcNow(), clock.LocalTimeZone, this);
             if (decision.State != stateStore.Current)
             {
@@ -86,7 +100,9 @@ public sealed partial class ReminderHost(
                     break;
             }
         }
-        catch (Exception ex) when (ex is InvalidOperationException or IOException or System.Runtime.InteropServices.COMException)
+#pragma warning disable CA1031 // A timer callback must never end the tray app; the failure is logged and the next tick retries.
+        catch (Exception ex)
+#pragma warning restore CA1031
         {
             LogCheckFailed(logger, ex);
         }
@@ -96,17 +112,33 @@ public sealed partial class ReminderHost(
         }
     }
 
-    // A time added or reminders turned on later must not fire for a moment that has already passed.
-    private void OnSettingsChanged()
+    private async void OnSettingsChanged()
     {
         ReminderPlan changed = settings.Current.ToReminderPlan();
-        if (SamePlan(changed, plan))
+        if (SamePlan(changed, pendingPlan ?? plan))
         {
             return;
         }
 
+        pendingPlan = changed;
+        await CheckAsync();
+    }
+
+    // A time added or reminders turned on later must not fire for a moment that has already passed.
+    private void ApplyPendingPlan()
+    {
+        if (pendingPlan is not ReminderPlan changed)
+        {
+            return;
+        }
+
+        ReminderState state = ReminderPlanner.SkipNewPast(plan, changed, stateStore.Current, clock.GetUtcNow(), clock.LocalTimeZone);
         plan = changed;
-        stateStore.Save(ReminderPlanner.SkipPast(plan, stateStore.Current, clock.GetUtcNow(), clock.LocalTimeZone));
+        pendingPlan = null;
+        if (state != stateStore.Current)
+        {
+            stateStore.Save(state);
+        }
     }
 
     private static bool SamePlan(ReminderPlan a, ReminderPlan b) =>

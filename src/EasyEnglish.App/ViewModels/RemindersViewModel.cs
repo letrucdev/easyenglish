@@ -123,8 +123,20 @@ public sealed partial class RemindersViewModel : ObservableObject
     private T Track<T>(T row)
         where T : ObservableObject
     {
-        row.PropertyChanged += (_, _) => Save();
+        row.PropertyChanged += (_, _) => OnRowChanged(row);
         return row;
+    }
+
+    // A time set equal to another one merges into it, as the saved settings keep each time once.
+    private void OnRowChanged(ObservableObject row)
+    {
+        if (row is ReminderTimeRow time && Times.Count(t => t.Value == time.Value) > 1)
+        {
+            Times.Remove(time);
+            return;
+        }
+
+        Save();
     }
 
     private void Save()
