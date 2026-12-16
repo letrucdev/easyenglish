@@ -1,3 +1,5 @@
+<img src="docs/logo-horizontal.svg" alt="EasyEnglish" width="360">
+
 # EasyEnglish
 
 A Windows 11 app (WinUI 3) for Vietnamese learners of English. Select English text in any app, open the

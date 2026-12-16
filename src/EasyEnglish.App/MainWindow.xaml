@@ -17,7 +17,11 @@
         <!-- The pane button lives in the title bar, so it never covers page content in the narrow (minimal) layout. -->
         <TitleBar x:Name="AppTitleBar" Title="EasyEnglish" IsPaneToggleButtonVisible="True" PaneToggleRequested="OnPaneToggleRequested">
             <TitleBar.IconSource>
-                <ImageIconSource ImageSource="Assets/AppIcon.ico" />
+                <ImageIconSource>
+                    <ImageIconSource.ImageSource>
+                        <SvgImageSource UriSource="ms-appx:///Assets/AppIconFavicon.svg" />
+                    </ImageIconSource.ImageSource>
+                </ImageIconSource>
             </TitleBar.IconSource>
         </TitleBar>
 
