@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<Page
+<infra:ResponsivePage
     x:Class="EasyEnglish.App.Pages.HomePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     x:DefaultBindMode="OneWay"
+    xmlns:controls="using:EasyEnglish.App.Controls"
     xmlns:infra="using:EasyEnglish.App.Infrastructure">
 
     <Grid x:Name="LayoutRoot">
@@ -12,7 +13,7 @@
                 <VisualState x:Name="Wide" />
                 <VisualState x:Name="Narrow">
                     <VisualState.Setters>
-                        <Setter Target="ContentPanel.Padding" Value="16,20,16,24" />
+                        <Setter Target="ContentPanel.Padding" Value="{StaticResource PagePaddingNarrow}" />
                         <Setter Target="ReviewButton.(Grid.Row)" Value="1" />
                         <Setter Target="ReviewButton.(Grid.Column)" Value="0" />
                         <Setter Target="ReviewButton.HorizontalAlignment" Value="Stretch" />
@@ -28,9 +29,9 @@
         </VisualStateManager.VisualStateGroups>
 
         <ScrollViewer>
-            <!-- The full-width grid lets the content column keep its MaxWidth without the ScrollViewer shifting it. -->
-            <Grid>
-                <StackPanel x:Name="ContentPanel" MaxWidth="1000" Padding="40,28,40,28" Spacing="16" HorizontalAlignment="Stretch">
+            <!-- ContentColumn: full width up to MaxContentWidth, left-aligned (docs/ui-layout.md). -->
+            <controls:ContentColumn MaxContentWidth="1000">
+                <StackPanel x:Name="ContentPanel" Padding="{StaticResource PagePadding}" Spacing="16">
                     <TextBlock x:Uid="HomeTitle" Style="{StaticResource PageTitleTextStyle}" />
 
                     <InfoBar x:Uid="NoProviderInfo" Severity="Warning" IsClosable="False" IsOpen="{x:Bind ViewModel.NoProvider, Mode=OneWay}" Visibility="{x:Bind infra:Ui.Show(ViewModel.NoProvider), Mode=OneWay}">
@@ -133,7 +134,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </Grid>
+            </controls:ContentColumn>
         </ScrollViewer>
     </Grid>
-</Page>
+</infra:ResponsivePage>

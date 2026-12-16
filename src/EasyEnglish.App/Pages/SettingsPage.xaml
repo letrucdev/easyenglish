@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<Page
+<infra:ResponsivePage
     x:Class="EasyEnglish.App.Pages.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -9,11 +9,11 @@
     xmlns:controls="using:EasyEnglish.App.Controls"
     xmlns:vm="using:EasyEnglish.App.ViewModels">
 
-    <Page.Resources>
+    <infra:ResponsivePage.Resources>
         <Style x:Key="GroupHeaderStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
             <Setter Property="Margin" Value="0,20,0,4" />
         </Style>
-    </Page.Resources>
+    </infra:ResponsivePage.Resources>
 
     <Grid x:Name="LayoutRoot">
         <VisualStateManager.VisualStateGroups>
@@ -21,16 +21,16 @@
                 <VisualState x:Name="Wide" />
                 <VisualState x:Name="Narrow">
                     <VisualState.Setters>
-                        <Setter Target="ContentPanel.Padding" Value="16,20,16,24" />
+                        <Setter Target="ContentPanel.Padding" Value="{StaticResource PagePaddingNarrow}" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
     <ScrollViewer>
-        <!-- The full-width grid lets the content column keep its MaxWidth without the ScrollViewer shifting it. -->
-        <Grid>
-        <StackPanel x:Name="ContentPanel" MaxWidth="1000" Padding="40,28,40,28" Spacing="4" HorizontalAlignment="Stretch">
+        <!-- ContentColumn: full width up to MaxContentWidth, left-aligned (docs/ui-layout.md). -->
+        <controls:ContentColumn MaxContentWidth="1000">
+        <StackPanel x:Name="ContentPanel" Padding="{StaticResource PagePadding}" Spacing="4">
             <TextBlock x:Uid="SettingsTitle" Style="{StaticResource TitleTextBlockStyle}" Margin="0,0,0,8" />
 
             <TextBlock x:Uid="GroupCapture" Style="{StaticResource GroupHeaderStyle}" Margin="0,0,0,4" />
@@ -60,7 +60,7 @@
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE7BE;" />
                 </toolkit:SettingsCard.HeaderIcon>
-                <ComboBox MinWidth="200" ItemsSource="{x:Bind vm:SettingsViewModel.Levels}" DisplayMemberPath="Label" SelectedIndex="{x:Bind ViewModel.LevelIndex, Mode=TwoWay}" />
+                <ComboBox Width="200" ItemsSource="{x:Bind vm:SettingsViewModel.Levels}" DisplayMemberPath="Label" SelectedIndex="{x:Bind ViewModel.LevelIndex, Mode=TwoWay}" />
             </toolkit:SettingsCard>
             <toolkit:SettingsExpander x:Uid="GoalsCard">
                 <toolkit:SettingsExpander.HeaderIcon>
@@ -159,23 +159,37 @@
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8C7;" />
                 </toolkit:SettingsCard.HeaderIcon>
-                <StackPanel Spacing="4" HorizontalAlignment="Right">
-                    <NumberBox Value="{x:Bind ViewModel.MonthlyLimitUsd, Mode=TwoWay}" Minimum="0" SmallChange="1" SpinButtonPlacementMode="Compact" Width="140" />
-                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
-                        <ProgressRing IsActive="{x:Bind ViewModel.IsLoadingSpend, Mode=OneWay}" Width="12" Height="12" />
-                        <TextBlock Text="{x:Bind ViewModel.SpendText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <!-- The spend so far belongs to the description: the control area holds only the input, so the card
+                     keeps it on the right edge when wide and under the header when narrow (docs/ui-layout.md). -->
+                <toolkit:SettingsCard.Description>
+                    <StackPanel Spacing="2">
+                        <TextBlock x:Uid="LimitDescription" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{x:Bind ViewModel.SpendText, Mode=OneWay}" TextWrapping="Wrap" />
+                            <ProgressRing IsActive="{x:Bind ViewModel.IsLoadingSpend, Mode=OneWay}" Width="12" Height="12" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsLoadingSpend), Mode=OneWay}" />
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
+                </toolkit:SettingsCard.Description>
+                <NumberBox x:Uid="LimitBox" Width="200" Value="{x:Bind ViewModel.MonthlyLimitUsd, Mode=TwoWay}" Minimum="0" SmallChange="1" SpinButtonPlacementMode="Compact" />
             </toolkit:SettingsCard>
             <toolkit:SettingsCard x:Uid="ClearCacheCard">
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE74D;" />
                 </toolkit:SettingsCard.HeaderIcon>
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                    <TextBlock Text="{x:Bind ViewModel.CacheStatus, Mode=OneWay}" VerticalAlignment="Center" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                    <ProgressRing IsActive="{x:Bind ViewModel.ClearCacheCommand.IsRunning, Mode=OneWay, FallbackValue=False}" Width="16" Height="16" />
-                    <Button x:Uid="ClearCacheButton" Click="OnClearCacheClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.ClearCacheCommand.IsRunning), Mode=OneWay, FallbackValue=True}" />
-                </StackPanel>
+                <!-- The result of clearing goes into the description; the control area holds only the button. -->
+                <toolkit:SettingsCard.Description>
+                    <StackPanel Spacing="2">
+                        <TextBlock x:Uid="ClearCacheDescription" TextWrapping="Wrap" />
+                        <TextBlock Text="{x:Bind ViewModel.CacheStatus, Mode=OneWay}" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                                   Visibility="{x:Bind infra:Ui.ShowText(ViewModel.CacheStatus), Mode=OneWay}" />
+                    </StackPanel>
+                </toolkit:SettingsCard.Description>
+                <Button Click="OnClearCacheClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.ClearCacheCommand.IsRunning), Mode=OneWay, FallbackValue=True}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                        <TextBlock x:Uid="ClearCacheButtonText" />
+                    </StackPanel>
+                </Button>
             </toolkit:SettingsCard>
 
             <TextBlock x:Uid="GroupPrivacy" Style="{StaticResource GroupHeaderStyle}" />
@@ -304,7 +318,7 @@
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE710;" />
                 </toolkit:SettingsCard.HeaderIcon>
-                <NumberBox x:Uid="NewPerDayBox" MinWidth="120" Minimum="0" Maximum="{x:Bind vm:SettingsViewModel.MaxNewItemsPerDay}" SmallChange="5" LargeChange="10"
+                <NumberBox x:Uid="NewPerDayBox" Width="200" Minimum="0" Maximum="{x:Bind vm:SettingsViewModel.MaxNewItemsPerDay}" SmallChange="5" LargeChange="10"
                            SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.NewItemsPerDay, Mode=TwoWay}" />
             </toolkit:SettingsCard>
 
@@ -324,7 +338,7 @@
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE790;" />
                 </toolkit:SettingsCard.HeaderIcon>
-                <ComboBox MinWidth="200" ItemsSource="{x:Bind vm:SettingsViewModel.Themes}" SelectedIndex="{x:Bind ViewModel.ThemeIndex, Mode=TwoWay}" />
+                <ComboBox Width="200" ItemsSource="{x:Bind vm:SettingsViewModel.Themes}" SelectedIndex="{x:Bind ViewModel.ThemeIndex, Mode=TwoWay}" />
             </toolkit:SettingsCard>
 
             <TextBlock x:Uid="GroupData" Style="{StaticResource GroupHeaderStyle}" />
@@ -332,20 +346,30 @@
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xEDE1;" />
                 </toolkit:SettingsCard.HeaderIcon>
-                <Button x:Uid="ExportButton" Click="OnExportClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsTransferring), Mode=OneWay}" />
+                <Button Click="OnExportClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsTransferring), Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE74E;" FontSize="14" />
+                        <TextBlock x:Uid="ExportButtonText" />
+                    </StackPanel>
+                </Button>
             </toolkit:SettingsCard>
             <toolkit:SettingsCard x:Uid="ImportCard">
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8B5;" />
                 </toolkit:SettingsCard.HeaderIcon>
-                <Button x:Uid="ImportButton" Click="OnImportClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsTransferring), Mode=OneWay}" />
+                <Button Click="OnImportClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsTransferring), Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE8E5;" FontSize="14" />
+                        <TextBlock x:Uid="ImportButtonText" />
+                    </StackPanel>
+                </Button>
             </toolkit:SettingsCard>
             <InfoBar IsClosable="False" Margin="0,4,0,0" Message="{x:Bind ViewModel.TransferStatus, Mode=OneWay}"
                      Visibility="{x:Bind infra:Ui.ShowText(ViewModel.TransferStatus), Mode=OneWay}"
                      Severity="{x:Bind infra:Ui.ErrorOrSuccess(ViewModel.TransferFailed), Mode=OneWay}"
                      IsOpen="{x:Bind infra:Ui.HasText(ViewModel.TransferStatus), Mode=OneWay}" />
         </StackPanel>
-        </Grid>
+        </controls:ContentColumn>
     </ScrollViewer>
     </Grid>
-</Page>
+</infra:ResponsivePage>

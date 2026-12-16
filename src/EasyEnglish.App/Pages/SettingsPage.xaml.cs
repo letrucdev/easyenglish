@@ -11,7 +11,7 @@ using Microsoft.Windows.Storage.Pickers;
 
 namespace EasyEnglish.App.Pages;
 
-public sealed partial class SettingsPage : Page
+public sealed partial class SettingsPage : ResponsivePage
 {
     private const string ExeFilter = ".exe";
     private const string JsonFilter = ".json";
@@ -20,7 +20,6 @@ public sealed partial class SettingsPage : Page
     {
         ViewModel = App.Services.GetRequiredService<SettingsViewModel>();
         InitializeComponent();
-        Responsive.Track(this, LayoutRoot);
     }
 
     public SettingsViewModel ViewModel { get; }

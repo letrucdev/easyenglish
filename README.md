@@ -28,6 +28,7 @@ dotnet build EasyEnglish.slnx -p:Platform=x64      # never AnyCPU for the app
 winapp run src\EasyEnglish.App\EasyEnglish.App.csproj --detach   # packaged run with MSIX identity
 dotnet test tests\EasyEnglish.Core.Tests
 dotnet format EasyEnglish.slnx --verify-no-changes
+.\tools\check-layout.ps1                           # page layout rules (docs/ui-layout.md)
 ```
 
 EF Core migrations live in `src/EasyEnglish.Core/Data/Migrations` and are created with the local tool:

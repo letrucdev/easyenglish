@@ -49,6 +49,11 @@
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
 
+            <!-- Page layout (docs/ui-layout.md): every page uses these margins, so titles line up on every page. -->
+            <Thickness x:Key="PagePadding">40,28,40,28</Thickness>
+            <Thickness x:Key="PagePaddingNarrow">16,20,16,24</Thickness>
+            <Thickness x:Key="PagePaddingNoBottom">40,28,40,0</Thickness>
+            <Thickness x:Key="PagePaddingNarrowNoBottom">16,20,16,0</Thickness>
             <Style x:Key="SectionLabelTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />

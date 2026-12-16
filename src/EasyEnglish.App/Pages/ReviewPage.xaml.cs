@@ -15,13 +15,12 @@ using Windows.System;
 
 namespace EasyEnglish.App.Pages;
 
-public sealed partial class ReviewPage : Page
+public sealed partial class ReviewPage : ResponsivePage
 {
     public ReviewPage()
     {
         ViewModel = App.Services.GetRequiredService<ReviewViewModel>();
         InitializeComponent();
-        Responsive.Track(this, LayoutRoot);
         ViewModel.QuestionShown += OnQuestionShown;
         ViewModel.AnswerRevealed += OnAnswerRevealed;
     }

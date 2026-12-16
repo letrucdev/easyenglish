@@ -8,13 +8,12 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace EasyEnglish.App.Pages;
 
-public sealed partial class HomePage : Page
+public sealed partial class HomePage : ResponsivePage
 {
     public HomePage()
     {
         ViewModel = App.Services.GetRequiredService<HomeViewModel>();
         InitializeComponent();
-        Responsive.Track(this, LayoutRoot);
     }
 
     public HomeViewModel ViewModel { get; }

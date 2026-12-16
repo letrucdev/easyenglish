@@ -41,6 +41,7 @@ public sealed partial class NotebookViewModel(
     private static readonly TimeSpan SearchDelay = TimeSpan.FromMilliseconds(250);
 
     private int searchVersion;
+    private bool autoSelecting;
     private NotebookDetail? detail;
     private int loadVersion;
 
@@ -155,6 +156,23 @@ public sealed partial class NotebookViewModel(
 
     public void CloseDetail() => SelectedRow = null;
 
+    // Set by the page: true when the list and the detail are side by side.
+    public bool AutoSelectFirst { get; set; }
+
+    // True while the selected item was picked by EnsureSelection rather than by the user.
+    public bool SelectionIsAutomatic { get; private set; }
+
+    public void EnsureSelection()
+    {
+        if (AutoSelectFirst && SelectedRow is null && Rows.Count > 0)
+        {
+            autoSelecting = true;
+            SelectedRow = Rows[0];
+            autoSelecting = false;
+            SelectionIsAutomatic = true;
+        }
+    }
+
     partial void OnSearchChanged(string value) => _ = DelayedReloadAsync();
 
     partial void OnKindIndexChanged(int value) => _ = ReloadAsync(keepSelection: true);
@@ -163,6 +181,11 @@ public sealed partial class NotebookViewModel(
 
     partial void OnSelectedRowChanged(NotebookRowViewModel? value)
     {
+        if (!autoSelecting)
+        {
+            SelectionIsAutomatic = false;
+        }
+
         if (value is null)
         {
             ClearDetail();
@@ -171,6 +194,14 @@ public sealed partial class NotebookViewModel(
         {
             _ = LoadDetailAsync(value.Id);
         }
+    }
+
+    [RelayCommand]
+    private void ClearFilters()
+    {
+        Search = string.Empty;
+        KindIndex = 0;
+        OnlyLeeches = false;
     }
 
     [RelayCommand]
@@ -276,7 +307,10 @@ public sealed partial class NotebookViewModel(
         IsNotebookEmpty = total == 0;
         HasNoMatches = total > 0 && rows.Count == 0;
         CountText = rows.Count == total ? Texts.ItemCount(total) : Texts.FilteredCount(rows.Count, total);
+        bool wasAutomatic = SelectionIsAutomatic;
         SelectedRow = selectedId is long id ? Rows.FirstOrDefault(r => r.Id == id) : null;
+        SelectionIsAutomatic = SelectedRow is not null && wasAutomatic;
+        EnsureSelection();
     }
 
     private async Task LoadDetailAsync(long id)

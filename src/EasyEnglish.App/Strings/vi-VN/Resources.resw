@@ -195,7 +195,8 @@
   <data name="ProvidersCard.Header"><value>Dịch vụ dùng để dịch câu và phân tích ngữ pháp</value></data>
   <data name="ProvidersCard.Description"><value>Chỉ dùng khi bạn bấm nút AI trong popup. Dịch vụ mặc định được thử trước, lỗi thì chuyển sang dịch vụ tiếp theo.</value></data>
   <data name="LimitCard.Header"><value>Hạn mức chi tiêu mỗi tháng (USD)</value></data>
-  <data name="LimitCard.Description"><value>Vượt hạn mức thì tạm dừng các dịch vụ tính phí (vẫn tra được từ điển và Ollama)</value></data>
+  <data name="LimitDescription.Text"><value>Vượt hạn mức thì tạm dừng các dịch vụ tính phí (vẫn tra được từ điển và Ollama)</value></data>
+  <data name="LimitBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Hạn mức chi tiêu mỗi tháng (USD)</value></data>
   <data name="GeminiPrivacyInfo.Message"><value>Gói miễn phí của Gemini dùng nội dung bạn gửi để cải thiện sản phẩm của Google.</value></data>
   <data name="GroupPrivacy.Text"><value>Quyền riêng tư</value></data>
   <data name="PrivateAppsCard.Header"><value>Ứng dụng riêng tư</value></data>
@@ -211,8 +212,8 @@
   <data name="ThemeLight"><value>Sáng</value></data>
   <data name="ThemeDark"><value>Tối</value></data>
   <data name="ClearCacheCard.Header"><value>Kết quả AI đã lưu</value></data>
-  <data name="ClearCacheCard.Description"><value>Xóa để AI phân tích lại từ đầu</value></data>
-  <data name="ClearCacheButton.Content"><value>Xóa kết quả đã lưu</value></data>
+  <data name="ClearCacheDescription.Text"><value>Xóa để AI phân tích lại từ đầu</value></data>
+  <data name="ClearCacheButtonText.Text"><value>Xóa kết quả đã lưu</value></data>
 
   <data name="ModelPicker.PlaceholderText"><value>Chọn model</value></data>
   <data name="OllamaModelBox.PlaceholderText"><value>Ví dụ: llama3.2</value></data>
@@ -339,11 +340,14 @@
   <data name="LeechTag.Text"><value>Hay quên</value></data>
   <data name="ItemCount"><value>{0} mục</value></data>
   <data name="FilteredCount"><value>{0} / {1} mục</value></data>
-  <data name="NotebookEmptyTitle.Text"><value>Sổ tay còn trống</value></data>
-  <data name="NotebookEmptyHint.Text"><value>Bôi đen một từ hoặc câu tiếng Anh ở bất kỳ ứng dụng nào, mở popup dịch rồi tích vào mục muốn lưu.</value></data>
-  <data name="NotebookNoMatches.Text"><value>Không tìm thấy mục nào khớp.</value></data>
-  <data name="NotebookNoSelection.Text"><value>Chọn một mục trong danh sách để xem chi tiết.</value></data>
   <data name="BackToListButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Quay lại danh sách</value></data>
+  <data name="NotebookEmptyState.Title"><value>Sổ tay còn trống</value></data>
+  <data name="NotebookEmptyState.Description"><value>Bôi đen một từ hoặc câu tiếng Anh ở bất kỳ ứng dụng nào, mở popup dịch rồi tích vào mục muốn lưu. Mục đã lưu sẽ hiện ở đây để xem lại và ôn tập.</value></data>
+  <data name="NoMatchesState.Title"><value>Không tìm thấy mục nào</value></data>
+  <data name="NoMatchesState.Description"><value>Thử từ khóa khác hoặc bỏ bộ lọc.</value></data>
+  <data name="ClearFiltersButton.Content"><value>Xóa bộ lọc</value></data>
+  <data name="NoSelectionState.Title"><value>Chưa chọn mục nào</value></data>
+  <data name="NoSelectionState.Description"><value>Chọn một mục trong danh sách để xem nghĩa, lịch ôn và các câu đã gặp.</value></data>
   <data name="BackToListText.Text"><value>Danh sách</value></data>
   <data name="DeleteItemButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Xóa khỏi sổ tay</value></data>
   <data name="DeleteItemButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Xóa khỏi sổ tay</value></data>
@@ -419,10 +423,10 @@
   <data name="GroupData.Text"><value>Dữ liệu</value></data>
   <data name="ExportCard.Header"><value>Xuất sổ tay</value></data>
   <data name="ExportCard.Description"><value>Lưu toàn bộ sổ tay, lịch ôn và lịch sử ôn vào một file JSON.</value></data>
-  <data name="ExportButton.Content"><value>Xuất...</value></data>
+  <data name="ExportButtonText.Text"><value>Xuất ra file</value></data>
   <data name="ImportCard.Header"><value>Nhập sổ tay</value></data>
   <data name="ImportCard.Description"><value>Thêm các mục từ một file đã xuất. Mục đã có giữ nguyên lịch ôn và được thêm các câu còn thiếu.</value></data>
-  <data name="ImportButton.Content"><value>Nhập...</value></data>
+  <data name="ImportButtonText.Text"><value>Chọn file để nhập</value></data>
   <data name="ExportDone"><value>Đã xuất {0} mục.</value></data>
   <data name="ImportDone"><value>Đã thêm {0} mục mới, gộp {1} mục đã có.</value></data>
   <data name="ImportFailed"><value>Không nhập được: file này không phải file sổ tay EasyEnglish.</value></data>

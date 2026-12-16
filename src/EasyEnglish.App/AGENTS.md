@@ -62,3 +62,10 @@ copilot plugin install winui@winappcli
 
 For Claude Code or Codex, follow the
 [installation instructions](https://github.com/microsoft/WinAppCli#-using-with-ai-coding-agents).
+
+## Layout rules (read before adding or changing a page)
+
+Follow [docs/ui-layout.md](../../docs/ui-layout.md): content in `controls:ContentColumn` (never `MaxWidth` on a
+stretched element), pages derive from `infra:ResponsivePage` with `Wide`/`Narrow` states, page padding from `PagePadding` resources,
+one control per `SettingsCard`, one `controls:EmptyState` at a time. Run `..\..\tools\check-layout.ps1` and take
+screenshots at 1100 px (pane open and collapsed) and 480 px before committing.

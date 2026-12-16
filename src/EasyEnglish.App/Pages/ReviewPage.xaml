@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<Page
+<infra:ResponsivePage
     x:Class="EasyEnglish.App.Pages.ReviewPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     x:DefaultBindMode="OneWay"
+    xmlns:controls="using:EasyEnglish.App.Controls"
     xmlns:infra="using:EasyEnglish.App.Infrastructure"
     KeyDown="OnPageKeyDown">
 
-    <Page.Resources>
+    <infra:ResponsivePage.Resources>
         <Style x:Key="RatingButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -20,7 +21,7 @@
         <Style x:Key="SummaryNumberStyle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}">
             <Setter Property="HorizontalAlignment" Value="Center" />
         </Style>
-    </Page.Resources>
+    </infra:ResponsivePage.Resources>
 
     <Grid x:Name="LayoutRoot">
         <VisualStateManager.VisualStateGroups>
@@ -28,7 +29,7 @@
                 <VisualState x:Name="Wide" />
                 <VisualState x:Name="Narrow">
                     <VisualState.Setters>
-                        <Setter Target="ContentPanel.Padding" Value="16,20,16,24" />
+                        <Setter Target="ContentPanel.Padding" Value="{StaticResource PagePaddingNarrow}" />
                         <Setter Target="QuestionCard.Padding" Value="16,16" />
                         <!-- Rating buttons: 2 x 2 instead of one row of four. -->
                         <Setter Target="HardButton.(Grid.Column)" Value="2" />
@@ -47,8 +48,8 @@
         </VisualStateManager.VisualStateGroups>
 
         <ScrollViewer x:Name="Scroller">
-            <Grid>
-                <StackPanel x:Name="ContentPanel" MaxWidth="820" Padding="40,28,40,28" Spacing="16" HorizontalAlignment="Stretch">
+            <controls:ContentColumn MaxContentWidth="820">
+                <StackPanel x:Name="ContentPanel" Padding="{StaticResource PagePadding}" Spacing="16">
                     <Grid ColumnSpacing="12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -137,10 +138,14 @@
                                 <Border Style="{StaticResource QuoteBorderStyle}" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.AnswerSentence)}">
                                     <TextBlock Text="{x:Bind ViewModel.AnswerSentence}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                                 </Border>
-                                <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.MemoryHook)}">
+                                <Grid ColumnSpacing="8" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.MemoryHook)}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
                                     <FontIcon Glyph="&#xEA80;" FontSize="14" VerticalAlignment="Top" Margin="0,3,0,0" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                    <TextBlock Text="{x:Bind ViewModel.MemoryHook}" TextWrapping="Wrap" MaxWidth="680" />
-                                </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.MemoryHook}" TextWrapping="Wrap" />
+                                </Grid>
 
                                 <TextBlock x:Uid="RateQuestion" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,4,0,0" />
                                 <Grid x:Name="RatingGrid" ColumnSpacing="8" RowSpacing="8">
@@ -225,7 +230,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </Grid>
+            </controls:ContentColumn>
         </ScrollViewer>
     </Grid>
-</Page>
+</infra:ResponsivePage>
