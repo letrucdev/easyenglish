@@ -1,0 +1,37 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
+using EasyEnglish.App.Infrastructure;
+using EasyEnglish.App.Settings;
+
+using Microsoft.UI.Xaml.Media;
+
+namespace EasyEnglish.App.ViewModels;
+
+// One app in a privacy list or in the running-apps picker.
+public sealed partial class AppRowViewModel : ObservableObject
+{
+    private const string ExeExtension = ".exe";
+
+    public AppRowViewModel(AppIdentity app)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        App = app;
+        _ = LoadIconAsync();
+    }
+
+    public AppIdentity App { get; }
+
+    public string ProcessName => App.ProcessName;
+
+    public string DisplayName => App.DisplayName;
+
+    public string FileName => App.ExePath is null ? App.ProcessName + ExeExtension : Path.GetFileName(App.ExePath);
+
+    [ObservableProperty]
+    public partial ImageSource? Icon { get; set; }
+
+    // List items are announced by screen readers through ToString.
+    public override string ToString() => DisplayName;
+
+    private async Task LoadIconAsync() => Icon = await AppIcons.LoadAsync(App.ExePath);
+}

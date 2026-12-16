@@ -199,11 +199,9 @@
   <data name="GeminiPrivacyInfo.Message"><value>Gói miễn phí của Gemini dùng nội dung bạn gửi để cải thiện sản phẩm của Google.</value></data>
   <data name="GroupPrivacy.Text"><value>Quyền riêng tư</value></data>
   <data name="PrivateAppsCard.Header"><value>Ứng dụng riêng tư</value></data>
-  <data name="PrivateAppsCard.Description"><value>Văn bản từ các ứng dụng này chỉ được xử lý bằng Ollama trên máy. Nhập tên tiến trình, ví dụ OUTLOOK</value></data>
+  <data name="PrivateAppsCard.Description"><value>Văn bản từ các ứng dụng này chỉ được xử lý bằng Ollama trên máy, không gửi ra ngoài.</value></data>
   <data name="ExcludedAppsCard.Header"><value>Không đọc văn bản trong</value></data>
-  <data name="ExcludedAppsCard.Description"><value>Trình quản lý mật khẩu và ô mật khẩu luôn được bỏ qua. Thêm ứng dụng khác bằng tên tiến trình</value></data>
-  <data name="AddAppButton.Content"><value>Thêm</value></data>
-  <data name="AppNameBox.PlaceholderText"><value>Tên tiến trình</value></data>
+  <data name="ExcludedAppsCard.Description"><value>Không đọc vùng chọn trong các ứng dụng này. Trình quản lý mật khẩu và ô mật khẩu luôn được bỏ qua.</value></data>
   <data name="GroupGeneral.Text"><value>Chung</value></data>
   <data name="StartupCard.Header"><value>Khởi động cùng Windows</value></data>
   <data name="StartupCard.Description"><value>Chạy ẩn ở khay hệ thống để luôn sẵn sàng dịch</value></data>
@@ -276,4 +274,25 @@
   <data name="ModelPicker.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Model</value></data>
   <data name="ApiKeyInput.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Khóa API</value></data>
   <data name="EndpointInput.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Địa chỉ máy chủ</value></data>
+
+  <data name="AddPrivateAppText.Text"><value>Thêm ứng dụng</value></data>
+  <data name="AddExcludedAppText.Text"><value>Thêm ứng dụng</value></data>
+  <data name="AddPrivateAppButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Thêm ứng dụng riêng tư</value></data>
+  <data name="AddExcludedAppButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Thêm ứng dụng không đọc văn bản</value></data>
+  <data name="FromRunningPrivateItem.Text"><value>Từ ứng dụng đang chạy…</value></data>
+  <data name="FromRunningExcludedItem.Text"><value>Từ ứng dụng đang chạy…</value></data>
+  <data name="FromExePrivateItem.Text"><value>Chọn file .exe…</value></data>
+  <data name="FromExeExcludedItem.Text"><value>Chọn file .exe…</value></data>
+  <data name="RemoveAppButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Gỡ khỏi danh sách</value></data>
+  <data name="RemoveAppButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Gỡ khỏi danh sách</value></data>
+  <data name="NoPrivateAppsText.Text"><value>Chưa có ứng dụng nào.</value></data>
+  <data name="NoExcludedAppsText.Text"><value>Chưa có ứng dụng nào.</value></data>
+  <data name="RunningAppsTitle"><value>Chọn ứng dụng đang chạy</value></data>
+  <data name="AddSelectedAppsButton"><value>Thêm</value></data>
+  <data name="CancelButtonText"><value>Hủy</value></data>
+  <data name="PickExeCommit"><value>Thêm</value></data>
+  <data name="AppSearchBox.PlaceholderText"><value>Tìm theo tên ứng dụng hoặc file .exe</value></data>
+  <data name="AppSearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tìm ứng dụng</value></data>
+  <data name="FindingAppsText.Text"><value>Đang tìm ứng dụng đang chạy…</value></data>
+  <data name="NoAppsFoundText.Text"><value>Không tìm thấy ứng dụng nào.</value></data>
 </root>

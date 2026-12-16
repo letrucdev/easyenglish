@@ -59,6 +59,9 @@ public sealed class AppSettings
 
     public List<string> ExcludedApps { get; set; } = [];
 
+    // Where the .exe of each listed app was found, so the list can show its name and icon.
+    public Dictionary<string, string> AppPaths { get; set; } = [];
+
     public AppTheme Theme { get; set; } = AppTheme.System;
 }
 

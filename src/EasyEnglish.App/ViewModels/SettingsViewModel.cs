@@ -53,13 +53,16 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         foreach (string app in current.PrivateApps)
         {
-            PrivateApps.Add(app);
+            PrivateApps.Add(new AppRowViewModel(AppIdentity.FromName(app, current.AppPaths.GetValueOrDefault(app))));
         }
 
         foreach (string app in current.ExcludedApps)
         {
-            ExcludedApps.Add(app);
+            ExcludedApps.Add(new AppRowViewModel(AppIdentity.FromName(app, current.AppPaths.GetValueOrDefault(app))));
         }
+
+        PrivateApps.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasNoPrivateApps));
+        ExcludedApps.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasNoExcludedApps));
 
         loading = false;
     }
@@ -70,9 +73,13 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public ObservableCollection<ProviderRowViewModel> Providers { get; } = [];
 
-    public ObservableCollection<string> PrivateApps { get; } = [];
+    public ObservableCollection<AppRowViewModel> PrivateApps { get; } = [];
 
-    public ObservableCollection<string> ExcludedApps { get; } = [];
+    public ObservableCollection<AppRowViewModel> ExcludedApps { get; } = [];
+
+    public bool HasNoPrivateApps => PrivateApps.Count == 0;
+
+    public bool HasNoExcludedApps => ExcludedApps.Count == 0;
 
     [ObservableProperty]
     public partial int TriggerIndex { get; set; }
@@ -120,12 +127,6 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool StartupAvailable { get; set; }
-
-    [ObservableProperty]
-    public partial string NewPrivateApp { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string NewExcludedApp { get; set; } = string.Empty;
 
     public bool UsesGemini => Providers.Any(p => p.Provider == AiProvider.Gemini);
 
@@ -205,17 +206,15 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
 
-    [RelayCommand]
-    private void AddPrivateApp() => AddApp(PrivateApps, NewPrivateApp, s => s.PrivateApps, () => NewPrivateApp = string.Empty);
+    public void AddPrivateApps(IEnumerable<AppIdentity> apps) => AddApps(PrivateApps, apps, s => s.PrivateApps);
+
+    public void AddExcludedApps(IEnumerable<AppIdentity> apps) => AddApps(ExcludedApps, apps, s => s.ExcludedApps);
 
     [RelayCommand]
-    private void RemovePrivateApp(string app) => RemoveApp(PrivateApps, app, s => s.PrivateApps);
+    private void RemovePrivateApp(AppRowViewModel app) => RemoveApp(PrivateApps, app, s => s.PrivateApps);
 
     [RelayCommand]
-    private void AddExcludedApp() => AddApp(ExcludedApps, NewExcludedApp, s => s.ExcludedApps, () => NewExcludedApp = string.Empty);
-
-    [RelayCommand]
-    private void RemoveExcludedApp(string app) => RemoveApp(ExcludedApps, app, s => s.ExcludedApps);
+    private void RemoveExcludedApp(AppRowViewModel app) => RemoveApp(ExcludedApps, app, s => s.ExcludedApps);
 
     [RelayCommand]
     private async Task ClearCacheAsync()
@@ -285,22 +284,31 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
     }
 
-    private void AddApp(ObservableCollection<string> list, string name, Func<AppSettings, List<string>> target, Action clearInput)
+    private void AddApps(ObservableCollection<AppRowViewModel> list, IEnumerable<AppIdentity> apps, Func<AppSettings, List<string>> target)
     {
-        string app = AppRules.Normalize(name.Trim());
-        if (app.Length == 0 || list.Contains(app, StringComparer.OrdinalIgnoreCase))
+        foreach (AppIdentity app in apps)
         {
-            return;
-        }
+            string name = AppRules.Normalize(app.ProcessName);
+            if (name.Length == 0 || list.Any(row => string.Equals(row.ProcessName, name, StringComparison.OrdinalIgnoreCase)))
+            {
+                continue;
+            }
 
-        list.Add(app);
-        settings.Update(s => target(s).Add(app));
-        clearInput();
+            list.Add(new AppRowViewModel(app with { ProcessName = name }));
+            settings.Update(s =>
+            {
+                target(s).Add(name);
+                if (app.ExePath is not null)
+                {
+                    s.AppPaths[name] = app.ExePath;
+                }
+            });
+        }
     }
 
-    private void RemoveApp(ObservableCollection<string> list, string app, Func<AppSettings, List<string>> target)
+    private void RemoveApp(ObservableCollection<AppRowViewModel> list, AppRowViewModel app, Func<AppSettings, List<string>> target)
     {
         list.Remove(app);
-        settings.Update(s => target(s).RemoveAll(a => string.Equals(a, app, StringComparison.OrdinalIgnoreCase)));
+        settings.Update(s => target(s).RemoveAll(a => string.Equals(a, app.ProcessName, StringComparison.OrdinalIgnoreCase)));
     }
 }

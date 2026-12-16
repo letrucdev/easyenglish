@@ -1,14 +1,20 @@
+using EasyEnglish.App.Controls;
+using EasyEnglish.App.Infrastructure;
+using EasyEnglish.App.Settings;
 using EasyEnglish.App.ViewModels;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
+using Microsoft.Windows.Storage.Pickers;
 
 namespace EasyEnglish.App.Pages;
 
 public sealed partial class SettingsPage : Page
 {
+    private const string ExeFilter = ".exe";
+
     public SettingsPage()
     {
         ViewModel = App.Services.GetRequiredService<SettingsViewModel>();
@@ -38,19 +44,53 @@ public sealed partial class SettingsPage : Page
         }
     }
 
-    private void OnRemovePrivateAppClick(object sender, RoutedEventArgs e)
+    private void OnRemovePrivateAppClick(object sender, RoutedEventArgs e) => WithApp(sender, ViewModel.RemovePrivateAppCommand.Execute);
+
+    private void OnRemoveExcludedAppClick(object sender, RoutedEventArgs e) => WithApp(sender, ViewModel.RemoveExcludedAppCommand.Execute);
+
+    private async void OnAddPrivateFromRunningClick(object sender, RoutedEventArgs e) => ViewModel.AddPrivateApps(await PickRunningAppsAsync());
+
+    private async void OnAddExcludedFromRunningClick(object sender, RoutedEventArgs e) => ViewModel.AddExcludedApps(await PickRunningAppsAsync());
+
+    private async void OnAddPrivateFromExeClick(object sender, RoutedEventArgs e) => ViewModel.AddPrivateApps(await PickExeFilesAsync());
+
+    private async void OnAddExcludedFromExeClick(object sender, RoutedEventArgs e) => ViewModel.AddExcludedApps(await PickExeFilesAsync());
+
+    private static void WithApp(object sender, Action<AppRowViewModel> action)
     {
-        if (((FrameworkElement)sender).Tag is string app)
+        if (((FrameworkElement)sender).Tag is AppRowViewModel app)
         {
-            ViewModel.RemovePrivateAppCommand.Execute(app);
+            action(app);
         }
     }
 
-    private void OnRemoveExcludedAppClick(object sender, RoutedEventArgs e)
+    private async Task<IReadOnlyList<AppIdentity>> PickRunningAppsAsync()
     {
-        if (((FrameworkElement)sender).Tag is string app)
+        RunningAppsPanel panel = new();
+        ContentDialog dialog = new()
         {
-            ViewModel.RemoveExcludedAppCommand.Execute(app);
-        }
+            XamlRoot = XamlRoot,
+            Style = (Style)Application.Current.Resources["DefaultContentDialogStyle"],
+            Title = Texts.Get("RunningAppsTitle"),
+            Content = panel,
+            PrimaryButtonText = Texts.Get("AddSelectedAppsButton"),
+            CloseButtonText = Texts.Get("CancelButtonText"),
+            DefaultButton = ContentDialogButton.Primary,
+            IsPrimaryButtonEnabled = false,
+        };
+        panel.SelectionCountChanged += (_, count) => dialog.IsPrimaryButtonEnabled = count > 0;
+        return await dialog.ShowAsync() == ContentDialogResult.Primary ? panel.SelectedApps : [];
+    }
+
+    private async Task<IReadOnlyList<AppIdentity>> PickExeFilesAsync()
+    {
+        FileOpenPicker picker = new(XamlRoot.ContentIslandEnvironment.AppWindowId)
+        {
+            SuggestedStartFolder = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+            CommitButtonText = Texts.Get("PickExeCommit"),
+        };
+        picker.FileTypeFilter.Add(ExeFilter);
+        IReadOnlyList<PickFileResult> files = await picker.PickMultipleFilesAsync();
+        return files.Select(file => AppIdentity.FromPath(file.Path)).ToList();
     }
 }

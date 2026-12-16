@@ -165,64 +165,83 @@
             </toolkit:SettingsCard>
 
             <TextBlock x:Uid="GroupPrivacy" Style="{StaticResource GroupHeaderStyle}" />
-            <toolkit:SettingsExpander x:Uid="PrivateAppsCard">
+            <toolkit:SettingsExpander x:Uid="PrivateAppsCard" ItemsSource="{x:Bind ViewModel.PrivateApps}">
                 <toolkit:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE72E;" />
                 </toolkit:SettingsExpander.HeaderIcon>
-                <toolkit:SettingsExpander.ItemsFooter>
-                    <StackPanel Padding="58,12,16,12" Spacing="8">
-                        <ItemsControl ItemsSource="{x:Bind ViewModel.PrivateApps}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="x:String" x:DefaultBindMode="OneTime">
-                                    <Grid ColumnSpacing="8" Margin="0,2">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{x:Bind}" VerticalAlignment="Center" />
-                                        <Button Grid.Column="1" Tag="{x:Bind}" Click="OnRemovePrivateAppClick" AutomationProperties.Name="{x:Bind}">
-                                            <FontIcon Glyph="&#xE711;" FontSize="12" />
-                                        </Button>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBox x:Uid="AppNameBox" Width="240" Text="{x:Bind ViewModel.NewPrivateApp, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                            <Button x:Uid="AddAppButton" Command="{x:Bind ViewModel.AddPrivateAppCommand}" />
-                        </StackPanel>
+                <DropDownButton x:Uid="AddPrivateAppButton">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE710;" FontSize="14" />
+                        <TextBlock x:Uid="AddPrivateAppText" />
                     </StackPanel>
+                    <DropDownButton.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                            <MenuFlyoutItem x:Uid="FromRunningPrivateItem" Click="OnAddPrivateFromRunningClick">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xE7C4;" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem x:Uid="FromExePrivateItem" Click="OnAddPrivateFromExeClick">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xE8E5;" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                        </MenuFlyout>
+                    </DropDownButton.Flyout>
+                </DropDownButton>
+                <toolkit:SettingsExpander.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AppRowViewModel">
+                        <toolkit:SettingsCard Header="{x:Bind DisplayName, Mode=OneTime}" Description="{x:Bind FileName, Mode=OneTime}" HeaderIcon="{x:Bind infra:Ui.AppIcon(Icon), Mode=OneWay}">
+                            <Button x:Uid="RemoveAppButton" Style="{StaticResource PopupIconButtonStyle}" Tag="{x:Bind}" Click="OnRemovePrivateAppClick">
+                                <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                            </Button>
+                        </toolkit:SettingsCard>
+                    </DataTemplate>
+                </toolkit:SettingsExpander.ItemTemplate>
+                <toolkit:SettingsExpander.ItemsFooter>
+                    <TextBlock x:Uid="NoPrivateAppsText" Padding="58,14,16,14" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Visibility="{x:Bind infra:Ui.Show(ViewModel.HasNoPrivateApps), Mode=OneWay}" />
                 </toolkit:SettingsExpander.ItemsFooter>
             </toolkit:SettingsExpander>
-            <toolkit:SettingsExpander x:Uid="ExcludedAppsCard">
+            <toolkit:SettingsExpander x:Uid="ExcludedAppsCard" ItemsSource="{x:Bind ViewModel.ExcludedApps}">
                 <toolkit:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE8D8;" />
                 </toolkit:SettingsExpander.HeaderIcon>
-                <toolkit:SettingsExpander.ItemsFooter>
-                    <StackPanel Padding="58,12,16,12" Spacing="8">
-                        <ItemsControl ItemsSource="{x:Bind ViewModel.ExcludedApps}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="x:String" x:DefaultBindMode="OneTime">
-                                    <Grid ColumnSpacing="8" Margin="0,2">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{x:Bind}" VerticalAlignment="Center" />
-                                        <Button Grid.Column="1" Tag="{x:Bind}" Click="OnRemoveExcludedAppClick" AutomationProperties.Name="{x:Bind}">
-                                            <FontIcon Glyph="&#xE711;" FontSize="12" />
-                                        </Button>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBox x:Uid="AppNameBox" Width="240" Text="{x:Bind ViewModel.NewExcludedApp, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                            <Button x:Uid="AddAppButton" Command="{x:Bind ViewModel.AddExcludedAppCommand}" />
-                        </StackPanel>
+                <DropDownButton x:Uid="AddExcludedAppButton">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE710;" FontSize="14" />
+                        <TextBlock x:Uid="AddExcludedAppText" />
                     </StackPanel>
+                    <DropDownButton.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                            <MenuFlyoutItem x:Uid="FromRunningExcludedItem" Click="OnAddExcludedFromRunningClick">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xE7C4;" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem x:Uid="FromExeExcludedItem" Click="OnAddExcludedFromExeClick">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xE8E5;" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                        </MenuFlyout>
+                    </DropDownButton.Flyout>
+                </DropDownButton>
+                <toolkit:SettingsExpander.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AppRowViewModel">
+                        <toolkit:SettingsCard Header="{x:Bind DisplayName, Mode=OneTime}" Description="{x:Bind FileName, Mode=OneTime}" HeaderIcon="{x:Bind infra:Ui.AppIcon(Icon), Mode=OneWay}">
+                            <Button x:Uid="RemoveAppButton" Style="{StaticResource PopupIconButtonStyle}" Tag="{x:Bind}" Click="OnRemoveExcludedAppClick">
+                                <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                            </Button>
+                        </toolkit:SettingsCard>
+                    </DataTemplate>
+                </toolkit:SettingsExpander.ItemTemplate>
+                <toolkit:SettingsExpander.ItemsFooter>
+                    <TextBlock x:Uid="NoExcludedAppsText" Padding="58,14,16,14" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Visibility="{x:Bind infra:Ui.Show(ViewModel.HasNoExcludedApps), Mode=OneWay}" />
                 </toolkit:SettingsExpander.ItemsFooter>
             </toolkit:SettingsExpander>
+
 
             <TextBlock x:Uid="GroupGeneral" Style="{StaticResource GroupHeaderStyle}" />
             <toolkit:SettingsCard x:Uid="StartupCard">

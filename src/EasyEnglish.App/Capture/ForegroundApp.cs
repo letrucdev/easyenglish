@@ -8,7 +8,6 @@ public static class ForegroundApp
 {
     private const int MaxPathLength = 1024;
 
-    // QueryFullProcessImageName with limited query rights also works for elevated processes.
     public static unsafe string? ProcessName()
     {
         HWND window = PInvoke.GetForegroundWindow();
@@ -19,11 +18,13 @@ public static class ForegroundApp
 
         uint processId;
         _ = PInvoke.GetWindowThreadProcessId(window, &processId);
-        if (processId == 0)
-        {
-            return null;
-        }
+        string? path = processId == 0 ? null : ImagePath(processId);
+        return path is null ? null : Path.GetFileNameWithoutExtension(path);
+    }
 
+    // QueryFullProcessImageName with limited query rights also works for elevated processes.
+    public static string? ImagePath(uint processId)
+    {
         using Microsoft.Win32.SafeHandles.SafeFileHandle process = PInvoke.OpenProcess_SafeHandle(PROCESS_ACCESS_RIGHTS.PROCESS_QUERY_LIMITED_INFORMATION, false, processId);
         if (process.IsInvalid)
         {
@@ -32,11 +33,8 @@ public static class ForegroundApp
 
         Span<char> buffer = stackalloc char[MaxPathLength];
         uint length = (uint)buffer.Length;
-        if (!PInvoke.QueryFullProcessImageName(process, PROCESS_NAME_FORMAT.PROCESS_NAME_WIN32, buffer, ref length))
-        {
-            return null;
-        }
-
-        return Path.GetFileNameWithoutExtension(new string(buffer[..(int)length]));
+        return PInvoke.QueryFullProcessImageName(process, PROCESS_NAME_FORMAT.PROCESS_NAME_WIN32, buffer, ref length)
+            ? new string(buffer[..(int)length])
+            : null;
     }
 }
