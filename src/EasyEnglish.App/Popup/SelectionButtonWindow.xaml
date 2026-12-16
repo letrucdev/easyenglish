@@ -8,15 +8,22 @@
         <DesktopAcrylicBackdrop />
     </Window.SystemBackdrop>
 
-    <StackPanel Orientation="Horizontal" Spacing="2" Padding="4" HorizontalAlignment="Center" VerticalAlignment="Center">
-        <Button x:Name="TranslateButton" x:Uid="TranslateButton" Style="{StaticResource AccentButtonStyle}" Width="32" Height="32" Padding="0" Click="OnTranslateClick">
-            <FontIcon Glyph="&#xE82D;" FontSize="16" />
-        </Button>
-        <Button x:Name="QuickSaveButton" x:Uid="QuickSaveButton" Style="{StaticResource PopupIconButtonStyle}" Click="OnQuickSaveClick">
-            <FontIcon Glyph="&#xE734;" FontSize="16" />
-        </Button>
-        <Button x:Name="SpeakButton" x:Uid="SpeakButton" Style="{StaticResource PopupIconButtonStyle}" Click="OnSpeakClick">
-            <FontIcon Glyph="&#xE767;" FontSize="16" />
-        </Button>
-    </StackPanel>
+    <Grid>
+        <!-- All three buttons share the subtle style, so none of them looks already pressed. -->
+        <StackPanel x:Name="Buttons" Orientation="Horizontal" Spacing="2" Padding="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Button x:Name="TranslateButton" x:Uid="TranslateButton" Style="{StaticResource PopupIconButtonStyle}" Click="OnTranslateClick">
+                <FontIcon Glyph="&#xE82D;" FontSize="16" />
+            </Button>
+            <Button x:Name="QuickSaveButton" x:Uid="QuickSaveButton" Style="{StaticResource PopupIconButtonStyle}" Click="OnQuickSaveClick">
+                <FontIcon Glyph="&#xE734;" FontSize="16" />
+            </Button>
+            <Button x:Name="SpeakButton" x:Uid="SpeakButton" Style="{StaticResource PopupIconButtonStyle}" Click="OnSpeakClick">
+                <FontIcon Glyph="&#xE767;" FontSize="16" />
+            </Button>
+        </StackPanel>
+        <StackPanel x:Name="Busy" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+            <ProgressRing x:Name="BusyRing" Width="16" Height="16" IsActive="False" />
+            <TextBlock x:Uid="ReadingSelectionText" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
+        </StackPanel>
+    </Grid>
 </Window>

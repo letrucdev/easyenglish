@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using EasyEnglish.App.Infrastructure;
 using EasyEnglish.App.Settings;
 using EasyEnglish.Core.Ai;
+using EasyEnglish.Core.Dictionary;
 
 using Windows.ApplicationModel;
 
@@ -18,13 +19,16 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly SettingsStore settings;
     private readonly AnalysisService analysis;
     private readonly IChatClientFactory clients;
+    private readonly IModelCatalog catalog;
     private bool loading;
 
-    public SettingsViewModel(SettingsStore settings, AnalysisService analysis, IChatClientFactory clients)
+    public SettingsViewModel(SettingsStore settings, AnalysisService analysis, IChatClientFactory clients, IModelCatalog catalog, DictionaryService dictionary)
     {
         this.settings = settings;
         this.analysis = analysis;
         this.clients = clients;
+        this.catalog = catalog;
+        DictionaryStatus = Texts.Get(dictionary.IsAvailable ? "DictionaryInstalled" : "DictionaryMissing");
         loading = true;
         AppSettings current = settings.Current;
         TriggerIndex = (int)current.Trigger;
@@ -39,7 +43,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         MonthlyLimitUsd = current.MonthlyLimitMicroUsd is long limit ? limit / (double)Pricing.MicroUsdPerUsd : double.NaN;
         foreach (ProviderSetting provider in current.Providers)
         {
-            Providers.Add(new ProviderRowViewModel(provider));
+            Providers.Add(new ProviderRowViewModel(provider, catalog));
         }
 
         foreach (string app in current.PrivateApps)
@@ -102,6 +106,14 @@ public sealed partial class SettingsViewModel : ObservableObject
     public partial string ProvidersStatus { get; set; } = string.Empty;
 
     [ObservableProperty]
+    public partial string CacheStatus { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool IsLoadingSpend { get; set; }
+
+    public string DictionaryStatus { get; }
+
+    [ObservableProperty]
     public partial bool StartWithWindows { get; set; }
 
     [ObservableProperty]
@@ -117,7 +129,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public async Task LoadAsync()
     {
+        IsLoadingSpend = true;
         long spent = await analysis.GetMonthlySpendMicroUsdAsync();
+        IsLoadingSpend = false;
         SpendText = settings.Current.MonthlyLimitMicroUsd is long limit ? Texts.SpendWithLimit(spent, limit) : Texts.SpendValue(spent);
         StartupTask task = await StartupTask.GetAsync(StartupTaskId);
         loading = true;
@@ -127,7 +141,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void AddProvider() => Providers.Add(new ProviderRowViewModel(new ProviderSetting { Provider = AiProvider.Anthropic, Model = ProviderRowViewModel.DefaultClaudeModel }));
+    private void AddProvider() => Providers.Add(new ProviderRowViewModel(new ProviderSetting { Provider = AiProvider.Anthropic, Model = ProviderRowViewModel.DefaultClaudeModel }, catalog));
 
     [RelayCommand]
     private void RemoveProvider(ProviderRowViewModel row) => Providers.Remove(row);
@@ -170,7 +184,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     private void RemoveExcludedApp(string app) => RemoveApp(ExcludedApps, app, s => s.ExcludedApps);
 
     [RelayCommand]
-    private Task ClearCacheAsync() => analysis.ClearCacheAsync();
+    private async Task ClearCacheAsync()
+    {
+        CacheStatus = string.Empty;
+        await analysis.ClearCacheAsync();
+        CacheStatus = Texts.Get("CacheClearedStatus");
+    }
 
     partial void OnTriggerIndexChanged(int value) => Save(s => s.Trigger = (TriggerMode)value);
 

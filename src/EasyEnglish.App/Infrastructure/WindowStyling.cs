@@ -17,6 +17,9 @@ public static class WindowStyling
 {
     private const double BaseDpi = 96.0;
 
+    // DWMWA_COLOR_NONE: https://learn.microsoft.com/en-us/windows/win32/api/dwmapi/ne-dwmapi-dwmwindowattribute
+    private const uint DwmColorNone = 0xFFFFFFFE;
+
     // A borderless, always-on-top tool window that stays out of Alt+Tab; optionally never takes focus.
     public static unsafe void MakeFloating(Window window, bool takesFocus)
     {
@@ -42,6 +45,10 @@ public static class WindowStyling
 
         DWM_WINDOW_CORNER_PREFERENCE corners = DWM_WINDOW_CORNER_PREFERENCE.DWMWCP_ROUND;
         PInvoke.DwmSetWindowAttribute(hwnd, DWMWINDOWATTRIBUTE.DWMWA_WINDOW_CORNER_PREFERENCE, &corners, sizeof(DWM_WINDOW_CORNER_PREFERENCE));
+
+        // Windows 11 draws a light 1px frame around borderless windows; the floating windows go without it (owner's request).
+        uint noBorder = DwmColorNone;
+        PInvoke.DwmSetWindowAttribute(hwnd, DWMWINDOWATTRIBUTE.DWMWA_BORDER_COLOR, &noBorder, sizeof(uint));
     }
 
     public static double Scale(Window window) => PInvoke.GetDpiForWindow(Handle(window)) / BaseDpi;

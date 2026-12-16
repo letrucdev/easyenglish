@@ -52,7 +52,7 @@ public sealed partial class PopupWindow : Window, IPopupHost
             case SelectionKind.Paragraph:
                 ParagraphPopupViewModel paragraph = services.GetRequiredService<ParagraphPopupViewModel>();
                 Present(new ParagraphPopupView(paragraph, this), ParagraphWidth);
-                await paragraph.LoadAsync(popupRequest, selection.Sentences);
+                paragraph.Load(popupRequest, selection.Sentences);
                 break;
             case SelectionKind.Sentence:
                 SentencePopupViewModel sentence = services.GetRequiredService<SentencePopupViewModel>();

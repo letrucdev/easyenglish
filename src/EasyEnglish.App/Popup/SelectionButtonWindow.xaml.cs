@@ -42,6 +42,7 @@ public sealed partial class SelectionButtonWindow : Window
 
     public void ShowAt(ScreenPoint cursor)
     {
+        SetBusy(false);
         WindowStyling.PlaceNear(this, cursor, ToolbarWidth, ToolbarHeight, CursorOffset);
         bounds = new RectInt32(AppWindow.Position.X, AppWindow.Position.Y, AppWindow.Size.Width, AppWindow.Size.Height);
         AppWindow.Show(activateWindow: false);
@@ -50,9 +51,26 @@ public sealed partial class SelectionButtonWindow : Window
         hideTimer.Start();
     }
 
+    // Shown while the selection is read through the clipboard; the window never takes focus, so Ctrl+C still reaches the other app.
+    public void ShowBusy(ScreenPoint cursor)
+    {
+        bool wasShown = IsShown;
+        SetBusy(true);
+        if (!wasShown)
+        {
+            WindowStyling.PlaceNear(this, cursor, ToolbarWidth, ToolbarHeight, CursorOffset);
+            bounds = new RectInt32(AppWindow.Position.X, AppWindow.Position.Y, AppWindow.Size.Width, AppWindow.Size.Height);
+        }
+
+        AppWindow.Show(activateWindow: false);
+        IsShown = true;
+        hideTimer.Stop();
+    }
+
     public void HideToolbar()
     {
         hideTimer.Stop();
+        SetBusy(false);
         AppWindow.Hide();
         IsShown = false;
     }
@@ -68,13 +86,12 @@ public sealed partial class SelectionButtonWindow : Window
 
     private void OnSpeakClick(object sender, RoutedEventArgs e) => Invoke(SelectionAction.Speak);
 
-    private void Invoke(SelectionAction action)
-    {
-        if (action != SelectionAction.Speak)
-        {
-            HideToolbar();
-        }
+    private void Invoke(SelectionAction action) => ActionInvoked?.Invoke(this, action);
 
-        ActionInvoked?.Invoke(this, action);
+    private void SetBusy(bool busy)
+    {
+        Buttons.Visibility = busy ? Visibility.Collapsed : Visibility.Visible;
+        Busy.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+        BusyRing.IsActive = busy;
     }
 }

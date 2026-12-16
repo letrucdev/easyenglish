@@ -33,7 +33,7 @@ public sealed class SdkChatClientFactory(IApiKeyStore keys) : IChatClientFactory
     private const string ServerSideFallbackBeta = "server-side-fallback-2026-07-01";
 
     // OpenAI-compatible local servers (LM Studio) need no key, but the SDK requires a non-empty credential.
-    private const string NoKeyPlaceholder = "not-needed";
+    public const string NoKeyPlaceholder = "not-needed";
 
     private readonly ConcurrentDictionary<ProviderConfig, ProviderClient> clients = new();
 

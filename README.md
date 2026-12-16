@@ -20,6 +20,7 @@ Product decisions are recorded in [docs/decisions.md](docs/decisions.md); the cu
 ## Build, run and test
 
 ```powershell
+.\tools\build-dictionary.ps1                       # once: downloads and builds the offline dictionary (16 MB)
 dotnet build EasyEnglish.slnx -p:Platform=x64      # never AnyCPU for the app
 winapp run src\EasyEnglish.App\EasyEnglish.App.csproj --detach   # packaged run with MSIX identity
 dotnet test tests\EasyEnglish.Core.Tests
@@ -40,6 +41,7 @@ dotnet ef migrations add <Name> --project src\EasyEnglish.Core --startup-project
 | `src/EasyEnglish.App` | WinUI 3 app: selection capture (mouse hook, hotkey, UI Automation, clipboard fallback), popups, tray icon, settings, onboarding. User-facing texts are in `Strings/vi-VN/Resources.resw`. |
 | `src/EasyEnglish.Core` | Notebook storage (EF Core + SQLite), AI analysis for all providers, selection classification. |
 | `tests/EasyEnglish.Core.Tests` | MSTest unit tests for Core. |
+| `tools/EasyEnglish.DictionaryBuilder` | Converts the Wiktionary extract and ECDICT lemma list into the offline dictionary file (see THIRD-PARTY-NOTICES.md). |
 | `docs/` | Decision log and phase assessments. |
 
 ## Data and privacy
@@ -48,5 +50,5 @@ Everything stays on this computer, in the app's package folder
 (`%LOCALAPPDATA%\Packages\<package>\LocalState`): `easyenglish.db` (notebook, AI cache, usage),
 `settings.json`, `keys\` (API keys encrypted with DPAPI for the current Windows user) and `logs\app.log`.
 
-Selected text is sent to an AI provider only when you open a popup. Password managers and password fields are never
+Words are looked up in the offline dictionary on this computer. Selected text is sent to an AI provider only when you press an AI button in a popup. Password managers and password fields are never
 read; apps you mark as private are analysed only by a local Ollama.

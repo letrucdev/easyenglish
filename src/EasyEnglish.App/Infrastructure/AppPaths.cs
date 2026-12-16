@@ -13,4 +13,7 @@ public static class AppPaths
     public static string KeysFolder { get; } = Path.Combine(DataFolder, "keys");
 
     public static string LogFile { get; } = Path.Combine(DataFolder, "logs", "app.log");
+
+    // Shipped read-only with the package; built by tools/build-dictionary.ps1.
+    public static string DictionaryFile { get; } = Path.Combine(AppContext.BaseDirectory, "Assets", "Dictionary", Core.Dictionary.DictionarySchema.FileName);
 }

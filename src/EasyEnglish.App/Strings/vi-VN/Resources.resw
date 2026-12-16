@@ -72,7 +72,6 @@
   <data name="SpeakUkButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Phát âm giọng Anh</value></data>
   <data name="SpeakSentenceButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Đọc câu</value></data>
   <data name="SpeakSentenceButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Đọc câu</value></data>
-  <data name="LoadingText.Text"><value>AI đang phân tích…</value></data>
   <data name="RetryButton.Content"><value>Thử lại</value></data>
   <data name="SimplerButton.Content"><value>Đơn giản hơn</value></data>
   <data name="MoreDetailButton.Content"><value>Chi tiết hơn</value></data>
@@ -100,8 +99,8 @@
 
   <!-- Paragraph popup -->
   <data name="ParagraphTranslationLabel.Text"><value>BẢN DỊCH CẢ ĐOẠN</value></data>
-  <data name="ParagraphInstruction.Text"><value>BẤM VÀO MỘT CÂU ĐỂ XEM CẤU TRÚC, NGỮ PHÁP, THÌ VÀ LƯU</value></data>
-  <data name="ParagraphCostNote.Text"><value>Chỉ gọi AI phân tích khi bạn bấm vào câu. Câu đã phân tích được lưu lại, mở lại không tốn phí.</value></data>
+  <data name="ParagraphInstruction.Text"><value>BẤM VÀO MỘT CÂU ĐỂ XEM NGHĨA TỪNG TỪ VÀ PHÂN TÍCH</value></data>
+  <data name="ParagraphCostNote.Text"><value>AI chỉ được gọi khi bạn bấm nút AI. Kết quả đã dịch được lưu lại, mở lại không tốn phí.</value></data>
 
   <!-- Code texts -->
   <data name="LevelNote"><value>Giải thích theo trình độ {0}</value></data>
@@ -161,9 +160,8 @@
   <data name="GoalExams.Content"><value>Luyện thi IELTS / TOEIC</value></data>
   <data name="GoalBasics.Content"><value>Học lại từ đầu</value></data>
   <data name="OnboardingAiTitle.Text"><value>Kết nối dịch vụ AI</value></data>
-  <data name="OnboardingAiHint.Text"><value>AI dùng để dịch câu và phân tích cấu trúc, ngữ pháp, thì. Khóa API được mã hóa và chỉ lưu trên máy này.</value></data>
+  <data name="OnboardingAiHint.Text"><value>Từ và cụm từ được tra bằng từ điển offline trên máy. AI chỉ được gọi khi bạn bấm nút AI để dịch câu, giải thích theo ngữ cảnh hoặc phân tích ngữ pháp. Khóa API được mã hóa và chỉ lưu trên máy này.</value></data>
   <data name="ProviderBox.Header"><value>Dịch vụ</value></data>
-  <data name="ModelBox.Header"><value>Model</value></data>
   <data name="EndpointBox.Header"><value>Địa chỉ máy chủ (không bắt buộc)</value></data>
   <data name="ApiKeyBox.Header"><value>Khóa API</value></data>
   <data name="TestConnectionButton.Content"><value>Kiểm tra kết nối</value></data>
@@ -221,4 +219,35 @@
   <data name="ClearCacheCard.Header"><value>Kết quả AI đã lưu</value></data>
   <data name="ClearCacheCard.Description"><value>Xóa để AI phân tích lại từ đầu</value></data>
   <data name="ClearCacheButton.Content"><value>Xóa kết quả đã lưu</value></data>
+
+  <data name="ModelPicker.Header"><value>Model</value></data>
+  <data name="ModelPicker.PlaceholderText"><value>Chọn model</value></data>
+  <data name="OllamaModelBox.Header"><value>Model (tên model đã tải về Ollama)</value></data>
+  <data name="OllamaModelBox.PlaceholderText"><value>Ví dụ: llama3.2</value></data>
+  <data name="RefreshModelsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tải lại danh sách model</value></data>
+  <data name="RefreshModelsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Tải lại danh sách model</value></data>
+  <data name="ModelsNeedKey"><value>Nhập khóa API rồi bấm nút tải lại bên cạnh ô Model để xem danh sách model.</value></data>
+  <data name="ModelsLoadFailed"><value>Không tải được danh sách model. Kiểm tra khóa API, địa chỉ máy chủ hoặc kết nối mạng rồi bấm tải lại.</value></data>
+  <data name="ModelTierFastAndCheap"><value>nhanh, rẻ, đủ để dịch (khuyên dùng)</value></data>
+  <data name="ModelTierBalanced"><value>chất lượng cao hơn, chậm và đắt hơn</value></data>
+  <data name="ModelTierStrongest"><value>mạnh nhất, chậm và đắt nhất</value></data>
+  <data name="StoredKeyLabel.Text"><value>Khóa API</value></data>
+  <data name="StoredKeyHint"><value>Đã lưu khóa {0}</value></data>
+  <data name="StoredKeyUnreadable"><value>Đã lưu khóa (không đọc được, hãy nhập lại)</value></data>
+  <data name="ChangeKeyButton.Content"><value>Đổi khóa</value></data>
+  <data name="RemoveKeyButton.Content"><value>Xóa khóa</value></data>
+  <data name="CancelKeyChangeButton.Content"><value>Hủy</value></data>
+  <data name="CacheClearedStatus"><value>Đã xóa</value></data>
+  <data name="DictionaryCard.Header"><value>Từ điển offline</value></data>
+  <data name="DictionaryInstalled"><value>Đã cài: Wiktionary tiếng Việt (CC BY-SA 4.0, qua kaikki.org) và danh sách dạng từ ECDICT (MIT). Tra từ không cần mạng.</value></data>
+  <data name="DictionaryMissing"><value>Chưa có file từ điển offline. Chạy tools\build-dictionary.ps1 rồi cài lại ứng dụng.</value></data>
+  <data name="DictionarySourceNote"><value>Từ điển offline: Wiktionary tiếng Việt</value></data>
+  <data name="NotInDictionary"><value>Không có trong từ điển offline. Bấm nút AI bên dưới nếu muốn dịch.</value></data>
+  <data name="PhraseNotInDictionary"><value>Cụm này không có trong từ điển offline. Nghĩa từng từ:</value></data>
+  <data name="LookingUpText.Text"><value>Đang tra từ điển…</value></data>
+  <data name="AskingAiText.Text"><value>AI đang trả lời…</value></data>
+  <data name="AskAiWordText.Text"><value>Giải thích theo ngữ cảnh bằng AI</value></data>
+  <data name="AskAiSentenceText.Text"><value>Dịch và phân tích câu bằng AI</value></data>
+  <data name="AskAiParagraphText.Text"><value>Dịch cả đoạn bằng AI</value></data>
+  <data name="ReadingSelectionText.Text"><value>Đang đọc…</value></data>
 </root>

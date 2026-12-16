@@ -9,6 +9,7 @@ using EasyEnglish.App.Settings;
 using EasyEnglish.App.Speech;
 using EasyEnglish.Core.Ai;
 using EasyEnglish.Core.Ai.Analysis;
+using EasyEnglish.Core.Dictionary;
 using EasyEnglish.Core.Notebook;
 
 namespace EasyEnglish.App.ViewModels;
@@ -31,7 +32,9 @@ public sealed partial class WordRowViewModel(WordMeaning word, Func<WordRowViewM
 
 public sealed record SegmentRow(string Text, SegmentRole Role, string RoleLabel);
 
+// Sentence popup: dictionary meanings of its words at once; translation and grammar only when the user asks the AI.
 public sealed partial class SentencePopupViewModel(
+    DictionaryService dictionary,
     AnalysisService analysis,
     NotebookService notebook,
     SpeechService speech,
@@ -75,10 +78,18 @@ public sealed partial class SentencePopupViewModel(
     public partial string SaveStatus { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial bool IsLoading { get; set; }
+    public partial bool IsLookingUp { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsAskingAi { get; set; }
 
     [ObservableProperty]
     public partial bool HasResult { get; set; }
+
+    [ObservableProperty]
+    public partial string WordsSource { get; set; } = string.Empty;
+
+    public bool CanAskAi => !IsAskingAi && !HasResult;
 
     [ObservableProperty]
     public partial bool SaveSentence { get; set; }
@@ -99,15 +110,19 @@ public sealed partial class SentencePopupViewModel(
         depth = ExplanationDepth.Standard;
         Sentence = popupRequest.Text;
         SaveSentence = SaveStructure = SaveGrammar = SaveTenses = false;
-        SaveStatus = string.Empty;
-        await AnalyzeAsync();
-        if (popupRequest.AutoSave && HasResult)
-        {
-            SaveSentence = true;
-        }
+        SaveStatus = ErrorMessage = Translation = Pattern = Footnote = string.Empty;
+        HasResult = false;
+        result = null;
+        Segments.Clear();
+        Grammar.Clear();
+        Tenses.Clear();
+        await LookUpWordsAsync();
     }
 
     public string ClipboardText => Translation.Length > 0 ? Translation : Sentence;
+
+    [RelayCommand]
+    private Task AskAiAsync() => AnalyzeAsync();
 
     [RelayCommand]
     private Task SimplerAsync() => ReanalyzeAsync(ExplanationDepth.Simpler);
@@ -135,6 +150,21 @@ public sealed partial class SentencePopupViewModel(
 
     partial void OnSaveTensesChanged(bool value) => _ = ToggleAsync(tensesSlot, value, TenseEntries);
 
+    partial void OnIsAskingAiChanged(bool value) => OnPropertyChanged(nameof(CanAskAi));
+
+    partial void OnHasResultChanged(bool value) => OnPropertyChanged(nameof(CanAskAi));
+
+    private async Task LookUpWordsAsync()
+    {
+        IsLookingUp = true;
+        ContentChanged?.Invoke(this, EventArgs.Empty);
+        IReadOnlyList<DictionaryWord> words = await dictionary.LookupWordsAsync(Sentence);
+        IsLookingUp = false;
+        Fill(Words, words.Select(w => new WordRowViewModel(new WordMeaning(w.Text, w.Headword, w.Meaning, w.PartOfSpeech.ToLowerInvariant()), ToggleWordAsync)));
+        WordsSource = Texts.Get(dictionary.IsAvailable ? "DictionarySourceNote" : "DictionaryMissing");
+        ContentChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     private async Task ReanalyzeAsync(ExplanationDepth newDepth)
     {
         depth = newDepth;
@@ -148,15 +178,14 @@ public sealed partial class SentencePopupViewModel(
             return;
         }
 
-        IsLoading = true;
+        IsAskingAi = true;
         ErrorMessage = string.Empty;
         ContentChanged?.Invoke(this, EventArgs.Empty);
         AnalysisResult<SentenceAnalysis> response = await analysis.AnalyzeSentenceAsync(request.Text, new AnalysisOptions(depth, request.PrivateSource));
-        IsLoading = false;
+        IsAskingAi = false;
 
         if (response.Value is not SentenceAnalysis value)
         {
-            HasResult = false;
             ErrorMessage = Texts.AnalysisError(response.Status);
             ContentChanged?.Invoke(this, EventArgs.Empty);
             return;
@@ -166,11 +195,17 @@ public sealed partial class SentencePopupViewModel(
         Translation = value.Translation;
         Pattern = value.Structure.Pattern;
         Fill(Words, value.Words.Select(w => new WordRowViewModel(w, ToggleWordAsync)));
+        WordsSource = string.Empty;
         Fill(Segments, value.Structure.Segments.Select(s => new SegmentRow(s.Text, s.Role, Texts.Role(s.Role))));
         Fill(Grammar, value.Grammar);
         Fill(Tenses, value.Tenses);
         Footnote = $"{Texts.LevelNote(settings.Current.Level)} · {(response.FromCache ? Texts.Get("FromCacheNote") : Texts.ProviderNote(Texts.ProviderAndModel(response.Provider!)))}";
         HasResult = true;
+        if (request.AutoSave)
+        {
+            SaveSentence = true;
+        }
+
         ContentChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -187,7 +222,7 @@ public sealed partial class SentencePopupViewModel(
 
     private async Task ToggleAsync(SaveSlot slot, bool save, Func<IEnumerable<NotebookEntry>> entries)
     {
-        if (save && result is not null)
+        if (save)
         {
             await slot.SaveAsync(entries());
         }

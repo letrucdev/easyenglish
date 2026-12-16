@@ -6,7 +6,9 @@ using EasyEnglish.App.Settings;
 using EasyEnglish.App.Speech;
 using EasyEnglish.App.ViewModels;
 using EasyEnglish.Core.Ai;
+
 using EasyEnglish.Core.Data;
+using EasyEnglish.Core.Dictionary;
 using EasyEnglish.Core.Notebook;
 
 using Microsoft.EntityFrameworkCore;
@@ -91,6 +93,8 @@ public partial class App : Application
         services.AddSingleton<IChatClientFactory, SdkChatClientFactory>();
         services.AddSingleton<AnalysisService>();
         services.AddSingleton<NotebookService>();
+        services.AddSingleton(new DictionaryService(AppPaths.DictionaryFile));
+        services.AddSingleton<IModelCatalog, ModelCatalog>();
 
         services.AddSingleton<NativeInputThread>();
         services.AddSingleton<UiaSelectionReader>();

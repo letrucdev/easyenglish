@@ -6,6 +6,7 @@
     x:DefaultBindMode="OneWay"
     xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
     xmlns:infra="using:EasyEnglish.App.Infrastructure"
+    xmlns:controls="using:EasyEnglish.App.Controls"
     xmlns:vm="using:EasyEnglish.App.ViewModels">
 
     <Page.Resources>
@@ -83,29 +84,22 @@
                         <ItemsControl ItemsSource="{x:Bind ViewModel.Providers}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ProviderRowViewModel">
-                                    <Grid ColumnSpacing="8" RowSpacing="8" Margin="0,0,0,16">
+                                    <Grid ColumnSpacing="8" Margin="0,0,0,16">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-                                        <ComboBox x:Uid="ProviderBox" HorizontalAlignment="Stretch" ItemsSource="{x:Bind vm:ProviderRowViewModel.Options}" DisplayMemberPath="Label" SelectedIndex="{x:Bind ProviderIndex, Mode=TwoWay}" />
-                                        <TextBox x:Uid="ModelBox" Grid.Column="1" Text="{x:Bind Model, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                        <Button x:Uid="MoveUpButton" Grid.Column="2" VerticalAlignment="Bottom" Click="OnMoveUpClick">
+                                        <controls:ProviderEditor Row="{x:Bind}" />
+                                        <Button x:Uid="MoveUpButton" Grid.Column="1" VerticalAlignment="Top" Margin="0,28,0,0" Click="OnMoveUpClick">
                                             <FontIcon Glyph="&#xE70E;" FontSize="14" />
                                         </Button>
-                                        <Button x:Uid="RemoveProviderButton" Grid.Column="3" VerticalAlignment="Bottom" Click="OnRemoveProviderClick">
+                                        <Button x:Uid="RemoveProviderButton" Grid.Column="2" VerticalAlignment="Top" Margin="0,28,0,0" Click="OnRemoveProviderClick">
                                             <FontIcon Glyph="&#xE74D;" FontSize="14" />
                                         </Button>
-                                        <PasswordBox x:Uid="ApiKeyBox" Grid.Row="1" Password="{x:Bind NewKey, Mode=TwoWay}" Visibility="{x:Bind infra:Ui.Show(NeedsKey), Mode=OneWay}" />
-                                        <TextBox x:Uid="EndpointBox" Grid.Row="1" Grid.Column="1" Text="{x:Bind Endpoint, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Visibility="{x:Bind infra:Ui.Show(AcceptsEndpoint), Mode=OneWay}" />
                                     </Grid>
                                 </DataTemplate>
+
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <StackPanel Orientation="Horizontal" Spacing="12">
@@ -122,14 +116,21 @@
                 </toolkit:SettingsCard.HeaderIcon>
                 <StackPanel Spacing="4" HorizontalAlignment="Right">
                     <NumberBox Value="{x:Bind ViewModel.MonthlyLimitUsd, Mode=TwoWay}" Minimum="0" SmallChange="1" SpinButtonPlacementMode="Compact" Width="140" />
-                    <TextBlock Text="{x:Bind ViewModel.SpendText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                        <ProgressRing IsActive="{x:Bind ViewModel.IsLoadingSpend, Mode=OneWay}" Width="12" Height="12" />
+                        <TextBlock Text="{x:Bind ViewModel.SpendText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
                 </StackPanel>
             </toolkit:SettingsCard>
             <toolkit:SettingsCard x:Uid="ClearCacheCard">
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE74D;" />
                 </toolkit:SettingsCard.HeaderIcon>
-                <Button x:Uid="ClearCacheButton" Command="{x:Bind ViewModel.ClearCacheCommand}" />
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{x:Bind ViewModel.CacheStatus, Mode=OneWay}" VerticalAlignment="Center" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
+                    <ProgressRing IsActive="{x:Bind ViewModel.ClearCacheCommand.IsRunning, Mode=OneWay, FallbackValue=False}" Width="16" Height="16" />
+                    <Button x:Uid="ClearCacheButton" Command="{x:Bind ViewModel.ClearCacheCommand}" />
+                </StackPanel>
             </toolkit:SettingsCard>
 
             <TextBlock x:Uid="GroupPrivacy" Style="{StaticResource GroupHeaderStyle}" />
@@ -198,6 +199,11 @@
                     <FontIcon Glyph="&#xE7E8;" />
                 </toolkit:SettingsCard.HeaderIcon>
                 <ToggleSwitch IsOn="{x:Bind ViewModel.StartWithWindows, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.StartupAvailable, Mode=OneWay}" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="DictionaryCard" Description="{x:Bind ViewModel.DictionaryStatus}">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE82D;" />
+                </toolkit:SettingsCard.HeaderIcon>
             </toolkit:SettingsCard>
             <toolkit:SettingsCard x:Uid="ThemeCard">
                 <toolkit:SettingsCard.HeaderIcon>

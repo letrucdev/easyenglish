@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     x:DefaultBindMode="OneWay"
     xmlns:infra="using:EasyEnglish.App.Infrastructure"
+    xmlns:controls="using:EasyEnglish.App.Controls"
     xmlns:vm="using:EasyEnglish.App.ViewModels">
 
     <Grid MaxWidth="760" Padding="24,32" RowSpacing="24">
@@ -41,10 +42,7 @@
                         <TextBlock x:Uid="OnboardingAiTitle" Style="{StaticResource TitleTextBlockStyle}" />
                         <TextBlock x:Uid="OnboardingAiHint" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
-                    <ComboBox x:Uid="ProviderBox" MinWidth="320" ItemsSource="{x:Bind vm:ProviderRowViewModel.Options}" DisplayMemberPath="Label" SelectedIndex="{x:Bind ViewModel.Provider.ProviderIndex, Mode=TwoWay, FallbackValue=0}" />
-                    <TextBox x:Uid="ModelBox" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320" Text="{x:Bind ViewModel.Provider.Model, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}" />
-                    <PasswordBox x:Uid="ApiKeyBox" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320" Password="{x:Bind ViewModel.Provider.NewKey, Mode=TwoWay, FallbackValue=''}" Visibility="{x:Bind infra:Ui.Show(ViewModel.Provider.NeedsKey), Mode=OneWay, FallbackValue=Collapsed}" />
-                    <TextBox x:Uid="EndpointBox" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320" Text="{x:Bind ViewModel.Provider.Endpoint, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}" Visibility="{x:Bind infra:Ui.Show(ViewModel.Provider.AcceptsEndpoint), Mode=OneWay, FallbackValue=Collapsed}" />
+                    <controls:ProviderEditor MaxWidth="640" HorizontalAlignment="Stretch" Row="{x:Bind ViewModel.Provider}" />
                     <StackPanel Orientation="Horizontal" Spacing="12">
                         <Button x:Uid="TestConnectionButton" Command="{x:Bind ViewModel.TestConnectionCommand}" />
                         <ProgressRing IsActive="{x:Bind ViewModel.IsTesting, Mode=OneWay}" Width="20" Height="20" />

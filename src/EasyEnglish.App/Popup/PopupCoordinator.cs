@@ -78,7 +78,8 @@ public sealed class PopupCoordinator(
             return;
         }
 
-        string? text = selection.Text ?? await ClipboardSelectionReader.CopySelectionAsync(selection.ProcessName, CancellationToken.None);
+        string? text = await ReadTextAsync(selection);
+        button?.HideToolbar();
         ClassifiedSelection classified = SelectionClassifier.Classify(text);
         if (classified.Kind == SelectionKind.Empty)
         {
@@ -94,9 +95,26 @@ public sealed class PopupCoordinator(
         await popup.ShowAsync(request, classified);
     }
 
+    // Reading through the clipboard can take a second, so the toolbar shows a busy ring meanwhile.
+    private async Task<string?> ReadTextAsync(CapturedSelection selection)
+    {
+        if (selection.Text is not null)
+        {
+            return selection.Text;
+        }
+
+        button?.ShowBusy(selection.Point);
+        return await ClipboardSelectionReader.CopySelectionAsync(selection.ProcessName, CancellationToken.None);
+    }
+
     private async Task SpeakAsync(CapturedSelection selection)
     {
-        string? text = selection.Text ?? await ClipboardSelectionReader.CopySelectionAsync(selection.ProcessName, CancellationToken.None);
+        string? text = await ReadTextAsync(selection);
+        if (selection.Text is null)
+        {
+            button?.ShowAt(selection.Point);
+        }
+
         if (text is not null)
         {
             await speech.SpeakAsync(text, settings.Current.DefaultAccent);

@@ -1,4 +1,7 @@
+using System.Collections.ObjectModel;
+
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 using EasyEnglish.App.Infrastructure;
 using EasyEnglish.App.Settings;
@@ -8,29 +11,43 @@ namespace EasyEnglish.App.ViewModels;
 
 public sealed record ProviderOption(AiProvider Provider, string Label);
 
+// One entry of the model picker; Label adds the tier so the fast, cheap models stand out.
+public sealed record ModelChoice(string Id, string Label);
+
 // One configured AI provider in Settings or onboarding. The key is written only when the user types a new one.
 public sealed partial class ProviderRowViewModel : ObservableObject
 {
-    // Decision D34: Claude defaults to Opus 5.5; other providers' models are entered by the user.
-    public const string DefaultClaudeModel = "claude-opus-5-5";
+    // Fast and cheap is enough for translation, so new rows start with the first model of that tier (D34 revised).
+    public static readonly string DefaultClaudeModel = ModelCatalog.ClaudeModels[0].Id;
 
-    public ProviderRowViewModel(ProviderSetting setting)
+    private readonly IModelCatalog catalog;
+    // Each load gets a number; a slower, older load that finishes later is ignored.
+    private int modelsLoadNumber;
+
+    public ProviderRowViewModel(ProviderSetting setting, IModelCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(setting);
+        this.catalog = catalog;
         Provider = setting.Provider;
-        Model = setting.Model;
         Endpoint = setting.Endpoint ?? string.Empty;
-        HasStoredKey = DpapiKeyStore.HasKey(setting.Provider);
+        Model = setting.Model;
+        RefreshKeyState();
+        _ = LoadModelsAsync();
     }
 
     public static IReadOnlyList<ProviderOption> Options { get; } =
         Enum.GetValues<AiProvider>().Select(p => new ProviderOption(p, Texts.Provider(p))).ToList();
+
+    public ObservableCollection<ModelChoice> Models { get; } = [];
 
     [ObservableProperty]
     public partial AiProvider Provider { get; set; }
 
     [ObservableProperty]
     public partial string Model { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial int SelectedModelIndex { get; set; } = -1;
 
     [ObservableProperty]
     public partial string Endpoint { get; set; } = string.Empty;
@@ -41,6 +58,18 @@ public sealed partial class ProviderRowViewModel : ObservableObject
     [ObservableProperty]
     public partial bool HasStoredKey { get; set; }
 
+    [ObservableProperty]
+    public partial string StoredKeyHint { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool IsChangingKey { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsLoadingModels { get; set; }
+
+    [ObservableProperty]
+    public partial string ModelsMessage { get; set; } = string.Empty;
+
     public int ProviderIndex
     {
         get => (int)Provider;
@@ -50,8 +79,11 @@ public sealed partial class ProviderRowViewModel : ObservableObject
             {
                 Provider = (AiProvider)value;
                 Model = Provider == AiProvider.Anthropic ? DefaultClaudeModel : string.Empty;
-                HasStoredKey = DpapiKeyStore.HasKey(Provider);
+                IsChangingKey = false;
+                NewKey = string.Empty;
+                RefreshKeyState();
                 OnPropertyChanged();
+                _ = LoadModelsAsync();
             }
         }
     }
@@ -59,6 +91,21 @@ public sealed partial class ProviderRowViewModel : ObservableObject
     public bool NeedsKey => Provider != AiProvider.Ollama;
 
     public bool AcceptsEndpoint => Provider is AiProvider.OpenAiCompatible or AiProvider.Ollama;
+
+    // Local Ollama models are whatever the user pulled, so the name is typed (owner's request).
+    public bool TypesModel => Provider == AiProvider.Ollama;
+
+    public bool PicksModel => !TypesModel;
+
+    public bool CanRefreshModels => Provider is AiProvider.OpenAiCompatible or AiProvider.Gemini;
+
+    public bool ShowsRefreshModels => CanRefreshModels && !IsLoadingModels;
+
+    public bool CanPickModel => !IsLoadingModels;
+
+    public bool ShowsKeyInput => NeedsKey && (!HasStoredKey || IsChangingKey);
+
+    public bool ShowsStoredKey => NeedsKey && HasStoredKey && !IsChangingKey;
 
     public ProviderSetting ToSetting() => new()
     {
@@ -73,7 +120,119 @@ public sealed partial class ProviderRowViewModel : ObservableObject
         {
             DpapiKeyStore.SetKey(Provider, NewKey);
             NewKey = string.Empty;
-            HasStoredKey = true;
+            IsChangingKey = false;
+            RefreshKeyState();
+            if (CanRefreshModels)
+            {
+                _ = LoadModelsAsync();
+            }
+        }
+    }
+
+    [RelayCommand]
+    private void ChangeKey() => IsChangingKey = true;
+
+    [RelayCommand]
+    private void CancelKeyChange()
+    {
+        NewKey = string.Empty;
+        IsChangingKey = false;
+    }
+
+    [RelayCommand]
+    private void RemoveKey()
+    {
+        DpapiKeyStore.SetKey(Provider, null);
+        NewKey = string.Empty;
+        IsChangingKey = false;
+        RefreshKeyState();
+    }
+
+    [RelayCommand]
+    private Task RefreshModelsAsync() => LoadModelsAsync();
+
+    private async Task LoadModelsAsync()
+    {
+        int loadNumber = ++modelsLoadNumber;
+        AiProvider provider = Provider;
+        ModelsMessage = string.Empty;
+        IsLoadingModels = false;
+        if (TypesModel)
+        {
+            FillModels([]);
+            return;
+        }
+
+        string? key = string.IsNullOrWhiteSpace(NewKey) ? new DpapiKeyStore().GetKey(provider) : NewKey.Trim();
+        if (provider != AiProvider.Anthropic && provider != AiProvider.OpenAiCompatible && key is null)
+        {
+            FillModels([]);
+            ModelsMessage = Texts.Get("ModelsNeedKey");
+            return;
+        }
+
+        IsLoadingModels = true;
+        try
+        {
+            Uri? endpoint = Uri.TryCreate(Endpoint, UriKind.Absolute, out Uri? parsed) ? parsed : null;
+            IReadOnlyList<ModelOption> models = await catalog.ListAsync(provider, key, endpoint, CancellationToken.None);
+            if (loadNumber == modelsLoadNumber)
+            {
+                FillModels(models);
+            }
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // Wrong key, no network or an endpoint without a model list: keep the saved model selectable.
+            if (loadNumber == modelsLoadNumber)
+            {
+                FillModels([]);
+                ModelsMessage = Texts.Get("ModelsLoadFailed");
+            }
+        }
+        finally
+        {
+            if (loadNumber == modelsLoadNumber)
+            {
+                IsLoadingModels = false;
+            }
+        }
+    }
+
+    private void FillModels(IReadOnlyList<ModelOption> models)
+    {
+        string current = Model;
+        Models.Clear();
+        foreach (ModelOption model in models)
+        {
+            Models.Add(new ModelChoice(model.Id, Texts.ModelLabel(model)));
+        }
+
+        if (current.Length > 0 && PicksModel && Models.All(m => m.Id != current))
+        {
+            Models.Add(new ModelChoice(current, current));
+        }
+
+        if (current.Length == 0 && PicksModel && Models.Count > 0)
+        {
+            current = Models[0].Id;
+        }
+
+        Model = current;
+        SelectedModelIndex = Models.ToList().FindIndex(m => m.Id == current);
+    }
+
+    private void RefreshKeyState()
+    {
+        HasStoredKey = DpapiKeyStore.HasKey(Provider);
+        StoredKeyHint = HasStoredKey ? Texts.StoredKeyHint(new DpapiKeyStore().GetKey(Provider)) : string.Empty;
+    }
+
+    partial void OnSelectedModelIndexChanged(int value)
+    {
+        if (value >= 0 && value < Models.Count)
+        {
+            Model = Models[value].Id;
         }
     }
 
@@ -81,5 +240,29 @@ public sealed partial class ProviderRowViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(NeedsKey));
         OnPropertyChanged(nameof(AcceptsEndpoint));
+        OnPropertyChanged(nameof(TypesModel));
+        OnPropertyChanged(nameof(PicksModel));
+        OnPropertyChanged(nameof(CanRefreshModels));
+        OnPropertyChanged(nameof(ShowsRefreshModels));
+        OnPropertyChanged(nameof(ShowsKeyInput));
+        OnPropertyChanged(nameof(ShowsStoredKey));
+    }
+
+    partial void OnIsLoadingModelsChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowsRefreshModels));
+        OnPropertyChanged(nameof(CanPickModel));
+    }
+
+    partial void OnHasStoredKeyChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowsKeyInput));
+        OnPropertyChanged(nameof(ShowsStoredKey));
+    }
+
+    partial void OnIsChangingKeyChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowsKeyInput));
+        OnPropertyChanged(nameof(ShowsStoredKey));
     }
 }

@@ -36,10 +36,42 @@
 
         <TextBlock Text="{x:Bind ViewModel.Sentence, Mode=OneWay}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" IsTextSelectionEnabled="True" />
 
-        <StackPanel Orientation="Horizontal" Spacing="10" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsLoading), Mode=OneWay}">
-            <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Width="16" Height="16" />
-            <TextBlock x:Uid="LoadingText" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
+        <StackPanel Orientation="Horizontal" Spacing="10" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsLookingUp), Mode=OneWay}">
+            <ProgressRing IsActive="{x:Bind ViewModel.IsLookingUp, Mode=OneWay}" Width="16" Height="16" />
+            <TextBlock x:Uid="LookingUpText" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
         </StackPanel>
+
+        <StackPanel Spacing="8" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+            <TextBlock x:Uid="WordsLabel" Style="{StaticResource SectionLabelTextStyle}" />
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Words}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:WordRowViewModel" x:DefaultBindMode="OneTime">
+                        <CheckBox IsChecked="{x:Bind IsSaved, Mode=TwoWay}" Margin="0,1">
+                            <TextBlock TextWrapping="Wrap">
+                                <Run Text="{x:Bind Text}" FontWeight="SemiBold" />
+                                <Run Text="{x:Bind Meaning}" />
+                                <Run Text="{x:Bind PartOfSpeech}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" />
+                            </TextBlock>
+                        </CheckBox>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{x:Bind ViewModel.WordsSource, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.WordsSource), Mode=OneWay}" />
+        </StackPanel>
+
+        <Button HorizontalAlignment="Left" Command="{x:Bind ViewModel.AskAiCommand}" Visibility="{x:Bind infra:Ui.Show(ViewModel.CanAskAi), Mode=OneWay}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon Glyph="&#xE945;" FontSize="14" />
+                <TextBlock x:Uid="AskAiSentenceText" />
+            </StackPanel>
+        </Button>
+
+        <StackPanel Orientation="Horizontal" Spacing="10" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsAskingAi), Mode=OneWay}">
+            <ProgressRing IsActive="{x:Bind ViewModel.IsAskingAi, Mode=OneWay}" Width="16" Height="16" />
+            <TextBlock x:Uid="AskingAiText" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
+        </StackPanel>
+
 
         <InfoBar Severity="Warning" IsClosable="False" IsOpen="{x:Bind infra:Ui.HasText(ViewModel.ErrorMessage), Mode=OneWay}" Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}">
             <InfoBar.ActionButton>
@@ -54,23 +86,6 @@
                     <CheckBox x:Uid="SaveSentenceCheck" HorizontalAlignment="Right" IsChecked="{x:Bind ViewModel.SaveSentence, Mode=TwoWay}" />
                 </Grid>
                 <TextBlock Text="{x:Bind ViewModel.Translation, Mode=OneWay}" TextWrapping="Wrap" Style="{StaticResource BodyStrongTextBlockStyle}" IsTextSelectionEnabled="True" />
-            </StackPanel>
-
-            <StackPanel Spacing="8" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
-                <TextBlock x:Uid="WordsLabel" Style="{StaticResource SectionLabelTextStyle}" />
-                <ItemsControl ItemsSource="{x:Bind ViewModel.Words}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:WordRowViewModel" x:DefaultBindMode="OneTime">
-                            <CheckBox IsChecked="{x:Bind IsSaved, Mode=TwoWay}" Margin="0,1">
-                                <TextBlock TextWrapping="Wrap">
-                                    <Run Text="{x:Bind Text}" FontWeight="SemiBold" />
-                                    <Run Text="{x:Bind Meaning}" />
-                                    <Run Text="{x:Bind PartOfSpeech}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" />
-                                </TextBlock>
-                            </CheckBox>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
             </StackPanel>
 
             <StackPanel Spacing="8" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0">

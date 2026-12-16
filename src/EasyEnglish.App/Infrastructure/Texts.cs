@@ -37,6 +37,19 @@ public static class Texts
 
     public static string Provider(AiProvider provider) => Get($"Provider{provider}");
 
+    public static string ModelLabel(ModelOption model)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        return $"{model.Id} · {Get($"ModelTier{model.Tier}")}";
+    }
+
+    // Shows only the last characters of a saved key, enough to tell which key it is.
+    public static string StoredKeyHint(string? key)
+    {
+        const int VisibleChars = 4;
+        return key is null || key.Length <= VisibleChars * 2 ? Get("StoredKeyUnreadable") : Format("StoredKeyHint", $"••••{key[^VisibleChars..]}");
+    }
+
     public static string ProviderAndModel(ProviderConfig provider)
     {
         ArgumentNullException.ThrowIfNull(provider);

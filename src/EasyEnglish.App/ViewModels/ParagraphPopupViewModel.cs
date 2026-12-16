@@ -11,6 +11,7 @@ using EasyEnglish.Core.Ai.Analysis;
 
 namespace EasyEnglish.App.ViewModels;
 
+// Paragraph popup: the sentences are listed at once; the whole text is translated only when the user asks the AI.
 public sealed partial class ParagraphPopupViewModel(AnalysisService analysis, SpeechService speech, SettingsStore settings) : ObservableObject
 {
     private PopupRequest? request;
@@ -31,14 +32,16 @@ public sealed partial class ParagraphPopupViewModel(AnalysisService analysis, Sp
     public partial string ErrorMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial bool IsLoading { get; set; }
+    public partial bool IsAskingAi { get; set; }
 
     [ObservableProperty]
     public partial bool HasResult { get; set; }
 
-    public string ClipboardText => Translation;
+    public string ClipboardText => Translation.Length > 0 ? Translation : request?.Text ?? string.Empty;
 
-    public async Task LoadAsync(PopupRequest popupRequest, IReadOnlyList<string> sentences)
+    public bool CanAskAi => !IsAskingAi && !HasResult;
+
+    public void Load(PopupRequest popupRequest, IReadOnlyList<string> sentences)
     {
         ArgumentNullException.ThrowIfNull(popupRequest);
         ArgumentNullException.ThrowIfNull(sentences);
@@ -50,11 +53,16 @@ public sealed partial class ParagraphPopupViewModel(AnalysisService analysis, Sp
             Sentences.Add(sentence);
         }
 
-        await TranslateAsync();
+        Translation = ErrorMessage = string.Empty;
+        HasResult = false;
+        ContentChanged?.Invoke(this, EventArgs.Empty);
     }
 
     [RelayCommand]
     private void OpenSentence(string sentence) => SentenceSelected?.Invoke(this, sentence);
+
+    [RelayCommand]
+    private Task AskAiAsync() => TranslateAsync();
 
     [RelayCommand]
     private Task RetryAsync() => TranslateAsync();
@@ -68,6 +76,10 @@ public sealed partial class ParagraphPopupViewModel(AnalysisService analysis, Sp
         }
     }
 
+    partial void OnIsAskingAiChanged(bool value) => OnPropertyChanged(nameof(CanAskAi));
+
+    partial void OnHasResultChanged(bool value) => OnPropertyChanged(nameof(CanAskAi));
+
     private async Task TranslateAsync()
     {
         if (request is null)
@@ -75,11 +87,11 @@ public sealed partial class ParagraphPopupViewModel(AnalysisService analysis, Sp
             return;
         }
 
-        IsLoading = true;
+        IsAskingAi = true;
         ErrorMessage = string.Empty;
         ContentChanged?.Invoke(this, EventArgs.Empty);
         AnalysisResult<ParagraphTranslation> response = await analysis.TranslateParagraphAsync(request.Text, new AnalysisOptions(ExplanationDepth.Standard, request.PrivateSource));
-        IsLoading = false;
+        IsAskingAi = false;
         HasResult = response.Value is not null;
         Translation = response.Value?.Translation ?? string.Empty;
         ErrorMessage = HasResult ? string.Empty : Texts.AnalysisError(response.Status);
