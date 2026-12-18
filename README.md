@@ -1,95 +1,202 @@
-<img src="docs/logo-horizontal.svg" alt="EasyEnglish" width="360">
+<p align="center">
+  <img src="docs/logo-horizontal.svg" alt="EasyEnglish" width="380">
+</p>
 
-# EasyEnglish
+<h3 align="center">Bôi đen để hiểu, tích vào để nhớ.</h3>
 
-**Học tiếng Anh ngay trong lúc đọc.** EasyEnglish là ứng dụng Windows 11 cho người Việt học tiếng Anh. Đang đọc
-báo, tài liệu, email hay chat ở bất kỳ ứng dụng nào, bạn chỉ cần bôi đen một từ hoặc một câu: popup dịch hiện ngay
-cạnh con trỏ. Tích vào những gì muốn nhớ để lưu vào sổ tay, rồi EasyEnglish nhắc bạn ôn lại đúng lúc sắp quên.
+<p align="center">
+  Ứng dụng Windows 11 giúp người Việt học tiếng Anh ngay trong lúc đọc: dịch từ và câu ở bất kỳ ứng dụng nào,
+  lưu vào sổ tay và nhắc ôn đúng lúc sắp quên.
+</p>
 
-<img src="docs/screenshots/home.png" alt="Trang chủ: số mục cần ôn hôm nay, số mục đã lưu, chi phí AI và thống kê tuần" width="720">
+<p align="center">
+  <img src="https://img.shields.io/badge/Windows_11-0078D4?logo=windows11&logoColor=white" alt="Windows 11">
+  <img src="https://img.shields.io/badge/WinUI_3-Windows_App_SDK-5C2D91" alt="WinUI 3">
+  <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white" alt=".NET 10">
+  <img src="https://img.shields.io/badge/giao_di%E1%BB%87n-ti%E1%BA%BFng_Vi%E1%BB%87t-E8735A" alt="Giao diện tiếng Việt">
+</p>
 
-## Cách dùng
+<p align="center">
+  <a href="#-cách-dùng">Cách dùng</a> ·
+  <a href="#-tính-năng">Tính năng</a> ·
+  <a href="#-cài-đặt">Cài đặt</a> ·
+  <a href="#-dữ-liệu-và-quyền-riêng-tư">Quyền riêng tư</a> ·
+  <a href="#-câu-hỏi-thường-gặp">Hỏi đáp</a> ·
+  <a href="#-dành-cho-lập-trình-viên">Lập trình viên</a>
+</p>
 
-1. Bôi đen một từ, cụm từ, câu hoặc đoạn văn tiếng Anh ở bất kỳ ứng dụng nào.
-2. Bấm nút dịch nhỏ hiện cạnh con trỏ, hoặc nhấn **Ctrl + Alt + E**. Trong Cài đặt có thể chọn tự hiện popup ngay
-   sau khi bôi đen, hoặc chỉ mở bằng phím tắt.
+<table>
+  <tr>
+    <td><img src="docs/screenshots/popup-word.png" alt="Bôi đen từ flexible trong một bài báo trên Edge: popup hiện loại từ, phát âm US và UK, các nghĩa tiếng Việt, nút giải thích bằng AI và ô lưu vào sổ tay"></td>
+    <td><img src="docs/screenshots/popup-sentence.png" alt="Bôi đen cả câu: popup Phân tích câu liệt kê nghĩa từng từ, có ô tích để lưu từng từ và nút dịch, phân tích câu bằng AI"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Bôi đen một từ</b>: nghĩa, loại từ, phát âm Mỹ và Anh</td>
+    <td align="center"><b>Bôi đen một câu</b>: nghĩa từng từ, rồi dịch và phân tích bằng AI</td>
+  </tr>
+</table>
+
+## 🚀 Cách dùng
+
+1. Bôi đen một từ, cụm từ, câu hoặc đoạn văn tiếng Anh ở bất kỳ đâu: trình duyệt, PDF, Word, email, chat.
+2. Mở popup dịch theo cách bạn chọn trong Cài đặt:
+
+   | Cách mở | Thao tác |
+   | --- | --- |
+   | Nút dịch cạnh con trỏ (mặc định) | Bôi đen bằng chuột, bấm nút nhỏ hiện ngay cạnh. Nút này còn có Lưu nhanh và Đọc to. |
+   | Tự hiện popup | Popup mở ngay khi bạn thả chuột sau khi bôi đen. |
+   | Chỉ dùng phím tắt | Bôi đen rồi nhấn **Ctrl + Alt + E**. Phím tắt dùng được ở cả ba chế độ. |
+
 3. Tích vào mục muốn nhớ để lưu vào sổ tay, rồi ôn lại ở trang **Ôn tập** khi đến hạn.
 
-<img src="docs/screenshots/settings.png" alt="Cài đặt: cách mở popup dịch, tự động phát âm, trình độ, mục tiêu học và giọng mặc định" width="720">
-
 EasyEnglish chạy ẩn ở khay hệ thống (góc dưới bên phải màn hình). Từ khay có thể mở ứng dụng, vào ôn tập, hoặc tạm
-dừng bắt văn bản khi không cần.
+dừng bắt văn bản khi đang làm việc khác.
 
-## Tính năng
+## ✨ Tính năng
 
-### Popup dịch theo ngữ cảnh
-
-- **Từ và cụm từ**: tra ngay bằng từ điển offline trên máy (khoảng 110.000 mục), phát âm giọng Mỹ và Anh. Bấm nút AI
-  để có nghĩa đúng với câu bạn đang đọc và một mẹo nhớ.
-- **Câu**: bản dịch, nghĩa từng từ, cấu trúc câu, điểm ngữ pháp và thì.
-- **Đoạn văn**: dịch cả đoạn, rồi phân tích từng câu khi bạn cần.
-- Lời giải thích viết vừa với trình độ của bạn (A1 đến C1); mỗi popup có nút "Đơn giản hơn" và "Chi tiết hơn".
+- 🔍 **Dịch theo ngữ cảnh**: từ và cụm từ tra ngay bằng từ điển offline (khoảng 110.000 mục), không cần mạng. Bấm nút
+  AI để có nghĩa đúng với câu đang đọc và một mẹo nhớ.
+- 🧩 **Phân tích câu và đoạn**: bản dịch, nghĩa từng từ, cấu trúc câu, điểm ngữ pháp và thì. Với đoạn văn: dịch cả
+  đoạn rồi phân tích từng câu khi cần.
+- 🎯 **Vừa với trình độ**: lời giải thích viết theo trình độ A1 đến C1 và mục tiêu học của bạn; mỗi popup có nút
+  "Đơn giản hơn" và "Chi tiết hơn".
+- 🔊 **Phát âm**: giọng Mỹ và Anh cho mọi từ, đọc to cả câu.
+- 📒 **Sổ tay**: lưu từ, cụm từ, câu, cấu trúc và điểm ngữ pháp, kèm câu bạn đã gặp chúng.
+- 🧠 **Ôn tập lặp lại ngắt quãng** bằng thuật toán FSRS, ba dạng câu hỏi.
+- 🔔 **Nhắc ôn** bằng thông báo Windows, trả lời ngay trong thông báo, báo cáo tuần.
+- 🤖 **Chọn dịch vụ AI**: Claude, OpenAI và dịch vụ tương thích, Gemini, hoặc Ollama chạy trên máy. Có hạn mức chi
+  tiêu hằng tháng.
+- 🔒 **Riêng tư**: dữ liệu chỉ ở trên máy bạn; không bao giờ đọc ô mật khẩu.
 
 ### Sổ tay
 
-Mọi từ, cụm từ, câu đã lưu nằm ở một chỗ, kèm câu bạn đã gặp chúng. Tìm theo từ hoặc nghĩa, lọc theo loại hoặc
-các mục hay quên, sửa nghĩa, nghe phát âm, xem lịch ôn của từng mục.
+Mọi mục đã lưu nằm ở một chỗ. Tìm theo từ hoặc nghĩa, lọc theo loại hoặc chỉ xem các mục hay quên, sửa nghĩa, nghe
+phát âm, xem lịch ôn và mẹo nhớ của từng mục. Có thể xuất toàn bộ sổ tay ra file JSON và nhập lại.
 
-<img src="docs/screenshots/notebook.png" alt="Sổ tay: danh sách từ, cụm từ và câu đã lưu, bên phải là nghĩa, lịch ôn và mẹo nhớ" width="720">
+<img src="docs/screenshots/notebook.png" alt="Sổ tay: danh sách từ, cụm từ và câu đã lưu, bên phải là nghĩa, lịch ôn và mẹo nhớ" width="760">
 
-### Ôn tập lặp lại ngắt quãng
+### Ôn tập
 
-- Lịch ôn tính bằng thuật toán **FSRS**: mục bạn nhớ tốt sẽ lâu mới gặp lại, mục hay quên sẽ quay lại sớm.
+- Lịch ôn tính bằng **FSRS**: mục bạn nhớ tốt sẽ lâu mới gặp lại, mục hay quên sẽ quay lại sớm.
 - Ba dạng câu hỏi: nhớ nghĩa, điền vào chỗ trống trong câu bạn đã gặp, gõ từ tiếng Anh từ nghĩa tiếng Việt.
 - Giới hạn số mục mới mỗi ngày để không bị quá tải.
-- Mục hay quên được gắn nhãn **Hay quên**; có thể nhờ AI viết mẹo nhớ mới cho chúng.
-- Dùng được hoàn toàn bằng bàn phím: Space hoặc Enter để hiện đáp án, 1 đến 4 để chấm.
+- Mục hay quên được gắn nhãn **Hay quên**; có thể nhờ AI viết mẹo nhớ mới.
+- Dùng hoàn toàn bằng bàn phím: Space hoặc Enter để hiện đáp án, phím 1 đến 4 để chấm.
 
-<img src="docs/screenshots/review.png" alt="Ôn tập: thẻ từ update đã hiện đáp án, bốn nút chấm Quên, Khó, Được, Dễ kèm thời gian ôn lại" width="720">
+<table>
+  <tr>
+    <td><img src="docs/screenshots/home.png" alt="Trang chủ: số mục cần ôn hôm nay, số mục đã lưu, chi phí AI và thống kê tuần"></td>
+    <td><img src="docs/screenshots/review.png" alt="Ôn tập: thẻ từ update đã hiện đáp án, bốn nút chấm Quên, Khó, Được, Dễ kèm thời gian ôn lại"></td>
+  </tr>
+  <tr>
+    <td align="center">Trang chủ: việc hôm nay và thống kê tuần</td>
+    <td align="center">Chấm mức nhớ, xem ngay lần ôn tiếp theo</td>
+  </tr>
+</table>
 
-### Nhắc ôn tập
+### Nhắc ôn
 
 - Thông báo Windows vào giờ và ngày trong tuần bạn chọn.
 - Trả lời tối đa 3 mục ngay trong thông báo, không cần mở ứng dụng.
 - Không làm phiền khi bạn đang chơi game, xem toàn màn hình, trình chiếu hoặc bật Focus.
 - Báo cáo tuần gửi vào tối Chủ nhật.
-- Thông báo chỉ đến khi EasyEnglish đang chạy, nên hãy bật **Khởi động cùng Windows** trong Cài đặt.
 
-### Dịch vụ AI tùy chọn
+### Dịch vụ AI
 
-Dùng Claude (Anthropic), OpenAI hoặc dịch vụ tương thích OpenAI (OpenRouter, Groq, LM Studio...), Google Gemini,
-hoặc Ollama chạy ngay trên máy. Trang chủ hiện chi phí AI trong tháng, và bạn có thể đặt hạn mức chi tiêu: vượt hạn
-mức thì các dịch vụ tính phí tạm dừng, từ điển và Ollama vẫn dùng được.
+AI chỉ chạy khi bạn bấm nút AI trong popup. Có thể thêm nhiều dịch vụ: dịch vụ mặc định được thử trước, nếu lỗi thì
+tự chuyển sang dịch vụ tiếp theo. Trang chủ hiện chi phí AI trong tháng; vượt hạn mức thì các dịch vụ tính phí tạm
+dừng, còn từ điển offline và Ollama vẫn dùng được.
 
-Có thể thêm nhiều dịch vụ: dịch vụ mặc định được thử trước, nếu lỗi thì tự chuyển sang dịch vụ tiếp theo. Với mỗi
-dịch vụ bạn chọn model (model đầu danh sách là loại nhanh, rẻ và đủ để dịch) và nhập khóa API. Khóa được mã hóa và
-chỉ lưu trên máy này.
+| Dịch vụ | Cần gì |
+| --- | --- |
+| Claude (Anthropic) | Khóa API |
+| OpenAI | Khóa API |
+| Dịch vụ tương thích OpenAI (OpenRouter, Groq, LM Studio...) | Địa chỉ `https` và khóa API nếu dịch vụ yêu cầu |
+| Google Gemini | Khóa API |
+| Ollama | Ollama chạy trên máy này hoặc máy khác, không cần khóa |
 
-<img src="docs/screenshots/ai-providers.png" alt="Cài đặt mục Nhà cung cấp AI: dịch vụ Claude mặc định với model claude-haiku-5-5 và khóa API đã lưu, hạn mức chi tiêu 7 USD mỗi tháng, đã dùng 0,02 USD" width="720">
+<img src="docs/screenshots/ai-providers.png" alt="Cài đặt mục Nhà cung cấp AI: dịch vụ Claude mặc định với model claude-haiku-5-5 và khóa API đã lưu, hạn mức chi tiêu 7 USD mỗi tháng, đã dùng 0,02 USD" width="760">
 
-## Dữ liệu và quyền riêng tư
+## 📦 Cài đặt
+
+> [!NOTE]
+> Hiện chưa có bộ cài sẵn. Ứng dụng được build và chạy từ mã nguồn, xem [Dành cho lập trình viên](#-dành-cho-lập-trình-viên).
+
+**Yêu cầu:**
+
+- Windows 11 (phiên bản 21H2, build 22000) trở lên.
+- Để dùng các nút AI: một khóa API của Claude, OpenAI hoặc Gemini, hoặc Ollama. Không có AI vẫn tra từ điển, lưu sổ
+  tay và ôn tập được.
+
+Lần đầu mở, EasyEnglish hỏi trình độ, mục tiêu học và dịch vụ AI (có thể để sau). Nên bật **Khởi động cùng Windows**
+trong Cài đặt để ứng dụng luôn sẵn sàng dịch và gửi nhắc ôn.
+
+<details>
+<summary>Xem màn hình Cài đặt</summary>
+<br>
+<img src="docs/screenshots/settings.png" alt="Cài đặt: cách mở popup dịch, tự động phát âm, trình độ, mục tiêu học và giọng mặc định" width="760">
+</details>
+
+## 🔒 Dữ liệu và quyền riêng tư
 
 - Mọi dữ liệu nằm trên máy của bạn, trong thư mục của ứng dụng (`%LOCALAPPDATA%\Packages\<package>\LocalState`):
   `easyenglish.db` (sổ tay, bộ nhớ đệm AI, chi phí), `settings.json`, `reminder-state.json` (lần nhắc và báo cáo
   tuần gần nhất), `keys\` (khóa API, mã hóa bằng DPAPI cho tài khoản Windows hiện tại) và `logs\app.log`.
 - Từ được tra trong từ điển offline. Văn bản chỉ được gửi tới dịch vụ AI khi bạn bấm nút AI trong popup.
-- Trình quản lý mật khẩu và ô mật khẩu không bao giờ bị đọc.
+- Trình quản lý mật khẩu và ô mật khẩu không bao giờ bị đọc. Bạn có thể thêm ứng dụng vào danh sách không đọc văn
+  bản.
 - Ứng dụng bạn đánh dấu riêng tư, và ứng dụng không đọc được tên, chỉ được phân tích bằng Ollama trên máy này, không
   bao giờ bằng model Ollama trên cloud. Dịch vụ ở máy khác phải dùng `https`.
-- Cài đặt > Dữ liệu cho phép xuất sổ tay, lịch ôn và lịch sử ôn ra file JSON, và nhập lại từ file đó. Khi nhập,
-  mục đã có giữ nguyên lịch ôn và chỉ được thêm các câu còn thiếu.
+- Cài đặt > Dữ liệu cho phép xuất sổ tay, lịch ôn và lịch sử ôn ra file JSON, và nhập lại. Khi nhập, mục đã có giữ
+  nguyên lịch ôn và chỉ được thêm các câu còn thiếu.
 
-## Yêu cầu
+## ❓ Câu hỏi thường gặp
 
-- Windows 11 (phiên bản 21H2, build 22000) trở lên.
-- Một khóa API của Claude, OpenAI hoặc Gemini, hoặc Ollama cài trên máy, nếu muốn dùng các nút AI. Không có AI vẫn
-  tra từ điển, lưu sổ tay và ôn tập được.
+<details>
+<summary><b>Không có khóa API thì dùng được không?</b></summary>
+<br>
+Được. Từ và cụm từ tra bằng từ điển offline, câu hiện nghĩa từng từ; bạn vẫn lưu sổ tay, ôn tập và nhận nhắc ôn bình
+thường. Chỉ các nút AI (dịch câu, giải thích theo ngữ cảnh, phân tích ngữ pháp, mẹo nhớ) cần dịch vụ AI. Muốn miễn phí
+và không gửi dữ liệu ra ngoài, hãy dùng Ollama trên máy.
+</details>
 
-Hiện chưa có bộ cài sẵn: ứng dụng được build và chạy từ mã nguồn theo hướng dẫn bên dưới.
+<details>
+<summary><b>Popup báo "Không đọc được đoạn văn bản đang chọn"?</b></summary>
+<br>
+Một số ứng dụng không cho đọc vùng chọn qua UI Automation. Khi đó EasyEnglish thử sao chép vùng chọn qua clipboard
+(trừ ứng dụng riêng tư và ứng dụng trong danh sách không đọc). Nếu vẫn không được, hãy bôi đen lại bằng chuột rồi bấm
+nút dịch cạnh con trỏ.
+</details>
+
+<details>
+<summary><b>Vì sao không thấy thông báo nhắc ôn?</b></summary>
+<br>
+Thông báo chỉ đến khi EasyEnglish đang chạy. Bật <b>Khởi động cùng Windows</b> trong Cài đặt, và kiểm tra rằng bạn
+không đang ở chế độ toàn màn hình, trình chiếu hay Focus: lúc đó nhắc ôn được hoãn lại.
+</details>
+
+<details>
+<summary><b>Chi phí AI khoảng bao nhiêu?</b></summary>
+<br>
+Tùy dịch vụ và model. Model đầu danh sách của mỗi dịch vụ là loại nhanh và rẻ, đủ để dịch. Kết quả AI được lưu lại nên
+tra lại cùng một câu không tốn thêm. Đặt hạn mức chi tiêu hằng tháng trong Cài đặt để không vượt ngân sách.
+</details>
+
+## 🙏 Cảm ơn
+
+- [Wiktionary tiếng Việt](https://vi.wiktionary.org), qua bản trích xuất của [kaikki.org](https://kaikki.org/viwiktionary/)
+  (CC BY-SA 4.0), là nguồn của từ điển offline.
+- [ECDICT](https://github.com/skywind3000/ECDICT) (MIT) cho danh sách dạng gốc của từ.
+- [FSRS](https://github.com/open-spaced-repetition) và [Fsrs.Sharp](https://www.nuget.org/packages/Fsrs.Sharp) cho
+  lịch ôn tập.
+- [Windows Community Toolkit](https://github.com/CommunityToolkit/Windows) và
+  [H.NotifyIcon](https://github.com/HavenDV/H.NotifyIcon) cho giao diện và biểu tượng khay.
+
+Chi tiết giấy phép dữ liệu xem [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ---
 
-## For developers
+## 🛠️ Dành cho lập trình viên
 
 Product decisions are recorded in [docs/decisions.md](docs/decisions.md), code conventions in
 [docs/conventions.md](docs/conventions.md) and page layout rules in [docs/ui-layout.md](docs/ui-layout.md). The
