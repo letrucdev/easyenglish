@@ -205,6 +205,7 @@ namespace EasyEnglish.Core.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Reps")
+                        .IsConcurrencyToken()
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER")
                         .HasDefaultValue(0);
@@ -271,7 +272,7 @@ namespace EasyEnglish.Core.Data.Migrations
 
                     b.ToTable("ReviewLogs", null, t =>
                         {
-                            t.HasCheckConstraint("CK_ReviewLogs_QuestionType", "\"QuestionType\" IN ('Meaning', 'Cloze', 'TypeWord', 'Lookup')");
+                            t.HasCheckConstraint("CK_ReviewLogs_QuestionType", "\"QuestionType\" IN ('Meaning', 'Cloze', 'TypeWord', 'Dictation', 'Speak', 'Lookup')");
 
                             t.HasCheckConstraint("CK_ReviewLogs_Rating", "\"Rating\" IN ('Again', 'Hard', 'Good', 'Easy')");
 

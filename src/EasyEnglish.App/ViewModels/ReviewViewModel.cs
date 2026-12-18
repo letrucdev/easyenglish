@@ -11,6 +11,8 @@ using EasyEnglish.Core.Review;
 
 using Microsoft.EntityFrameworkCore;
 
+using Windows.System;
+
 namespace EasyEnglish.App.ViewModels;
 
 public enum ReviewMode
@@ -35,6 +37,8 @@ public sealed partial class ReviewViewModel(
     private readonly Dictionary<ReviewRating, int> ratings = Enum.GetValues<ReviewRating>().ToDictionary(r => r, _ => 0);
     private int position;
     private ReviewQuestion? current;
+    private SpokenCheck? spoken;
+    private CancellationTokenSource? listening;
 
     public event EventHandler? QuestionShown;
 
@@ -78,11 +82,33 @@ public sealed partial class ReviewViewModel(
     [ObservableProperty]
     public partial bool IsLargePrompt { get; set; }
 
+    // A dictation has no text prompt (D115), so neither prompt line takes room.
+    [ObservableProperty]
+    public partial bool IsSmallPrompt { get; set; }
+
     [ObservableProperty]
     public partial string QuestionSentence { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial bool NeedsTypedAnswer { get; set; }
+
+    // D115: a dictation plays the item instead of showing it; a speaking question listens to the learner.
+    [ObservableProperty]
+    public partial bool IsDictation { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsSpeaking { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ListenCommand))]
+    public partial bool IsListening { get; set; }
+
+    // What Windows heard, or why it could not listen.
+    [ObservableProperty]
+    public partial string HeardText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool NeedsMicrophoneSettings { get; set; }
 
     [ObservableProperty]
     public partial string RevealText { get; set; } = string.Empty;
@@ -214,16 +240,76 @@ public sealed partial class ReviewViewModel(
 
         if (current.NeedsTypedAnswer)
         {
-            AnswerCheck check = AnswerChecker.Check(current.ExpectedAnswer, TypedAnswer);
-            DiffSegments = check.Segments;
-            ExpectedAnswer = current.ExpectedAnswer;
-            IsVerdictGood = check.IsExact;
-            Verdict = Texts.Verdict(check);
-            OnPropertyChanged(nameof(DiffSegments));
+            ShowCheck(AnswerChecker.Check(current.ExpectedAnswer, TypedAnswer, current.IgnoresPunctuation));
+        }
+        else if (spoken is not null)
+        {
+            ShowCheck(spoken.Check);
         }
 
+        listening?.Cancel();
         IsRevealed = true;
         AnswerRevealed?.Invoke(this, EventArgs.Empty);
+    }
+
+    // "Nghe chậm" in a dictation; "Nghe lại" and the answer's speaker button use SpeakCommand.
+    [RelayCommand]
+    private Task SpeakSlowlyAsync() => PlayAsync(slowly: true);
+
+    [RelayCommand(CanExecute = nameof(CanListen))]
+    private async Task ListenAsync()
+    {
+        if (current is null)
+        {
+            return;
+        }
+
+        ReviewQuestion asked = current;
+        using CancellationTokenSource cancel = new();
+        listening = cancel;
+        IsListening = true;
+        HeardText = Texts.ListeningText;
+        NeedsMicrophoneSettings = false;
+        ListenResult result;
+        try
+        {
+            result = await PronunciationListener.ListenAsync(asked.ExpectedAnswer, cancel.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            // The answer was shown or the question changed while Windows was listening.
+            HeardText = string.Empty;
+            return;
+        }
+        finally
+        {
+            listening = null;
+            IsListening = false;
+        }
+
+        // The learner may have moved on while Windows was listening.
+        if (!ReferenceEquals(asked, current))
+        {
+            return;
+        }
+
+        spoken = result.Status == ListenStatus.Heard ? SpokenAnswerChecker.Check(asked.ExpectedAnswer, result.Heard) : null;
+        HeardText = spoken is null ? Texts.ListenProblem(result.Status) : Texts.Heard(spoken.Heard, result.Confident);
+        NeedsMicrophoneSettings = result.Status == ListenStatus.MicrophoneDenied;
+    }
+
+    private bool CanListen() => !IsListening;
+
+    [RelayCommand]
+    private static async Task OpenMicrophoneSettingsAsync() => await Launcher.LaunchUriAsync(SystemSettings.Microphone);
+
+    private void ShowCheck(AnswerCheck check)
+    {
+        DiffSegments = check.Segments;
+        ExpectedAnswer = current?.ExpectedAnswer ?? string.Empty;
+        IsVerdictGood = check.IsExact;
+        Verdict = Texts.Verdict(check);
+        OnPropertyChanged(nameof(DiffSegments));
     }
 
     [RelayCommand]
@@ -274,9 +360,11 @@ public sealed partial class ReviewViewModel(
     }
 
     [RelayCommand]
-    private async Task SpeakAsync()
+    private Task SpeakAsync() => PlayAsync(slowly: false);
+
+    private async Task PlayAsync(bool slowly)
     {
-        if (current is not null && !await speech.SpeakAsync(current.Term, settings.Current.DefaultAccent))
+        if (current is not null && !await speech.SpeakAsync(current.Term, settings.Current.DefaultAccent, slowly))
         {
             ErrorMessage = Texts.MissingVoice;
         }
@@ -284,6 +372,7 @@ public sealed partial class ReviewViewModel(
 
     private void ShowCurrent()
     {
+        listening?.Cancel();
         current = queue[position];
         int remaining = queue.Count - position;
         ProgressText = Texts.ReviewRemaining(remaining);
@@ -294,11 +383,17 @@ public sealed partial class ReviewViewModel(
         QuestionTypeText = Texts.QuestionType(current.Type);
         Instruction = Texts.Instruction(current.Type, current.Kind);
         Prompt = current.Prompt;
-        IsLargePrompt = current.Type == QuestionType.Meaning && current.Kind.HasSingleAnswer();
+        IsLargePrompt = current.Type is QuestionType.Meaning or QuestionType.Speak && current.Kind.HasSingleAnswer();
+        IsSmallPrompt = !IsLargePrompt && current.Prompt.Length > 0;
         QuestionSentence = current.Type == QuestionType.Meaning ? current.Sentence ?? string.Empty : string.Empty;
         NeedsTypedAnswer = current.NeedsTypedAnswer;
+        IsDictation = current.Type == QuestionType.Dictation;
+        IsSpeaking = current.Type == QuestionType.Speak;
+        spoken = null;
+        HeardText = string.Empty;
+        NeedsMicrophoneSettings = false;
         RevealText = current.NeedsTypedAnswer ? Texts.CheckAnswerText : Texts.ShowAnswerText;
-        ShortcutHint = current.NeedsTypedAnswer ? Texts.ReviewShortcutTyped : Texts.ReviewShortcutRecall;
+        ShortcutHint = current.NeedsTypedAnswer ? Texts.ReviewShortcutTyped : IsSpeaking ? Texts.ReviewShortcutSpoken : Texts.ReviewShortcutRecall;
         TypedAnswer = string.Empty;
         IsLeech = current.IsLeech;
 
@@ -321,6 +416,12 @@ public sealed partial class ReviewViewModel(
         IsRevealed = false;
         Mode = ReviewMode.Question;
         QuestionShown?.Invoke(this, EventArgs.Empty);
+
+        // A dictation starts by playing the item once.
+        if (IsDictation)
+        {
+            PlayAsync(slowly: false).Forget();
+        }
     }
 
     private async Task FinishAsync()

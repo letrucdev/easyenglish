@@ -260,9 +260,29 @@ public sealed class ReviewServiceTests : IDisposable
         return service;
     }
 
+    [TestMethod]
+    public async Task Questions_WithListeningAndSpeaking_AreAskedInTheAppButNeverInNotifications()
+    {
+        long id = await SaveAsync("first");
+        ReviewService plain = Service(newPerDay: 15);
+        for (int answered = 0; answered < 3; answered++)
+        {
+            await plain.AnswerAsync(id, ReviewRating.Good, QuestionType.Meaning, database.Reps(id));
+
+            // Longer than any interval FSRS gives after a few answers, so the card is due again.
+            clock.Advance(TimeSpan.FromDays(3650));
+        }
+
+        ReviewService withAudio = new(database, new FixedReviewOptions(new ReviewOptions(ReviewOptions.Default.DesiredRetention, 15, enableFuzzing: false, AudioQuestions.Listening | AudioQuestions.Speaking)), clock);
+
+        // Three answers: the fourth of Meaning, Cloze, TypeWord, Dictation, Speak in the app; Meaning again in a notification.
+        Assert.AreEqual(QuestionType.Dictation, (await withAudio.BuildQueueAsync()).Single().Type);
+        Assert.AreEqual(QuestionType.Meaning, (await withAudio.GetNotificationQuestionAsync(answered: 0))?.Type);
+    }
+
     private ReviewService Service(int newPerDay) =>
         new(database, new FixedReviewOptions(new ReviewOptions(ReviewOptions.Default.DesiredRetention, newPerDay, enableFuzzing: false)), clock);
 
     private async Task<long> SaveAsync(string term) =>
-        (await notebook.SaveAsync(new NotebookEntry(ItemKind.Word, term, "nghĩa", null, new EntryContext($"A {term} here.", null, null)))).ItemId;
+        (await notebook.SaveAsync(new NotebookEntry(ItemKind.Word, term, "nghÃ„Â©a", null, new EntryContext($"A {term} here.", null, null)))).ItemId;
 }

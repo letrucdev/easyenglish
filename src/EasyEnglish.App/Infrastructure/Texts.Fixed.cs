@@ -35,6 +35,14 @@ public static partial class Texts
 
     public static string ExitAppButton => Get(nameof(ExitAppButton));
 
+    public static string ListeningNoVoice => Get(nameof(ListeningNoVoice));
+
+    public static string ListeningQuestionsDescription => Get(nameof(ListeningQuestionsDescription));
+
+    public static string ListeningText => Get(nameof(ListeningText));
+
+    public static string ReviewShortcutSpoken => Get(nameof(ReviewShortcutSpoken));
+
     public static string ExportFileName => Get(nameof(ExportFileName));
 
     public static string FromCacheNote => Get(nameof(FromCacheNote));

@@ -91,7 +91,7 @@ dừng bắt văn bản khi đang làm việc khác.
     <td width="33%" valign="top">
       <img src="docs/icons/arrow-repeat-all.svg" width="28" alt=""><br>
       <b>Ôn tập lặp lại ngắt quãng</b><br>
-      Lịch ôn tính bằng thuật toán FSRS, ba dạng câu hỏi.
+      Lịch ôn tính bằng thuật toán FSRS, năm dạng câu hỏi, có nghe và nói.
     </td>
   </tr>
   <tr>
@@ -123,7 +123,10 @@ phát âm, xem lịch ôn và mẹo nhớ của từng mục. Có thể xuất t
 ### Ôn tập
 
 - Lịch ôn tính bằng **FSRS**: mục bạn nhớ tốt sẽ lâu mới gặp lại, mục hay quên sẽ quay lại sớm.
-- Ba dạng câu hỏi: nhớ nghĩa, điền vào chỗ trống trong câu bạn đã gặp, gõ từ tiếng Anh từ nghĩa tiếng Việt.
+- Năm dạng câu hỏi: nhớ nghĩa, điền vào chỗ trống trong câu bạn đã gặp, gõ từ tiếng Anh từ nghĩa tiếng Việt,
+  **nghe và viết** (nghe giọng đọc của Windows, có nút nghe chậm) và **đọc to** (nhận dạng giọng nói của Windows cho
+  biết nó nghe được gì, chạy ngay trên máy). Đọc to cần micro và tính năng nhận dạng giọng nói của English (United
+  States); bật hoặc tắt từng dạng ở **Cài đặt > Ôn tập**. Thông báo nhắc ôn chỉ hỏi các dạng không cần âm thanh.
 - Giới hạn số mục mới mỗi ngày để không bị quá tải.
 - Mục hay quên được gắn nhãn **Hay quên**; có thể nhờ AI viết mẹo nhớ mới.
 - Dùng hoàn toàn bằng bàn phím: Space hoặc Enter để hiện đáp án, phím 1 đến 4 để chấm.

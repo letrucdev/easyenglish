@@ -79,6 +79,11 @@ public sealed class AppSettings
 
     public int NewItemsPerDay { get; set; } = ReviewOptions.Default.NewItemsPerDay;
 
+    // D115: listen-and-type and say-it-aloud questions, asked only when a voice or speech recognition is installed.
+    public bool ListeningQuestions { get; set; } = true;
+
+    public bool SpeakingQuestions { get; set; } = true;
+
     // Reminders (D62, D63, D67): local times on the ticked weekdays, and the Sunday report.
     public bool RemindersEnabled { get; set; } = ReminderPlan.Default.Enabled;
 

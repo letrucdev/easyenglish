@@ -251,6 +251,26 @@
                 <NumberBox x:Uid="NewPerDayBox" Width="{StaticResource SettingsValueWidth}" Minimum="0" Maximum="{x:Bind vm:SettingsViewModel.MaxNewItemsPerDay}" SmallChange="5" LargeChange="10"
                            SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.NewItemsPerDay, Mode=TwoWay}" />
             </toolkit:SettingsCard>
+            <!-- D115: listen-and-type and say-it-aloud questions. -->
+            <toolkit:SettingsCard x:Uid="ListeningQuestionsCard" Description="{x:Bind ViewModel.ListeningDescription, Mode=OneWay}">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="{StaticResource GlyphSpeak}" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch AutomationProperties.AutomationId="ListeningQuestionsSwitch" IsOn="{x:Bind ViewModel.ListeningQuestions, Mode=TwoWay}" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="SpeakingQuestionsCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="{StaticResource GlyphMicrophone}" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch AutomationProperties.AutomationId="SpeakingQuestionsSwitch" IsOn="{x:Bind ViewModel.SpeakingQuestions, Mode=TwoWay}" />
+            </toolkit:SettingsCard>
+            <InfoBar x:Uid="SpeechRecognitionMissingInfo" Severity="Informational" IsClosable="False" Margin="0,4,0,0"
+                     IsOpen="{x:Bind ViewModel.ShowSpeechRecognitionMissing, Mode=OneWay}"
+                     Visibility="{x:Bind infra:Ui.Show(ViewModel.ShowSpeechRecognitionMissing), Mode=OneWay}">
+                <InfoBar.ActionButton>
+                    <Button x:Uid="OpenLanguageSettingsButton" Command="{x:Bind ViewModel.OpenLanguageSettingsCommand}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
 
             <!-- Reminders (D62-D67) -->
             <TextBlock x:Uid="GroupReminders" Style="{StaticResource GroupHeaderStyle}" />

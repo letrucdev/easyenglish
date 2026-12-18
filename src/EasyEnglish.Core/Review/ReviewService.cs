@@ -69,7 +69,7 @@ public sealed class ReviewService(
             .AsSplitQuery()
             .ToListAsync(cancellationToken);
 
-        return due.Concat(fresh).Select(ToQuestion).ToList();
+        return due.Concat(fresh).Select(item => ToQuestion(item, options.Current.Audio)).ToList();
     }
 
     // D66: a reminder asks due reviews only (new items are first shown in the app), the most overdue first, and at
@@ -83,7 +83,7 @@ public sealed class ReviewService(
 
         await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
         NotebookItem? item = await DueItems(db).FirstOrDefaultAsync(cancellationToken);
-        return item is null ? null : ToQuestion(item);
+        return item is null ? null : ToQuestion(item, AudioQuestions.None);
     }
 
     // The question still asked for an item, or null when it was deleted, reviewed meanwhile or now asks another type,
@@ -92,7 +92,7 @@ public sealed class ReviewService(
     {
         await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
         NotebookItem? item = await DueItems(db).SingleOrDefaultAsync(i => i.Id == itemId, cancellationToken);
-        ReviewQuestion? question = item is null ? null : ToQuestion(item);
+        ReviewQuestion? question = item is null ? null : ToQuestion(item, AudioQuestions.None);
         return question?.Type == type ? question : null;
     }
 
@@ -136,7 +136,7 @@ public sealed class ReviewService(
             return null;
         }
 
-        ReviewQuestion? again = card.Due <= now + LearnAhead ? ToQuestion(item) : null;
+        ReviewQuestion? again = card.Due <= now + LearnAhead ? ToQuestion(item, options.Current.Audio) : null;
         return new AnswerResult(again);
     }
 
@@ -161,8 +161,9 @@ public sealed class ReviewService(
             .AsSplitQuery();
     }
 
-    private static ReviewQuestion ToQuestion(NotebookItem item) =>
-        QuestionPicker.Build(item, item.Card!, MemoryHooks.Latest(item));
+    // Notifications cannot play or record sound, so they ask with AudioQuestions.None (D115).
+    private static ReviewQuestion ToQuestion(NotebookItem item, AudioQuestions audio) =>
+        QuestionPicker.Build(item, item.Card!, MemoryHooks.Latest(item), audio);
 
     private async Task<int> RemainingNewTodayAsync(EasyEnglishDbContext db, CancellationToken cancellationToken)
     {
