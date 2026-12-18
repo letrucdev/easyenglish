@@ -155,6 +155,8 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public string DictionaryStatus { get; }
 
+    public string AppVersion { get; } = Texts.AppVersion(Package.Current.Id.Version);
+
     [ObservableProperty]
     public partial bool StartWithWindows { get; set; }
 

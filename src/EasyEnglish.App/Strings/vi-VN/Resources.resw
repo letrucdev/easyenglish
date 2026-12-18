@@ -517,4 +517,17 @@
   <data name="WeekDaysLabel.Text"><value>Ngày học</value></data>
   <data name="WeekDaysValue"><value>{0}/{1}</value></data>
   <data name="NoRetentionYet"><value>Chưa có</value></data>
+  <data name="GroupAbout.Text"><value>Giới thiệu</value></data>
+  <data name="AboutCard.Header"><value>EasyEnglish</value></data>
+  <data name="AppVersion"><value>Phiên bản {0}</value></data>
+  <data name="SourceCodeLink.Content"><value>Xem mã nguồn</value></data>
+  <data name="SourceCodeLink.NavigateUri"><value>https://github.com/letrucdev/easyenglish</value></data>
+  <data name="TermsCard.Header"><value>Điều khoản sử dụng</value></data>
+  <data name="TermsCard.Description"><value>Ứng dụng được cung cấp nguyên trạng. Nội dung do AI tạo có thể sai; bạn tự chịu chi phí và điều khoản của dịch vụ AI mình dùng.</value></data>
+  <data name="TermsLink.Content"><value>Xem điều khoản</value></data>
+  <data name="TermsLink.NavigateUri"><value>https://github.com/letrucdev/easyenglish/blob/main/TERMS.md</value></data>
+  <data name="LicenceCard.Header"><value>Giấy phép</value></data>
+  <data name="LicenceCard.Description"><value>Mã nguồn mở theo giấy phép MIT. Từ điển offline theo giấy phép CC BY-SA 4.0.</value></data>
+  <data name="LicenceLink.Content"><value>Xem giấy phép</value></data>
+  <data name="LicenceLink.NavigateUri"><value>https://github.com/letrucdev/easyenglish/blob/main/LICENSE</value></data>
 </root>

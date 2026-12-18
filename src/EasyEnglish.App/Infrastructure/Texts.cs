@@ -30,6 +30,10 @@ public static partial class Texts
 
     public static string LevelNote(CefrLevel level) => Format("LevelNote", level);
 
+    // The fourth part of a package version (revision) stays 0 for this app, so it is left out.
+    public static string AppVersion(Windows.ApplicationModel.PackageVersion version) =>
+        Format("AppVersion", $"{version.Major}.{version.Minor}.{version.Build}");
+
     public static string ProviderNote(string provider) => Format("ProviderNote", provider);
 
     public static string ExistingNotice(DateTimeOffset savedAt) => Format("ExistingNotice", savedAt.ToLocalTime().ToString(DateFormat, Culture));
