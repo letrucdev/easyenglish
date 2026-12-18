@@ -69,7 +69,8 @@ public sealed class ReviewService(
             .AsSplitQuery()
             .ToListAsync(cancellationToken);
 
-        return due.Concat(fresh).Select(item => ToQuestion(item, options.Current.Audio)).ToList();
+        AudioQuestions audio = options.Current.Audio;
+        return due.Concat(fresh).Select(item => ToQuestion(item, audio)).ToList();
     }
 
     // D66: a reminder asks due reviews only (new items are first shown in the app), the most overdue first, and at

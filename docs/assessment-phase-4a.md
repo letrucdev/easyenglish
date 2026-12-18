@@ -24,7 +24,7 @@ speaking, 4b is AI mnemonics and the word-of-the-day widget.
 | Offline, no privacy prompt | A custom SRGS grammar file runs on the device; the dictation (topic) grammar is a web service that needs "Online speech recognition" (`0x80045509` when declined) | https://learn.microsoft.com/windows/apps/design/input/speech-interactions , https://learn.microsoft.com/windows/apps/design/input/speech-recognition |
 | Not forcing speech onto the expected words | Grammar = the expected words or a `GARBAGE` rule; a rejected or garbage result means "not recognised". Only High or Medium `Confidence` counts as sure; `RawConfidence` is not used to accept | https://learn.microsoft.com/windows/apps/design/input/speech-interactions , https://learn.microsoft.com/uwp/api/windows.media.speechrecognition.speechrecognitionresult.rawconfidence |
 | English recogniser missing (Vietnamese Windows) | `SpeechRecognizer.SupportedGrammarLanguages` must list en-US; otherwise Settings explains and opens `ms-settings:regionlanguage`. A new language needs a restart; `0x8004503A` when missing | https://learn.microsoft.com/windows/apps/design/input/specify-the-speech-recognizer-language , https://learn.microsoft.com/windows/apps/develop/launch/launch-settings |
-| Microphone denied or absent | `MediaCapture` initialised for audio first: `UnauthorizedAccessException` = denied (button to `ms-settings:privacy-microphone`), `0xC00D36D0` = no device | https://learn.microsoft.com/windows/apps/develop/input/speech-recognition |
+| Microphone denied or absent | `MediaCapture` initialised for audio first: `UnauthorizedAccessException` = denied (button to `ms-settings:privacy-microphone`), `0xC00DABE0` (MF_E_NO_CAPTURE_DEVICES_AVAILABLE, -1072845856) = no device; any other failure is logged and shown as "thử lại sau" | https://learn.microsoft.com/windows/apps/develop/input/speech-recognition |
 | Comparing what was heard or typed | `AnswerChecker` (D55, D78) with a new "words only" mode: punctuation becomes a space, a spoken apostrophe inside a word stays | Project code |
 | Storing the new question types | `ReviewLogs.QuestionType` CHECK constraint widened by the generated `AudioQuestions` migration (SQLite rebuilds the table) | https://learn.microsoft.com/ef/core/providers/sqlite/limitations |
 
@@ -61,3 +61,12 @@ speaking, 4b is AI mnemonics and the word-of-the-day widget.
 - Real recognition of a spoken answer: no one spoke during the automated checks. The silent case ("Windows chưa
   nghe ra câu này") and microphone access were checked on this PC.
 - How lenient the GARBAGE grammar is with accented speech; Microsoft publishes no accuracy figures.
+- Because the grammar holds only the expected words or GARBAGE, a recognised answer always matches them exactly: a
+  "Đọc to" question ends as "Windows nghe được ..." (sure or not) or "chưa nghe ra", never as "gần đúng".
+
+## Review (2026-12-18)
+
+A fresh reviewer read both commits of the branch. Fixed: the no-microphone HRESULT was wrong and unexpected speech or
+capture errors were not caught, so pressing "Bấm để nói" could end the app; `Shutdown` could run twice; capture could
+finish starting after "Thoát"; a recognition finishing after "Hiện đáp án" left a stale line; the audio abilities were
+read once per queued item.

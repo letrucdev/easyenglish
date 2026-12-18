@@ -10,6 +10,7 @@ using EasyEnglish.Core.Notebook;
 using EasyEnglish.Core.Review;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 using Windows.System;
 
@@ -30,7 +31,8 @@ public sealed partial class ReviewViewModel(
     NotebookService notebook,
     SpeechService speech,
     SettingsStore settings,
-    DueCount dueCount) : ObservableObject
+    DueCount dueCount,
+    ILogger<ReviewViewModel> logger) : ObservableObject
 {
     private readonly List<ReviewQuestion> queue = [];
     private readonly HashSet<long> reviewedItems = [];
@@ -267,18 +269,19 @@ public sealed partial class ReviewViewModel(
         ReviewQuestion asked = current;
         using CancellationTokenSource cancel = new();
         listening = cancel;
+        spoken = null;
         IsListening = true;
         HeardText = Texts.ListeningText;
         NeedsMicrophoneSettings = false;
         ListenResult result;
         try
         {
-            result = await PronunciationListener.ListenAsync(asked.ExpectedAnswer, cancel.Token);
+            result = await PronunciationListener.ListenAsync(asked.ExpectedAnswer, logger, cancel.Token);
         }
         catch (OperationCanceledException)
         {
             // The answer was shown or the question changed while Windows was listening.
-            HeardText = string.Empty;
+            ClearHeard(asked);
             return;
         }
         finally
@@ -287,9 +290,10 @@ public sealed partial class ReviewViewModel(
             IsListening = false;
         }
 
-        // The learner may have moved on while Windows was listening.
-        if (!ReferenceEquals(asked, current))
+        // The learner may have moved on, or shown the answer, while Windows was listening.
+        if (!ReferenceEquals(asked, current) || IsRevealed)
         {
+            ClearHeard(asked);
             return;
         }
 
@@ -299,6 +303,15 @@ public sealed partial class ReviewViewModel(
     }
 
     private bool CanListen() => !IsListening;
+
+    // Only the question that was listening clears its line; a newer question may already be listening itself.
+    private void ClearHeard(ReviewQuestion asked)
+    {
+        if (ReferenceEquals(asked, current))
+        {
+            HeardText = string.Empty;
+        }
+    }
 
     [RelayCommand]
     private static async Task OpenMicrophoneSettingsAsync() => await Launcher.LaunchUriAsync(SystemSettings.Microphone);
