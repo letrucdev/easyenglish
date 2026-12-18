@@ -26,6 +26,8 @@
     <Content Include="Assets\Square44x44Logo.targetsize-24_altform-unplated.png" />
     <Content Include="Assets\Square44x44Logo.targetsize-48_altform-lightunplated.png" />
     <Content Include="Assets\StoreLogo.png" />
+    <Content Include="Widgets\WordOfTheDay.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Widgets\WordOfTheDayScreenshot.png" />
     <Content Include="Assets\Wide310x150Logo.scale-200.png" />
   </ItemGroup>
 

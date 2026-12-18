@@ -188,4 +188,14 @@ public static partial class Texts
     public static string AccentUk => Get(nameof(AccentUk));
 
     public static string NoAppsFound => Get(nameof(NoAppsFound));
+
+    public static string WidgetEmptyNotebook => Get(nameof(WidgetEmptyNotebook));
+
+    public static string WidgetNothingDue => Get(nameof(WidgetNothingDue));
+
+    public static string WidgetOpenApp => Get(nameof(WidgetOpenApp));
+
+    public static string WidgetReveal => Get(nameof(WidgetReveal));
+
+    public static string WidgetStartApp => Get(nameof(WidgetStartApp));
 }

@@ -6,10 +6,11 @@
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
   xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
   xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
-  IgnorableNamespaces="uap uap5 uap10 rescap com desktop">
+  IgnorableNamespaces="uap uap3 uap5 uap10 rescap com desktop">
 
   <Identity
     Name="D8EED338-21F3-476D-859E-D15ED02E828C"
@@ -62,8 +63,49 @@
             <com:ExeServer Executable="EasyEnglish.App.exe" Arguments="----AppNotificationActivated:" DisplayName="EasyEnglish notifications">
               <com:Class Id="C30C20A0-659D-4499-A779-88323EB1141D" />
             </com:ExeServer>
+            <!-- The word-of-the-day widget (D121): the Widgets board starts the app with this argument when it is not running. -->
+            <com:ExeServer Executable="EasyEnglish.App.exe" Arguments="-RegisterProcessAsComServer" DisplayName="EasyEnglish widgets">
+              <com:Class Id="6A3B2E4D-8C71-4F0A-9B5E-2D7C4E1F8A90" DisplayName="EasyEnglish word of the day" />
+            </com:ExeServer>
           </com:ComServer>
         </com:Extension>
+        <!-- https://learn.microsoft.com/windows/apps/develop/widgets/widget-provider-manifest -->
+        <uap3:Extension Category="windows.appExtension">
+          <uap3:AppExtension Name="com.microsoft.windows.widgets" DisplayName="EasyEnglish" Id="EasyEnglish.Widgets">
+            <uap3:Properties>
+              <WidgetProvider>
+                <ProviderIcons>
+                  <Icon Path="Assets\StoreLogo.png" />
+                </ProviderIcons>
+                <Activation>
+                  <CreateInstance ClassId="6A3B2E4D-8C71-4F0A-9B5E-2D7C4E1F8A90" />
+                </Activation>
+                <Definitions>
+                  <Definition Id="WordOfTheDay" DisplayName="Từ của ngày" Description="Một từ đến hạn ôn trong sổ tay EasyEnglish">
+                    <Capabilities>
+                      <Capability>
+                        <Size Name="small" />
+                      </Capability>
+                      <Capability>
+                        <Size Name="medium" />
+                      </Capability>
+                    </Capabilities>
+                    <ThemeResources>
+                      <Icons>
+                        <Icon Path="Assets\StoreLogo.png" />
+                      </Icons>
+                      <Screenshots>
+                        <Screenshot Path="Assets\Widgets\WordOfTheDayScreenshot.png" DisplayAltText="Widget Từ của ngày hiện một từ và nút Hiện nghĩa" />
+                      </Screenshots>
+                      <DarkMode />
+                      <LightMode />
+                    </ThemeResources>
+                  </Definition>
+                </Definitions>
+              </WidgetProvider>
+            </uap3:Properties>
+          </uap3:AppExtension>
+        </uap3:Extension>
       </Extensions>
     </Application>
   </Applications>
