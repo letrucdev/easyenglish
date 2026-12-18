@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text;
 
+using EasyEnglish.Core.Notebook;
+
 namespace EasyEnglish.Core.Ai;
 
 public enum AnalysisTask
@@ -49,18 +51,38 @@ public static class Prompts
         return request.ToString();
     }
 
-    public static string MemoryHookContext(string meaning, string? previousHook) =>
-        string.IsNullOrWhiteSpace(previousHook)
-            ? $"Meaning: {meaning}"
-            : $"Meaning: {meaning}\nPrevious hook: {previousHook}";
+    public static string MemoryHookContext(ItemKind kind, string meaning, string? previousHook, HookStyle style)
+    {
+        StringBuilder context = new();
+        context.AppendLine(CultureInfo.InvariantCulture, $"Item kind: {kind}");
+        context.AppendLine(CultureInfo.InvariantCulture, $"Meaning: {meaning}");
+        context.AppendLine(CultureInfo.InvariantCulture, $"Hook style: {HookStyleText(kind, style)}");
+        if (!string.IsNullOrWhiteSpace(previousHook))
+        {
+            context.AppendLine(CultureInfo.InvariantCulture, $"Previous hook: {previousHook}");
+        }
+
+        return context.ToString().TrimEnd();
+    }
 
     private static string TaskInstruction(AnalysisTask task) => task switch
     {
         AnalysisTask.ExplainWord => "explain the selected word or phrase as used in the context sentence",
         AnalysisTask.AnalyzeSentence => "translate and analyse the selected sentence: word meanings, structure, grammar points and tenses",
         AnalysisTask.TranslateParagraph => "translate the selected text",
-        AnalysisTask.MemoryHook => "the learner keeps forgetting the selected item; write a new memory hook for it, different from the previous hook given in the context, and two example sentences",
+        AnalysisTask.MemoryHook => "write a memory hook for the selected item in the hook style given in the context, different from the previous hook if one is given, and two example sentences",
         _ => throw new ArgumentOutOfRangeException(nameof(task), task, null),
+    };
+
+    // D119: word roots mean nothing for a sentence or a grammar point, so for those "Roots" asks for a pattern formula.
+    private static string HookStyleText(ItemKind kind, HookStyle style) => style switch
+    {
+        HookStyle.Auto => "choose the angle that fits the item best",
+        HookStyle.Roots when kind.HasSingleAnswer() => "word roots: split the word into prefix, root and suffix, or the phrase into its parts, and link them to the meaning",
+        HookStyle.Roots => "pattern: a short formula of the structure (for example S + have + been + V-ing) and what each part means",
+        HookStyle.SoundAlike => "sound-alike: a Vietnamese word or phrase that sounds like the English, linked to the meaning in one vivid sentence",
+        HookStyle.Story => "story or image: a short vivid scene that uses the item and makes the meaning obvious",
+        _ => throw new ArgumentOutOfRangeException(nameof(style), style, null),
     };
 
     private static string DepthText(ExplanationDepth depth) => depth switch

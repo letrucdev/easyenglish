@@ -1,0 +1,56 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "Container",
+      "$when": "${hasItem}",
+      "items": [
+        {
+          "type": "TextBlock",
+          "$when": "${$host.widgetSize != \"small\"}",
+          "text": "${caption}",
+          "size": "Small",
+          "isSubtle": true,
+          "wrap": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "${term}",
+          "size": "${if($host.widgetSize == \"small\", \"Large\", \"ExtraLarge\")}",
+          "weight": "Bolder",
+          "wrap": true,
+          "maxLines": 2
+        },
+        {
+          "type": "TextBlock",
+          "$when": "${revealed}",
+          "text": "${meaning}",
+          "wrap": true,
+          "maxLines": "${if($host.widgetSize == \"small\", 2, 3)}"
+        }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "$when": "${!hasItem}",
+      "text": "${message}",
+      "wrap": true
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.Execute",
+      "$when": "${hasItem && !revealed}",
+      "title": "${revealText}",
+      "verb": "reveal"
+    },
+    {
+      "type": "Action.Execute",
+      "$when": "${!hasItem || revealed || $host.widgetSize != \"small\"}",
+      "title": "${openText}",
+      "verb": "open"
+    }
+  ]
+}

@@ -65,9 +65,13 @@ public sealed partial class AnalysisService(
     public Task<AnalysisResult<ParagraphTranslation>> TranslateParagraphAsync(string text, AnalysisOptions options, CancellationToken cancellationToken = default) =>
         RunAsync<ParagraphTranslation>(AnalysisTask.TranslateParagraph, text, null, options, cancellationToken);
 
-    // Decision D22: an often-forgotten item gets a hook from a new angle; the previous hook is passed as context.
-    public Task<AnalysisResult<MemoryHook>> CreateMemoryHookAsync(string term, string meaning, string? previousHook, AnalysisOptions options, CancellationToken cancellationToken = default) =>
-        RunAsync<MemoryHook>(AnalysisTask.MemoryHook, term, Prompts.MemoryHookContext(meaning, previousHook), options, cancellationToken);
+    // D22, D119: any item can ask for a hook in a chosen style; the hook it has now is passed so the new one differs.
+    public Task<AnalysisResult<MemoryHook>> CreateMemoryHookAsync(MemoryHookRequest request, AnalysisOptions options, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        string context = Prompts.MemoryHookContext(request.Kind, request.Meaning, request.PreviousHook, request.Style);
+        return RunAsync<MemoryHook>(AnalysisTask.MemoryHook, request.Term, context, options, cancellationToken);
+    }
 
     public async Task<MonthlySpend> GetMonthlySpendAsync(CancellationToken cancellationToken = default)
     {
@@ -103,6 +107,9 @@ public sealed partial class AnalysisService(
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(material)));
     }
 
+    // D119: each press of "Mẹo nhớ mới" asks for a new hook; a cached one would repeat the hook just turned down.
+    private static bool IsCached(AnalysisTask task) => task != AnalysisTask.MemoryHook;
+
     private async Task<AnalysisResult<T>> RunAsync<T>(AnalysisTask task, string text, string? context, AnalysisOptions options, CancellationToken cancellationToken)
         where T : class
     {
@@ -122,7 +129,7 @@ public sealed partial class AnalysisService(
         foreach (ProviderConfig provider in candidates)
         {
             string key = CacheKey(task, provider, configuration.Profile, options.Depth, text, context);
-            T? cached = await ReadCacheAsync<T>(key, cancellationToken);
+            T? cached = IsCached(task) ? await ReadCacheAsync<T>(key, cancellationToken) : null;
             if (cached is not null)
             {
                 return new AnalysisResult<T>(AnalysisStatus.Success, cached, provider, FromCache: true);
@@ -156,7 +163,11 @@ public sealed partial class AnalysisService(
 
             // The answer is paid for: record its cost and keep it even if the request was cancelled meanwhile.
             await RecordUsageAsync(provider, billed, configuration.Prices);
-            await CacheAsync(key, provider, value);
+            if (IsCached(task))
+            {
+                await CacheAsync(key, provider, value);
+            }
+
             bool nearLimit = (await GetMonthlySpendAsync(CancellationToken.None)).IsNearLimit(configuration.MonthlyLimitMicroUsd);
             return new AnalysisResult<T>(AnalysisStatus.Success, value, provider, FromCache: false, nearLimit);
         }

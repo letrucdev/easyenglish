@@ -311,5 +311,9 @@ public static partial class Texts
 
     private static string Date(DateTimeOffset time) => time.ToLocalTime().ToString(DateFormat, Culture);
 
+    public static string WidgetReviewNow(int due) => Format("WidgetReviewNow", due);
+
+    public static string WidgetCaption(string kind, bool due) => Format(due ? "WidgetCaptionDue" : "WidgetCaptionLearned", kind);
+
     private static string Format(string key, params object[] values) => string.Format(Culture, Get(key), values);
 }

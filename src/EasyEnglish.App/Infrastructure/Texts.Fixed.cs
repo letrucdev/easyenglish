@@ -169,6 +169,10 @@ public static partial class Texts
 
     public static string AppDisplayName => Get(nameof(AppDisplayName));
 
+    public static string HookStylePattern => Get(nameof(HookStylePattern));
+
+    public static string HookStyleRoots => Get(nameof(HookStyleRoots));
+
     public static string HotkeyKeys => Get(nameof(HotkeyKeys));
 
     public static string LookingUp => Get(nameof(LookingUp));
@@ -184,4 +188,14 @@ public static partial class Texts
     public static string AccentUk => Get(nameof(AccentUk));
 
     public static string NoAppsFound => Get(nameof(NoAppsFound));
+
+    public static string WidgetEmptyNotebook => Get(nameof(WidgetEmptyNotebook));
+
+    public static string WidgetNothingToShow => Get(nameof(WidgetNothingToShow));
+
+    public static string WidgetOpenApp => Get(nameof(WidgetOpenApp));
+
+    public static string WidgetReveal => Get(nameof(WidgetReveal));
+
+    public static string WidgetStartApp => Get(nameof(WidgetStartApp));
 }

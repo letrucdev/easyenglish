@@ -170,14 +170,8 @@
                                 <Border Style="{StaticResource QuoteBorderStyle}" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.AnswerSentence)}">
                                     <TextBlock Text="{x:Bind ViewModel.AnswerSentence}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                                 </Border>
-                                <Grid ColumnSpacing="8" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.MemoryHook)}">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <FontIcon Glyph="{StaticResource GlyphHint}" Style="{StaticResource SmallIconStyle}" VerticalAlignment="Top" Margin="0,4,0,0" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.MemoryHook}" TextWrapping="Wrap" />
-                                </Grid>
+                                <!-- D120: a hook can be asked for here, right after the answer, for any item. -->
+                                <controls:MemoryHookPanel ViewModel="{x:Bind ViewModel.Hook, Mode=OneTime}" />
 
                                 <TextBlock x:Uid="RateQuestion" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,4,0,0" />
                                 <Grid x:Name="RatingGrid" ColumnSpacing="8" RowSpacing="8">

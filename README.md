@@ -98,7 +98,7 @@ dừng bắt văn bản khi đang làm việc khác.
     <td width="33%" valign="top">
       <img src="docs/icons/alert.svg" width="28" alt=""><br>
       <b>Nhắc ôn</b><br>
-      Thông báo Windows, trả lời ngay trong thông báo, báo cáo tuần.
+      Thông báo Windows, trả lời ngay trong thông báo, báo cáo tuần, widget Từ của ngày.
     </td>
     <td width="33%" valign="top">
       <img src="docs/icons/sparkle.svg" width="28" alt=""><br>
@@ -128,7 +128,10 @@ phát âm, xem lịch ôn và mẹo nhớ của từng mục. Có thể xuất t
   biết nó nghe được gì, chạy ngay trên máy). Đọc to cần micro và tính năng nhận dạng giọng nói của English (United
   States); bật hoặc tắt từng dạng ở **Cài đặt > Ôn tập**. Thông báo nhắc ôn chỉ hỏi các dạng không cần âm thanh.
 - Giới hạn số mục mới mỗi ngày để không bị quá tải.
-- Mục hay quên được gắn nhãn **Hay quên**; có thể nhờ AI viết mẹo nhớ mới.
+- Mục hay quên được gắn nhãn **Hay quên**.
+- Mục nào cũng có thể nhờ AI viết **mẹo nhớ** mới, trong Sổ tay hoặc ngay sau khi xem đáp án: để AI chọn
+  kiểu, hoặc chọn gốc từ (với câu và ngữ pháp là mẫu câu), liên tưởng âm thanh, câu chuyện. Mẹo mới hiện bên
+  dưới mẹo cũ; chỉ thay khi bạn bấm **Dùng mẹo này**.
 - Dùng hoàn toàn bằng bàn phím: Space hoặc Enter để hiện đáp án, phím 1 đến 4 để chấm.
 
 <table>
@@ -141,6 +144,14 @@ phát âm, xem lịch ôn và mẹo nhớ của từng mục. Có thể xuất t
     <td align="center">Chấm mức nhớ, xem ngay lần ôn tiếp theo</td>
   </tr>
 </table>
+
+### Widget Từ của ngày
+
+Thêm widget **Từ của ngày** vào bảng Widgets của Windows 11 (Win + W, rồi **Thêm widget**) để gặp lại từ
+cần ôn giữa các buổi học. Widget hiện từ hoặc cụm từ quá hạn lâu nhất, đổi từ khi bạn ôn xong hoặc sau 3
+giờ. Bấm **Hiện nghĩa** để lật thẻ, **Ôn ngay** để mở trang Ôn tập. Widget chỉ hiện từ và nghĩa, không hiện
+câu bạn đã gặp, và bỏ qua các mục lấy từ ứng dụng riêng tư. Khi EasyEnglish đang tắt, bảng Widgets chỉ mở
+phần widget, không bật lại việc bắt văn bản hay nhắc ôn.
 
 ### Nhắc ôn
 

@@ -387,6 +387,14 @@
   <data name="NoHookText.Text"><value>Chưa có mẹo nhớ.</value></data>
   <data name="NewHookButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tạo mẹo nhớ mới (AI)</value></data>
   <data name="NewHookText.Text"><value>Tạo mẹo nhớ mới (AI)</value></data>
+  <data name="CandidateHookLabel.Text"><value>Mẹo mới</value></data>
+  <data name="UseHookButton.Content"><value>Dùng mẹo này</value></data>
+  <data name="KeepHookButton.Content"><value>Giữ mẹo cũ</value></data>
+  <data name="HookStyleAutoItem.Text"><value>Để AI chọn kiểu</value></data>
+  <data name="HookStyleSoundAlikeItem.Text"><value>Liên tưởng âm thanh</value></data>
+  <data name="HookStyleStoryItem.Text"><value>Câu chuyện, hình ảnh</value></data>
+  <data name="HookStyleRoots"><value>Gốc từ</value></data>
+  <data name="HookStylePattern"><value>Mẫu câu</value></data>
   <data name="LeechMessage"><value>Bạn đã quên mục này {0} lần. Thử một mẹo nhớ khác với cách cũ.</value></data>
   <data name="ContextsSection.Text"><value>Gặp trong câu</value></data>
   <data name="NoContextsText.Text"><value>Chưa lưu câu nào.</value></data>
@@ -570,4 +578,12 @@
   <data name="LicenceCard.Description"><value>Mã nguồn mở theo giấy phép MIT. Từ điển offline theo giấy phép CC BY-SA 4.0.</value></data>
   <data name="LicenceLink.Content"><value>Xem giấy phép</value></data>
   <data name="LicenceLink.NavigateUri"><value>https://github.com/letrucdev/easyenglish/blob/main/LICENSE</value></data>
+  <data name="WidgetStartApp"><value>Mở EasyEnglish và đồng ý Điều khoản sử dụng để bắt đầu.</value></data>
+  <data name="WidgetEmptyNotebook"><value>Sổ tay còn trống. Lưu từ đầu tiên khi bạn đọc tiếng Anh.</value></data>
+  <data name="WidgetNothingToShow"><value>Chưa có từ nào để hiện. Ôn các mục mới trong EasyEnglish để bắt đầu.</value></data>
+  <data name="WidgetReveal"><value>Hiện nghĩa</value></data>
+  <data name="WidgetOpenApp"><value>Mở EasyEnglish</value></data>
+  <data name="WidgetReviewNow"><value>Ôn ngay ({0})</value></data>
+  <data name="WidgetCaptionDue"><value>{0} · Đến hạn ôn</value></data>
+  <data name="WidgetCaptionLearned"><value>{0} · Chưa có mục đến hạn</value></data>
 </root>

@@ -6,6 +6,7 @@ using EasyEnglish.App.Popup;
 using EasyEnglish.App.Settings;
 using EasyEnglish.App.Speech;
 using EasyEnglish.App.ViewModels;
+using EasyEnglish.App.Widgets;
 using EasyEnglish.Core.Ai;
 
 using EasyEnglish.Core.Data;
@@ -28,6 +29,7 @@ public partial class App : Application
     private static MainWindow? mainWindow;
     private static DispatcherQueue dispatcher = null!;
     private static bool servicesStarted;
+    private static bool widgetOnly;
 
     public App()
     {
@@ -59,7 +61,11 @@ public partial class App : Application
 
     public static void FinishOnboarding() => ShowMainWindow(typeof(HomePage));
 
-    public static void OnTermsAccepted() => StartServicesAsync().Forget();
+    public static void OnTermsAccepted()
+    {
+        StartServicesAsync().Forget();
+        Services.GetRequiredService<WordOfTheDayProvider>().RefreshAllAsync().Forget();
+    }
 
     // Queued, so it runs after the click that asked for it: a button pressed through UI Automation (Narrator, UI tests)
     // is an input-synchronous call, inside which the COM calls of the shutdown fail with RPC_E_CANTCALLOUT_ININPUTSYNCCALL.
@@ -83,6 +89,7 @@ public partial class App : Application
             Services.GetRequiredService<PopupCoordinator>().CloseWindows();
         }
 
+        Services.GetRequiredService<WidgetProviderHost>().Dispose();
         mainWindow?.Close();
         NotificationActivation.Unregister();
         Current.Exit();
@@ -98,8 +105,31 @@ public partial class App : Application
 
         dispatcher = DispatcherQueue.GetForCurrentThread();
         AppInstance current = AppInstance.GetCurrent();
-        current.Activated += (_, _) => dispatcher.TryEnqueue(() => ShowMainWindow(typeof(HomePage)));
+        current.Activated += (_, e) => dispatcher.TryEnqueue(() => OnActivatedAgain(e));
 
+        // Registered in every run, so the board reaches a running app instead of starting another process (D121).
+        WidgetProviderHost widgets = Services.GetRequiredService<WidgetProviderHost>();
+        if (WidgetProviderHost.StartedForWidgets)
+        {
+            // D124: started by the Widgets board only: no window, tray, capture or reminders until the user opens it.
+            widgetOnly = true;
+            widgets.ExitWhenIdle(dispatcher, ExitApp);
+            NotificationActivation.Connect(click => dispatcher.TryEnqueue(() => OpenFromNotificationAsync(click).Forget()));
+        }
+
+        widgets.Register((_, _) => dispatcher.TryEnqueue(() => OpenFromWidgetAsync().Forget()));
+        if (widgetOnly)
+        {
+            return;
+        }
+
+        bool inBackground = current.GetActivatedEventArgs().Kind == ExtendedActivationKind.StartupTask || NotificationActivation.StartedByNotification;
+        await StartAsync(showWindow: !inBackground);
+    }
+
+    // What a launch does once the app runs in full: onboarding, the terms, or the services and the home page.
+    private static async Task StartAsync(bool showWindow)
+    {
         SettingsStore settings = Services.GetRequiredService<SettingsStore>();
         if (!settings.Current.OnboardingCompleted)
         {
@@ -131,12 +161,80 @@ public partial class App : Application
         else
         {
             await StartServicesAsync();
-            bool startedWithWindows = current.GetActivatedEventArgs().Kind == ExtendedActivationKind.StartupTask;
-            if (!startedWithWindows && !NotificationActivation.StartedByNotification)
+            if (showWindow)
             {
                 ShowMainWindow(typeof(HomePage));
             }
         }
+    }
+
+    // Another launch was redirected here (start menu, Windows startup, a second copy).
+    private static void OnActivatedAgain(AppActivationArguments arguments)
+    {
+        // A copy the Widgets board started before this process registered its provider: the board reaches this
+        // process's provider on its next call, and the app must not open for it (D124).
+        if (arguments.Data is Windows.ApplicationModel.Activation.ILaunchActivatedEventArgs launch
+            && launch.Arguments.Contains(WidgetProviderHost.ComServerArgument, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        bool startedWithWindows = arguments.Kind == ExtendedActivationKind.StartupTask;
+        if (LeaveWidgetOnlyMode())
+        {
+            StartAsync(showWindow: !startedWithWindows).Forget();
+        }
+        else if (!startedWithWindows)
+        {
+            ShowMainWindow(typeof(HomePage));
+        }
+    }
+
+    // "Ôn ngay" or "Mở EasyEnglish" on the widget.
+    private static async Task OpenFromWidgetAsync()
+    {
+        bool started = LeaveWidgetOnlyMode();
+        if (started)
+        {
+            // Shows onboarding or the terms itself when they are still to do.
+            await StartAsync(showWindow: false);
+        }
+
+        if (TermsAccepted && Services.GetRequiredService<SettingsStore>().Current.OnboardingCompleted)
+        {
+            ShowMainWindow(typeof(ReviewPage));
+        }
+        else if (!started)
+        {
+            ShowMainWindow(typeof(HomePage));
+        }
+    }
+
+    // A notification clicked while the app ran only for its widget: it starts in full, then handles the click as a
+    // launch by that notification would.
+    private static async Task OpenFromNotificationAsync(NotificationClick click)
+    {
+        if (LeaveWidgetOnlyMode())
+        {
+            await StartAsync(showWindow: false);
+        }
+
+        if (servicesStarted)
+        {
+            await Services.GetRequiredService<ReviewNotifications>().HandleAsync(click);
+        }
+    }
+
+    private static bool LeaveWidgetOnlyMode()
+    {
+        if (!widgetOnly)
+        {
+            return false;
+        }
+
+        widgetOnly = false;
+        Services.GetRequiredService<WidgetProviderHost>().StayRunning();
+        return true;
     }
 
     // Capture, the hotkey, the tray icon, reminders and notification clicks: only once the terms are agreed to.
@@ -203,11 +301,15 @@ public partial class App : Application
         services.AddSingleton<ReminderStateStore>();
         services.AddSingleton<ReviewNotifications>();
         services.AddSingleton<ReminderHost>();
+        services.AddSingleton<WordOfTheDayService>();
+        services.AddSingleton<WordOfTheDayProvider>();
+        services.AddSingleton<WidgetProviderHost>();
 
         services.AddTransient<WordPopupViewModel>();
         services.AddTransient<SentencePopupViewModel>();
         services.AddTransient<ParagraphPopupViewModel>();
         services.AddTransient<HomeViewModel>();
+        services.AddTransient<MemoryHookViewModel>();
         services.AddTransient<NotebookViewModel>();
         services.AddTransient<ReviewViewModel>();
         services.AddTransient<SettingsViewModel>();
