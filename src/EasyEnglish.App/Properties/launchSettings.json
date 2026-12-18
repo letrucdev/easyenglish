@@ -1,0 +1,7 @@
+{
+  "profiles": {
+    "EasyEnglish.App (Package)": {
+      "commandName": "MsixPackage"
+    }
+  }
+}

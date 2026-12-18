@@ -1,0 +1,520 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- Shell -->
+  <data name="AppDisplayName"><value>EasyEnglish</value></data>
+  <data name="AppDescription"><value>Dịch và ghi nhớ tiếng Anh khi bôi đen văn bản</value></data>
+  <data name="AppTitleBar.Title"><value>EasyEnglish</value></data>
+  <data name="AccentUsLabel.Text"><value>US</value></data>
+  <data name="AccentUkLabel.Text"><value>UK</value></data>
+  <data name="NavHome.Content"><value>Trang chủ</value></data>
+  <data name="NavSettings.Content"><value>Cài đặt</value></data>
+
+  <!-- Home -->
+  <data name="HomeTitle.Text"><value>Trang chủ</value></data>
+  <data name="HowToTitle.Text"><value>Cách dùng</value></data>
+  <data name="HowToStep1.Text"><value>Bôi đen một từ hoặc một câu tiếng Anh ở bất kỳ ứng dụng nào.</value></data>
+  <data name="HotkeyKeys"><value>Ctrl + Alt + E</value></data>
+  <data name="HowToStep2"><value>Bấm nút dịch hiện cạnh con trỏ, hoặc nhấn {0}.</value></data>
+  <data name="HowToStep3.Text"><value>Tích vào mục muốn nhớ để lưu vào sổ tay, rồi ôn lại ở trang Ôn tập khi đến hạn.</value></data>
+  <data name="SavedCountLabel.Text"><value>Mục đã lưu</value></data>
+  <data name="SavedCardName"><value>{0} mục đã lưu, mở sổ tay</value></data>
+  <data name="MonthSpendLabel.Text"><value>Chi phí AI tháng này</value></data>
+  <data name="NoProviderInfo.Title"><value>Chưa kết nối dịch vụ AI</value></data>
+  <data name="NoProviderInfo.Message"><value>Thêm khóa API trong Cài đặt để dịch câu và phân tích ngữ pháp.</value></data>
+  <data name="OpenSettingsButton.Content"><value>Mở cài đặt</value></data>
+  <data name="HotkeyFailedTitle"><value>Không đăng ký được phím tắt {0}</value></data>
+  <data name="HotkeyInfo.Message"><value>Có thể một ứng dụng khác đang dùng tổ hợp phím này. Bạn vẫn dùng được nút dịch cạnh con trỏ.</value></data>
+  <data name="PausedInfo.Title"><value>Đang tạm dừng bắt văn bản</value></data>
+  <data name="ResumeButton.Content"><value>Tiếp tục</value></data>
+
+  <!-- Selection button -->
+  <data name="TranslateButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Dịch</value></data>
+  <data name="TranslateToolTip"><value>Dịch ({0})</value></data>
+  <data name="QuickSaveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Lưu nhanh vào sổ tay</value></data>
+  <data name="QuickSaveButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Lưu nhanh vào sổ tay</value></data>
+  <data name="SpeakButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Phát âm</value></data>
+  <data name="SpeakButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Phát âm</value></data>
+
+  <!-- Popup chrome -->
+  <data name="PinButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Ghim popup</value></data>
+  <data name="PinButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Ghim popup</value></data>
+  <data name="CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Sao chép</value></data>
+  <data name="CopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Sao chép bản dịch</value></data>
+  <data name="CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Đóng</value></data>
+  <data name="CloseButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Đóng (Esc)</value></data>
+  <data name="SpeakUsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Phát âm giọng Mỹ</value></data>
+  <data name="SpeakUkButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Phát âm giọng Anh</value></data>
+  <data name="SpeakSentenceButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Đọc câu</value></data>
+  <data name="SpeakSentenceButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Đọc câu</value></data>
+  <data name="RetryButton.Content"><value>Thử lại</value></data>
+  <data name="SimplerButton.Content"><value>Đơn giản hơn</value></data>
+  <data name="MoreDetailButton.Content"><value>Chi tiết hơn</value></data>
+  <data name="BackButton.Content"><value>Quay lại</value></data>
+
+  <!-- Word popup -->
+  <data name="ContextLabel.Text"><value>Trong câu bạn đang đọc</value></data>
+  <data name="HookLabel.Text"><value>Mẹo nhớ</value></data>
+  <data name="SaveItemCheck.Content"><value>Lưu vào sổ tay để ôn</value></data>
+  <data name="SaveContextCheck.Content"><value>Lưu kèm câu đang đọc làm ví dụ</value></data>
+
+  <!-- Sentence popup -->
+  <data name="SentenceTitle.Text"><value>Phân tích câu</value></data>
+  <data name="TranslationLabel.Text"><value>Bản dịch</value></data>
+  <data name="SaveSentenceCheck.Content"><value>Lưu câu</value></data>
+  <data name="WordsLabel.Text"><value>Nghĩa từng từ</value></data>
+  <data name="WordsHint.Text"><value>Tích vào một từ để lưu từ đó.</value></data>
+  <data name="StructureLabel.Text"><value>Cấu trúc câu</value></data>
+  <data name="SaveStructureCheck.Content"><value>Lưu cấu trúc</value></data>
+  <data name="GrammarLabel.Text"><value>Ngữ pháp</value></data>
+  <data name="SaveGrammarCheck.Content"><value>Lưu ngữ pháp</value></data>
+  <data name="AlternativeLabel.Text"><value>Cách nói khác</value></data>
+  <data name="TensesLabel.Text"><value>Thì được dùng</value></data>
+  <data name="SaveTensesCheck.Content"><value>Lưu thì</value></data>
+
+  <!-- Paragraph popup -->
+  <data name="ParagraphTranslationLabel.Text"><value>Bản dịch cả đoạn</value></data>
+  <data name="ParagraphInstruction.Text"><value>Bấm vào một câu để xem nghĩa từng từ và phân tích.</value></data>
+  <data name="ParagraphCostNote.Text"><value>AI chỉ được gọi khi bạn bấm nút AI. Kết quả đã dịch được lưu lại, mở lại không tốn phí.</value></data>
+
+  <!-- Code texts -->
+  <data name="LevelNote"><value>Giải thích theo trình độ {0}</value></data>
+  <data name="ProviderNote"><value>Phân tích bởi {0}</value></data>
+  <data name="FromCacheNote"><value>Kết quả đã lưu từ lần trước</value></data>
+  <data name="ExistingNotice"><value>Đã có trong sổ tay từ {0}. Lưu lần nữa sẽ thêm câu này làm ví dụ và đưa vào ôn sớm.</value></data>
+  <data name="SavedStatus"><value>Đã lưu vào sổ tay.</value></data>
+  <data name="MergedStatus"><value>Đã thêm câu này vào mục có sẵn.</value></data>
+  <data name="SaveFailed"><value>Không lưu được vào sổ tay. Hãy thử lại.</value></data>
+  <data name="RatingFailed"><value>Chưa lưu được lần ôn này. Hãy chọn lại mức nhớ.</value></data>
+  <data name="SavedCountStatus"><value>Đã lưu {0} mục vào sổ tay. Bỏ tích để xóa.</value></data>
+  <data name="SelectedFormNote"><value>Bạn bôi đen "{0}"</value></data>
+  <data name="ParagraphTitle"><value>Dịch đoạn văn ({0} câu)</value></data>
+  <data name="SelectionUnreadable"><value>Không đọc được đoạn văn bản đang chọn trong ứng dụng này.</value></data>
+  <data name="ErrorNoProvider"><value>Chưa có dịch vụ AI. Thêm khóa API trong Cài đặt.</value></data>
+  <data name="ErrorPrivateNeedsOllama"><value>Ứng dụng này được đánh dấu riêng tư. Cần Ollama chạy trên máy để phân tích.</value></data>
+  <data name="ErrorBudgetExceeded"><value>Đã chạm hạn mức chi tiêu AI tháng này. Tăng hạn mức trong Cài đặt hoặc dùng Ollama.</value></data>
+  <data name="ErrorUnreachable"><value>Không kết nối được dịch vụ AI. Kiểm tra Ollama hoặc kết nối mạng.</value></data>
+  <data name="ErrorFailed"><value>Dịch vụ AI chưa trả lời được. Thử lại sau giây lát.</value></data>
+  <data name="MissingVoice"><value>Máy chưa có giọng đọc tiếng Anh này. Thêm giọng trong Cài đặt › Thời gian &amp; ngôn ngữ › Giọng nói.</value></data>
+  <data name="SpendValue"><value>{0} USD</value></data>
+  <data name="SpendWithLimit"><value>Tháng này đã dùng {0} / {1} USD</value></data>
+  <data name="NearLimitWarning"><value>Chi phí AI tháng này đã quá {0} hạn mức. Khi chạm hạn mức, AI tạm dừng đến tháng sau.</value></data>
+  <data name="SpendIncludesUnknownPrices"><value>{0} (chưa tính các model chưa rõ giá)</value></data>
+  <data name="RoleSubject"><value>Chủ ngữ</value></data>
+  <data name="RoleVerb"><value>Động từ</value></data>
+  <data name="RoleObject"><value>Tân ngữ</value></data>
+  <data name="RoleComplement"><value>Bổ ngữ</value></data>
+  <data name="RoleAdverbial"><value>Trạng ngữ</value></data>
+  <data name="RoleConjunction"><value>Liên từ</value></data>
+  <data name="RoleOther"><value>Khác</value></data>
+  <data name="ProviderAnthropic"><value>Claude (Anthropic)</value></data>
+  <data name="ProviderOpenAiCompatible"><value>OpenAI và dịch vụ tương thích</value></data>
+  <data name="ProviderGemini"><value>Google Gemini</value></data>
+  <data name="ProviderOllama"><value>Ollama trên máy này</value></data>
+  <data name="LevelA1"><value>A1 (mới bắt đầu)</value></data>
+  <data name="LevelA2"><value>A2 (sơ cấp)</value></data>
+  <data name="LevelB1"><value>B1 (trung cấp)</value></data>
+  <data name="LevelB2"><value>B2 (trung cao cấp)</value></data>
+  <data name="LevelC1"><value>C1 (nâng cao)</value></data>
+  <data name="ConnectionOk"><value>Kết nối thành công. {0}</value></data>
+  <data name="ConnectionTestSample"><value>Hello, how are you?</value></data>
+
+  <!-- Tray -->
+  <data name="TrayToolTip"><value>EasyEnglish</value></data>
+  <data name="TrayPause"><value>Tạm dừng bắt văn bản</value></data>
+  <data name="TrayPauseUntilResume"><value>Đến khi bật lại</value></data>
+  <data name="TrayResume"><value>Tiếp tục bắt văn bản</value></data>
+  <data name="TrayOpen"><value>Mở EasyEnglish</value></data>
+  <data name="TraySettings"><value>Cài đặt</value></data>
+  <data name="TrayExit"><value>Thoát</value></data>
+
+  <!-- Onboarding -->
+  <data name="OnboardingLevelTitle.Text"><value>Trình độ tiếng Anh hiện tại của bạn</value></data>
+  <data name="OnboardingLevelHint.Text"><value>Phần giải thích nghĩa và ngữ pháp sẽ được viết vừa với trình độ này. Bạn có thể đổi lại bất cứ lúc nào trong Cài đặt.</value></data>
+  <data name="OnboardingGoalsTitle.Text"><value>Bạn học tiếng Anh để làm gì? (chọn nhiều)</value></data>
+  <data name="GoalConversation.Content"><value>Giao tiếp hằng ngày</value></data>
+  <data name="GoalWorkReading.Content"><value>Đọc tài liệu, công việc</value></data>
+  <data name="GoalExams.Content"><value>Luyện thi IELTS / TOEIC</value></data>
+  <data name="GoalBasics.Content"><value>Học lại từ đầu</value></data>
+  <data name="OnboardingAiTitle.Text"><value>Kết nối dịch vụ AI</value></data>
+  <data name="OnboardingAiHint.Text"><value>Từ và cụm từ được tra bằng từ điển offline trên máy. AI chỉ được gọi khi bạn bấm nút AI để dịch câu, giải thích theo ngữ cảnh hoặc phân tích ngữ pháp. Khóa API được mã hóa và chỉ lưu trên máy này.</value></data>
+  <data name="TestConnectionButton.Content"><value>Kiểm tra kết nối</value></data>
+  <data name="OnboardingDoneTitle.Text"><value>Xong rồi. Thử ngay nhé</value></data>
+  <data name="OnboardingDoneHint.Text"><value>Mở một trang tiếng Anh bất kỳ, bôi đen một từ rồi bấm nút dịch hiện cạnh con trỏ. EasyEnglish chạy ẩn ở khay hệ thống, góc dưới bên phải màn hình.</value></data>
+  <data name="OnboardingBack.Content"><value>Quay lại</value></data>
+  <data name="OnboardingNext.Content"><value>Tiếp tục</value></data>
+  <data name="OnboardingSkipAi.Content"><value>Để sau</value></data>
+  <data name="OnboardingFinish.Content"><value>Bắt đầu dùng</value></data>
+
+  <!-- Settings -->
+  <data name="SettingsTitle.Text"><value>Cài đặt</value></data>
+  <data name="GroupCapture.Text"><value>Dịch khi bôi đen</value></data>
+  <data name="TriggerCard.Header"><value>Cách mở popup dịch</value></data>
+  <data name="TriggerCard.Description"><value>Chọn điều gì xảy ra sau khi bạn bôi đen văn bản ở ứng dụng khác</value></data>
+  <data name="TriggerButton"><value>Hiện nút dịch nhỏ cạnh con trỏ, bấm để xem (khuyến nghị)</value></data>
+  <data name="TriggerAuto"><value>Tự động hiện popup ngay sau khi bôi đen</value></data>
+  <data name="TriggerHotkey"><value>Chỉ mở khi nhấn phím tắt {0}</value></data>
+  <data name="AutoPronounceCard.Header"><value>Tự động phát âm khi tra từ</value></data>
+  <data name="AutoPronounceCard.Description"><value>Đọc to từ vừa tra bằng giọng mặc định</value></data>
+  <data name="GroupLevel.Text"><value>Trình độ và phát âm</value></data>
+  <data name="LevelCard.Header"><value>Trình độ của bạn</value></data>
+  <data name="LevelCard.Description"><value>AI viết giải thích vừa với trình độ này. Mỗi popup vẫn có nút "Đơn giản hơn" và "Chi tiết hơn"</value></data>
+  <data name="GoalsCard.Header"><value>Mục tiêu học</value></data>
+  <data name="GoalsCard.Description"><value>Giúp AI chọn ví dụ sát với bạn</value></data>
+  <data name="AccentCard.Header"><value>Giọng mặc định</value></data>
+  <data name="AccentCard.Description"><value>Dùng khi tự phát âm. Popup luôn có cả hai nút US và UK</value></data>
+  <data name="AccentUs"><value>Mỹ (US)</value></data>
+  <data name="AccentUk"><value>Anh (UK)</value></data>
+  <data name="GroupAi.Text"><value>Nhà cung cấp AI</value></data>
+  <data name="ProvidersCard.Header"><value>Dịch vụ dùng để dịch câu và phân tích ngữ pháp</value></data>
+  <data name="ProvidersCard.Description"><value>Chỉ dùng khi bạn bấm nút AI trong popup. Dịch vụ mặc định được thử trước, lỗi thì chuyển sang dịch vụ tiếp theo.</value></data>
+  <data name="LimitCard.Header"><value>Hạn mức chi tiêu mỗi tháng (USD)</value></data>
+  <data name="LimitDescription.Text"><value>Vượt hạn mức thì tạm dừng các dịch vụ tính phí (vẫn tra được từ điển và Ollama)</value></data>
+  <data name="LimitBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Hạn mức chi tiêu mỗi tháng (USD)</value></data>
+  <data name="GeminiPrivacyInfo.Message"><value>Gói miễn phí của Gemini dùng nội dung bạn gửi để cải thiện sản phẩm của Google.</value></data>
+  <data name="GroupPrivacy.Text"><value>Quyền riêng tư</value></data>
+  <data name="PrivateAppsCard.Header"><value>Ứng dụng riêng tư</value></data>
+  <data name="PrivateAppsCard.Description"><value>Văn bản từ các ứng dụng này chỉ được xử lý bằng Ollama trên máy, không gửi ra ngoài.</value></data>
+  <data name="ExcludedAppsCard.Header"><value>Không đọc văn bản trong</value></data>
+  <data name="ExcludedAppsCard.Description"><value>Không đọc vùng chọn trong các ứng dụng này. Trình quản lý mật khẩu và ô mật khẩu luôn được bỏ qua.</value></data>
+  <data name="GroupGeneral.Text"><value>Chung</value></data>
+  <data name="StartupCard.Header"><value>Khởi động cùng Windows</value></data>
+  <data name="StartupCard.Description"><value>Chạy ẩn ở khay hệ thống để luôn sẵn sàng dịch</value></data>
+  <data name="ThemeCard.Header"><value>Giao diện</value></data>
+  <data name="ThemeCard.Description"><value>Sáng, tối hoặc theo cài đặt của Windows</value></data>
+  <data name="ThemeSystem"><value>Theo Windows</value></data>
+  <data name="ThemeLight"><value>Sáng</value></data>
+  <data name="ThemeDark"><value>Tối</value></data>
+  <data name="ClearCacheCard.Header"><value>Kết quả AI đã lưu</value></data>
+  <data name="ClearCacheDescription.Text"><value>Xóa để AI phân tích lại từ đầu</value></data>
+  <data name="ClearCacheButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Xóa kết quả đã lưu</value></data>
+  <data name="ClearCacheButtonText.Text"><value>Xóa kết quả đã lưu</value></data>
+
+  <data name="ModelPicker.PlaceholderText"><value>Chọn model</value></data>
+  <data name="OllamaModelBox.PlaceholderText"><value>Ví dụ: llama3.2</value></data>
+  <data name="RefreshModelsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tải lại danh sách model</value></data>
+  <data name="RefreshModelsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Tải lại danh sách model</value></data>
+  <data name="ModelsNeedKey"><value>Nhập khóa API rồi bấm nút tải lại bên cạnh ô Model để xem danh sách model.</value></data>
+  <data name="ModelsLoadFailed"><value>Không tải được danh sách model. Kiểm tra khóa API, địa chỉ máy chủ hoặc kết nối mạng rồi bấm tải lại.</value></data>
+  <data name="ModelTierFastAndCheap"><value>Nhanh, rẻ, khuyên dùng</value></data>
+  <data name="ModelTierBalanced"><value>Chất lượng cao hơn</value></data>
+  <data name="ModelTierStrongest"><value>Mạnh nhất, đắt nhất</value></data>
+  <data name="StoredKeyHint"><value>Đã lưu khóa ••••{0}</value></data>
+  <data name="ProviderAndModel"><value>{0} ({1})</value></data>
+  <data name="StoredKeyUnreadable"><value>Đã lưu khóa (không đọc được, hãy nhập lại)</value></data>
+  <data name="CancelKeyChangeButton.Content"><value>Hủy</value></data>
+  <data name="CacheClearedStatus"><value>Đã xóa</value></data>
+  <data name="DictionaryCard.Header"><value>Từ điển offline</value></data>
+  <data name="DictionaryLicenceLink.Content"><value>Giấy phép CC BY-SA 4.0</value></data>
+  <data name="DictionaryLicenceLink.NavigateUri"><value>https://creativecommons.org/licenses/by-sa/4.0/</value></data>
+  <data name="DictionaryInstalled"><value>Đã cài: Wiktionary tiếng Việt (CC BY-SA 4.0, qua kaikki.org) và danh sách dạng từ ECDICT (MIT). Tra từ không cần mạng.</value></data>
+  <data name="DictionaryMissing"><value>Chưa có file từ điển offline. Chạy tools\build-dictionary.ps1 rồi cài lại ứng dụng.</value></data>
+  <data name="DictionarySourceNote"><value>Từ điển offline: Wiktionary tiếng Việt</value></data>
+  <data name="NotInDictionary"><value>Không có trong từ điển offline. Bấm nút AI bên dưới nếu muốn dịch.</value></data>
+  <data name="PhraseNotInDictionary"><value>Cụm này không có trong từ điển offline. Nghĩa từng từ:</value></data>
+  <data name="LookingUp"><value>Đang tra từ điển…</value></data>
+  <data name="AskingAi"><value>AI đang trả lời…</value></data>
+  <data name="AskAiWordText.Text"><value>Giải thích theo ngữ cảnh bằng AI</value></data>
+  <data name="AskAiSentenceText.Text"><value>Dịch và phân tích câu bằng AI</value></data>
+  <data name="AskAiParagraphText.Text"><value>Dịch cả đoạn bằng AI</value></data>
+  <data name="ReadingSelectionText.Text"><value>Đang đọc…</value></data>
+
+  <data name="AddProviderText.Text"><value>Thêm dịch vụ</value></data>
+  <data name="DefaultProviderBadge.Text"><value>Mặc định</value></data>
+  <data name="ProviderMenuButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tùy chọn khác</value></data>
+  <data name="ProviderMenuButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Tùy chọn khác</value></data>
+  <data name="MakeDefaultItem.Text"><value>Đặt làm mặc định</value></data>
+  <data name="MoveUpItem.Text"><value>Chuyển lên trên</value></data>
+  <data name="RemoveProviderItem.Text"><value>Xóa dịch vụ</value></data>
+  <data name="ProviderKindCard.Header"><value>Dịch vụ</value></data>
+  <data name="ModelCard.Header"><value>Model</value></data>
+  <data name="ModelPickHint"><value>Model ở đầu danh sách nhanh, rẻ và đủ để dịch.</value></data>
+  <data name="ModelTypedHint"><value>Tên model bạn đã tải về Ollama.</value></data>
+  <data name="ApiKeyCard.Header"><value>Khóa API</value></data>
+  <data name="ApiKeyCard.Description"><value>Mã hóa bằng DPAPI và chỉ lưu trên máy này.</value></data>
+  <data name="ApiKeyInput.PlaceholderText"><value>Dán khóa API vào đây</value></data>
+  <data name="SaveKeyText.Text"><value>Lưu khóa</value></data>
+  <data name="ChangeKeyText.Text"><value>Đổi khóa</value></data>
+  <data name="RemoveKeyText.Text"><value>Xóa khóa</value></data>
+  <data name="RemoveKeyQuestion"><value>Bạn sẽ phải nhập lại khóa để dùng dịch vụ này.</value></data>
+  <data name="EndpointCard.Header"><value>Địa chỉ máy chủ</value></data>
+  <data name="EndpointCard.Description"><value>Không bắt buộc. Ví dụ OpenRouter, Groq, LM Studio hoặc Ollama trên máy khác.</value></data>
+  <data name="EndpointInput.PlaceholderText"><value>https://…</value></data>
+  <data name="EndpointInvalid"><value>Địa chỉ không hợp lệ. Hãy nhập địa chỉ đầy đủ bắt đầu bằng https://.</value></data>
+  <data name="EndpointNeedsHttps"><value>Máy chủ khác máy này phải dùng https:// để khóa API không bị gửi đi không mã hóa.</value></data>
+  <data name="ProviderKeySaved"><value>đã có khóa API</value></data>
+  <data name="ProviderKeyMissing"><value>chưa có khóa API</value></data>
+  <data name="ProviderRunsLocally"><value>chạy trên máy này</value></data>
+
+  <data name="ChangeKeyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Đổi khóa API</value></data>
+  <data name="RemoveKeyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Xóa khóa API</value></data>
+  <data name="SaveKeyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Lưu khóa API</value></data>
+  <data name="AddProviderButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Thêm dịch vụ</value></data>
+  <data name="AskAiButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Hỏi AI</value></data>
+  <data name="ModelPicker.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Model</value></data>
+  <data name="ApiKeyInput.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Khóa API</value></data>
+  <data name="EndpointInput.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Địa chỉ máy chủ</value></data>
+  <data name="InputPriceCard.Header"><value>Giá đầu vào (USD cho mỗi triệu token)</value></data>
+  <data name="InputPriceCard.Description"><value>Theo bảng giá của nhà cung cấp, cho phần văn bản gửi đến model. Cần để hạn mức chi tiêu tính được chi phí.</value></data>
+  <data name="InputPriceBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Giá đầu vào (USD cho mỗi triệu token)</value></data>
+  <data name="OutputPriceCard.Header"><value>Giá đầu ra (USD cho mỗi triệu token)</value></data>
+  <data name="OutputPriceCard.Description"><value>Theo bảng giá của nhà cung cấp, cho phần văn bản model trả về.</value></data>
+  <data name="OutputPriceBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Giá đầu ra (USD cho mỗi triệu token)</value></data>
+
+  <data name="AddAppText.Text"><value>Thêm ứng dụng</value></data>
+  <data name="AddPrivateAppButton.AccessibleName"><value>Thêm ứng dụng riêng tư</value></data>
+  <data name="AddExcludedAppButton.AccessibleName"><value>Thêm ứng dụng không đọc văn bản</value></data>
+  <data name="FromRunningItem.Text"><value>Từ ứng dụng đang chạy…</value></data>
+  <data name="FromExeItem.Text"><value>Chọn file .exe…</value></data>
+  <data name="RemoveAppName"><value>Gỡ {0} khỏi danh sách</value></data>
+  <data name="NoAppsText.Text"><value>Chưa có ứng dụng nào.</value></data>
+  <data name="RunningAppsTitle"><value>Chọn ứng dụng đang chạy</value></data>
+  <data name="AddSelectedAppsButton"><value>Thêm</value></data>
+  <data name="CancelButtonText"><value>Hủy</value></data>
+  <data name="PickExeCommit"><value>Thêm</value></data>
+  <data name="AppSearchBox.PlaceholderText"><value>Tìm theo tên ứng dụng hoặc file .exe</value></data>
+  <data name="AppSearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tìm ứng dụng</value></data>
+  <data name="FindingAppsText.Text"><value>Đang tìm ứng dụng đang chạy…</value></data>
+  <data name="NoAppsFound"><value>Không tìm thấy ứng dụng nào.</value></data>
+
+  <data name="RemoveConfirm"><value>Xóa</value></data>
+  <data name="RemoveKeyTitle"><value>Xóa khóa API đã lưu?</value></data>
+  <data name="RemoveProviderTitle"><value>Xóa dịch vụ {0}?</value></data>
+  <data name="RemoveProviderQuestion"><value>Dịch vụ này sẽ bị xóa khỏi danh sách cùng model và địa chỉ máy chủ đã chọn. Khóa API đã lưu vẫn được giữ trên máy.</value></data>
+  <data name="RemoveAppTitle"><value>Gỡ {0} khỏi danh sách?</value></data>
+  <data name="RemoveAppConfirm"><value>Gỡ</value></data>
+  <data name="RemovePrivateAppQuestion"><value>Văn bản bạn chọn trong ứng dụng này sẽ lại có thể được gửi tới dịch vụ AI khi bạn bấm nút AI.</value></data>
+  <data name="RemoveExcludedAppQuestion"><value>EasyEnglish sẽ lại đọc vùng chọn trong ứng dụng này.</value></data>
+  <data name="ClearCacheTitle"><value>Xóa kết quả AI đã lưu?</value></data>
+  <data name="ClearCacheQuestion"><value>Những từ và câu đã hỏi AI sẽ phải hỏi lại từ đầu, và có thể tốn phí.</value></data>
+
+  <!-- Phase 2: navigation and home -->
+  <data name="NavReview.Content"><value>Ôn tập</value></data>
+  <data name="NavNotebook.Content"><value>Sổ tay</value></data>
+  <data name="DueTodayLabel.Text"><value>Hôm nay cần ôn</value></data>
+  <data name="StartReviewButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Bắt đầu ôn tập</value></data>
+  <data name="StartReviewText.Text"><value>Bắt đầu ôn tập</value></data>
+  <data name="DueBreakdown"><value>{0} mục đến hạn ôn, {1} mục mới</value></data>
+  <data name="DueEmptyNotebook"><value>Lưu từ hoặc câu trong popup dịch để bắt đầu ôn tập.</value></data>
+  <data name="DueNothing"><value>Không có mục nào cần ôn lúc này.</value></data>
+  <data name="NextReviewAt"><value>Lượt ôn tiếp theo: {0}.</value></data>
+  <data name="WhenToday"><value>hôm nay lúc {0}</value></data>
+  <data name="WhenTomorrow"><value>ngày mai lúc {0}</value></data>
+  <data name="WhenDate"><value>ngày {0}</value></data>
+  <data name="LeechCount"><value>{0} mục hay quên</value></data>
+
+  <!-- Item kinds -->
+  <data name="KindAll"><value>Tất cả loại</value></data>
+  <data name="KindWord"><value>Từ</value></data>
+  <data name="KindPhrase"><value>Cụm từ</value></data>
+  <data name="KindSentence"><value>Câu</value></data>
+  <data name="KindStructure"><value>Cấu trúc</value></data>
+  <data name="KindGrammar"><value>Ngữ pháp</value></data>
+  <data name="KindTense"><value>Thì</value></data>
+
+  <!-- Notebook page -->
+  <data name="NotebookTitle.Text"><value>Sổ tay</value></data>
+  <data name="NotebookSearch.PlaceholderText"><value>Tìm từ hoặc nghĩa</value></data>
+  <data name="NotebookSearch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tìm trong sổ tay</value></data>
+  <data name="KindFilter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Loại mục</value></data>
+  <data name="OnlyLeechesToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Hay quên</value></data>
+  <data name="OnlyLeechesText.Text"><value>Hay quên</value></data>
+  <data name="LeechTag.Text"><value>Hay quên</value></data>
+  <data name="NotebookRowName"><value>{0}, {1}</value></data>
+  <data name="NotebookRowLeechName"><value>{0}, {1}, hay quên</value></data>
+  <data name="ItemCount"><value>{0} mục</value></data>
+  <data name="FilteredCount"><value>{0} / {1} mục</value></data>
+  <data name="BackToListButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Quay lại danh sách</value></data>
+  <data name="NotebookEmptyState.Title"><value>Sổ tay còn trống</value></data>
+  <data name="NotebookEmptyState.Description"><value>Bôi đen một từ hoặc câu tiếng Anh ở bất kỳ ứng dụng nào, mở popup dịch rồi tích vào mục muốn lưu. Mục đã lưu sẽ hiện ở đây để xem lại và ôn tập.</value></data>
+  <data name="NoMatchesState.Title"><value>Không tìm thấy mục nào</value></data>
+  <data name="NoMatchesState.Description"><value>Thử từ khóa khác hoặc bỏ bộ lọc.</value></data>
+  <data name="ClearFiltersButton.Content"><value>Xóa bộ lọc</value></data>
+  <data name="NoSelectionState.Title"><value>Chưa chọn mục nào</value></data>
+  <data name="NoSelectionState.Description"><value>Chọn một mục trong danh sách để xem nghĩa, lịch ôn và các câu đã gặp.</value></data>
+  <data name="BackToListText.Text"><value>Quay lại danh sách</value></data>
+  <data name="DeleteItemButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Xóa khỏi sổ tay</value></data>
+  <data name="DeleteItemButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Xóa khỏi sổ tay</value></data>
+  <data name="DeleteItemTitle"><value>Xóa “{0}” khỏi sổ tay?</value></data>
+  <data name="DeleteItemQuestion"><value>Mục này, các câu đã lưu kèm và lịch sử ôn tập của nó sẽ bị xóa.</value></data>
+  <data name="SavedOn"><value>Lưu ngày {0}</value></data>
+  <data name="MeaningSection.Text"><value>Nghĩa</value></data>
+  <data name="MeaningBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Nghĩa</value></data>
+  <data name="SaveMeaningButton.Content"><value>Lưu</value></data>
+  <data name="MeaningSavedStatus"><value>Đã lưu nghĩa mới.</value></data>
+  <data name="ScheduleSection.Text"><value>Lịch ôn</value></data>
+  <data name="ScheduleNew"><value>Mục mới, chưa ôn lần nào.</value></data>
+  <data name="ScheduleDue"><value>Đã đến hạn ôn.</value></data>
+  <data name="ScheduleAt"><value>Ôn lại {0}.</value></data>
+  <data name="ReviewStats"><value>Đã ôn {0} lần, quên {1} lần</value></data>
+  <data name="HookSection.Text"><value>Mẹo nhớ</value></data>
+  <data name="NoHookText.Text"><value>Chưa có mẹo nhớ.</value></data>
+  <data name="NewHookButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tạo mẹo nhớ mới (AI)</value></data>
+  <data name="NewHookText.Text"><value>Tạo mẹo nhớ mới (AI)</value></data>
+  <data name="LeechMessage"><value>Bạn đã quên mục này {0} lần. Thử một mẹo nhớ khác với cách cũ.</value></data>
+  <data name="ContextsSection.Text"><value>Gặp trong câu</value></data>
+  <data name="NoContextsText.Text"><value>Chưa lưu câu nào.</value></data>
+  <data name="Pair"><value>{0}, {1}</value></data>
+  <data name="Sentences"><value>{0}. {1}</value></data>
+  <data name="NumberedLine"><value>{0}. {1}</value></data>
+  <data name="MeaningPair"><value>{0}; {1}</value></data>
+
+  <!-- Review page -->
+  <data name="ReviewTitle.Text"><value>Ôn tập</value></data>
+  <data name="ReviewRemaining"><value>Còn {0} mục</value></data>
+  <data name="OpenNotebookText.Text"><value>Mở sổ tay</value></data>
+  <data name="OpenNotebookButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Mở sổ tay</value></data>
+  <data name="ReviewEmptyNotebook"><value>Sổ tay còn trống</value></data>
+  <data name="ReviewEmptyNotebookHint"><value>Lưu từ hoặc câu từ popup dịch, rồi quay lại đây để ôn.</value></data>
+  <data name="ReviewNothingDue"><value>Đã ôn xong</value></data>
+  <data name="ReviewNothingDueHint"><value>Không còn mục nào đến hạn.</value></data>
+  <data name="QuestionMeaning"><value>Nhớ nghĩa</value></data>
+  <data name="QuestionCloze"><value>Điền vào chỗ trống</value></data>
+  <data name="QuestionTypeWord"><value>Gõ từ tiếng Anh</value></data>
+  <data name="InstructionMeaningWord"><value>Từ này nghĩa là gì? Nghĩ ra câu trả lời rồi hiện đáp án.</value></data>
+  <data name="InstructionMeaningSentence"><value>Câu này nghĩa là gì? Dịch trong đầu rồi hiện đáp án.</value></data>
+  <data name="InstructionMeaningStructure"><value>Cấu trúc này dùng để diễn đạt điều gì?</value></data>
+  <data name="InstructionMeaningGrammar"><value>Nhớ lại điểm ngữ pháp này dùng khi nào.</value></data>
+  <data name="InstructionCloze"><value>Gõ phần còn thiếu trong câu:</value></data>
+  <data name="InstructionTypeWord"><value>Gõ từ hoặc cụm từ tiếng Anh có nghĩa:</value></data>
+  <data name="AnswerBox.PlaceholderText"><value>Gõ câu trả lời rồi nhấn Enter</value></data>
+  <data name="AnswerBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Câu trả lời</value></data>
+  <data name="ShowAnswerText"><value>Hiện đáp án</value></data>
+  <data name="CheckAnswerText"><value>Kiểm tra</value></data>
+  <data name="VerdictExact"><value>Chính xác</value></data>
+  <data name="VerdictClose"><value>Gần đúng</value></data>
+  <data name="VerdictWrong"><value>Chưa đúng</value></data>
+  <data name="ExpectedAnswerLabel.Text"><value>Đáp án:</value></data>
+  <data name="RateQuestion.Text"><value>Bạn nhớ mục này thế nào?</value></data>
+  <data name="IntervalMinutes"><value>{0} phút</value></data>
+  <data name="IntervalHours"><value>{0} giờ</value></data>
+  <data name="IntervalDays"><value>{0} ngày</value></data>
+  <data name="IntervalMonths"><value>{0} tháng</value></data>
+  <data name="IntervalYears"><value>{0} năm</value></data>
+  <data name="ReviewShortcutRecall"><value>Phím tắt: Space hoặc Enter để hiện đáp án; 1 Quên, 2 Khó, 3 Được, 4 Dễ.</value></data>
+  <data name="ReviewShortcutTyped"><value>Phím tắt: Enter để kiểm tra; sau đó 1 Quên, 2 Khó, 3 Được, 4 Dễ.</value></data>
+  <data name="ReviewDoneTitle.Text"><value>Xong phiên ôn tập</value></data>
+  <data name="ReviewSummary"><value>Bạn đã ôn {0} mục.</value></data>
+  <data name="ReviewAgainButton.Content"><value>Ôn tiếp</value></data>
+  <data name="BackHomeButton.Content"><value>Về trang chủ</value></data>
+
+  <!-- Settings: review and data -->
+  <data name="GroupReview.Text"><value>Ôn tập</value></data>
+  <data name="RetentionCard.Header"><value>Tỉ lệ nhớ mong muốn</value></data>
+  <data name="RetentionDescription"><value>Cao hơn thì nhớ chắc hơn nhưng phải ôn nhiều hơn. Mặc định {0}.</value></data>
+  <data name="RetentionSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tỉ lệ nhớ mong muốn</value></data>
+  <data name="NewPerDayCard.Header"><value>Mục mới mỗi ngày</value></data>
+  <data name="NewPerDayCard.Description"><value>Số mục chưa ôn lần nào được đưa vào mỗi ngày. Mục đến hạn thì luôn được ôn hết.</value></data>
+  <data name="NewPerDayBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Mục mới mỗi ngày</value></data>
+  <data name="GroupData.Text"><value>Dữ liệu</value></data>
+  <data name="ExportCard.Header"><value>Xuất sổ tay</value></data>
+  <data name="ExportCard.Description"><value>Lưu toàn bộ sổ tay, lịch ôn và lịch sử ôn vào một file JSON.</value></data>
+  <data name="ExportButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Xuất ra file</value></data>
+  <data name="ExportButtonText.Text"><value>Xuất ra file</value></data>
+  <data name="ImportCard.Header"><value>Nhập sổ tay</value></data>
+  <data name="ImportCard.Description"><value>Thêm các mục từ một file đã xuất. Mục đã có giữ nguyên lịch ôn và được thêm các câu còn thiếu.</value></data>
+  <data name="ImportButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Chọn file để nhập</value></data>
+  <data name="ImportButtonText.Text"><value>Chọn file để nhập</value></data>
+  <data name="ExportDone"><value>Đã xuất {0} mục.</value></data>
+  <data name="ImportDone"><value>Đã thêm {0} mục mới, gộp {1} mục đã có.</value></data>
+  <data name="ImportFailed"><value>Không nhập được: file này không phải file sổ tay EasyEnglish.</value></data>
+  <data name="TransferFailed"><value>Không đọc hoặc ghi được file. Hãy thử chọn vị trí khác.</value></data>
+  <data name="ExportFileName"><value>so-tay-easyenglish</value></data>
+  <data name="JsonFileType"><value>Sổ tay EasyEnglish (JSON)</value></data>
+
+  <!-- Tray -->
+  <data name="TrayReview"><value>Ôn tập</value></data>
+  <data name="TrayReviewDue"><value>Ôn tập ({0} mục cần ôn)</value></data>
+  <data name="TrayToolTipDue"><value>EasyEnglish: {0} mục cần ôn</value></data>
+  <data name="TrayNextReminder"><value>nhắc lúc {0}</value></data>
+  <!-- Reminders and notifications (phase 3) -->
+  <data name="GroupReminders.Text"><value>Nhắc ôn tập</value></data>
+  <data name="RemindersCard.Header"><value>Nhắc ôn tập bằng thông báo</value></data>
+  <data name="NextReminderAt"><value>Lần nhắc tới: {0}. Chỉ nhắc khi có mục đến hạn.</value></data>
+  <data name="NoNextReminder"><value>Chưa có lần nhắc nào: hãy bật nhắc, thêm giờ và chọn ngày.</value></data>
+  <data name="ReminderTimesCard.Header"><value>Giờ nhắc</value></data>
+  <data name="ReminderTimesCard.Description"><value>Tối đa 6 lần mỗi ngày</value></data>
+  <data name="AddReminderTimeButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Thêm giờ</value></data>
+  <data name="AddReminderTimeText.Text"><value>Thêm giờ</value></data>
+  <data name="ReminderTimePicker.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Giờ nhắc</value></data>
+  <data name="RemoveReminderTimeName"><value>Xóa giờ nhắc {0}</value></data>
+  <data name="RemoveReminderTimeTitle"><value>Xóa giờ nhắc {0}?</value></data>
+  <data name="RemoveReminderTimeQuestion"><value>EasyEnglish sẽ không nhắc ôn tập vào giờ này nữa.</value></data>
+  <data name="NoReminderTimesText.Text"><value>Chưa có giờ nhắc nào.</value></data>
+  <data name="ReminderDaysCard.Header"><value>Ngày nhắc</value></data>
+  <data name="ReminderDaysCard.Description"><value>Các ngày trong tuần được nhắc</value></data>
+  <data name="WeeklyReportCard.Header"><value>Báo cáo tuần</value></data>
+  <data name="WeeklyReportCard.Description"><value>Tối Chủ nhật lúc 20:00: số mục mới học, lượt ôn, tỉ lệ nhớ và những mục hay quên</value></data>
+  <data name="TestReminderCard.Header"><value>Thử lời nhắc</value></data>
+  <data name="TestReminderCard.Description"><value>Gửi ngay một lời nhắc để xem nó trông thế nào</value></data>
+  <data name="TestReminderButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Gửi thử</value></data>
+  <data name="TestReminderButtonText.Text"><value>Gửi thử</value></data>
+  <data name="NotificationsBlockedInfo.Title"><value>Thông báo đang bị tắt</value></data>
+  <data name="NotificationsBlockedInfo.Message"><value>Windows đang chặn thông báo của EasyEnglish, nên lời nhắc sẽ không hiện.</value></data>
+  <data name="OpenNotificationSettingsButton.Content"><value>Mở cài đặt thông báo</value></data>
+  <data name="RemindersNeedStartupInfo.Message"><value>Lời nhắc chỉ đến khi EasyEnglish đang chạy. Hãy bật "Khởi động cùng Windows" ở mục Chung.</value></data>
+  <data name="NotifyReminderHeader"><value>Đến giờ ôn tập: {0} mục đến hạn</value></data>
+  <data name="NotifyRepeatHeader"><value>Vẫn còn {0} mục chờ bạn ôn</value></data>
+  <data name="NotifyProgressHeader"><value>Mục {0}, còn {1} mục đến hạn</value></data>
+  <data name="NotifyShowAnswer"><value>Xem đáp án</value></data>
+  <data name="NotifyCheck"><value>Kiểm tra</value></data>
+  <data name="NotifyAnswerPlaceholder"><value>Gõ câu trả lời</value></data>
+  <data name="NotifyOpenApp"><value>Ôn trong ứng dụng</value></data>
+  <data name="NotifyYouTyped"><value>Bạn gõ: {0}</value></data>
+  <data name="NotifyNothingTyped"><value>Bạn chưa gõ gì.</value></data>
+  <data name="NotifyTermMeaning"><value>{0}: {1}</value></data>
+  <data name="NotifyInterval"><value>{0} {1}</value></data>
+  <data name="NotifyIntervals"><value>Lần ôn sau: {0}</value></data>
+  <data name="RatingAgain"><value>Quên</value></data>
+  <data name="RatingHard"><value>Khó</value></data>
+  <data name="RatingGood"><value>Được</value></data>
+  <data name="RatingEasy"><value>Dễ</value></data>
+  <data name="NotifyDoneTitle"><value>Đã ôn {0} mục</value></data>
+  <data name="NotifyMoreDue"><value>Còn {0} mục đến hạn, ôn tiếp trong ứng dụng khi bạn rảnh.</value></data>
+  <data name="NotifyAllDone"><value>Không còn mục nào đến hạn. Làm tốt lắm!</value></data>
+  <data name="NotifyTestTitle"><value>Lời nhắc thử</value></data>
+  <data name="NotifyTestNothingDue"><value>Hiện không có mục nào đến hạn. Khi có, lời nhắc sẽ kèm câu hỏi ôn tập.</value></data>
+  <data name="NotifyWeeklyTitle"><value>Tuần {0}–{1}: {2} mục mới, {3} lượt ôn</value></data>
+  <data name="NotifyWeeklyForgotten"><value>Hay quên: {0}</value></data>
+  <data name="NotifyWeeklyOpen"><value>Xem trong ứng dụng</value></data>
+  <data name="WeeklyRetentionAndDays"><value>Nhớ được {0}, học {1}/{2} ngày</value></data>
+  <data name="WeeklyDaysOnly"><value>Học {0}/{1} ngày</value></data>
+  <data name="ThisWeekTitle.Text"><value>Tuần này</value></data>
+  <data name="WeekLearnedLabel.Text"><value>Mục mới học</value></data>
+  <data name="WeekReviewsLabel.Text"><value>Lượt ôn</value></data>
+  <data name="WeekRetentionLabel.Text"><value>Tỉ lệ nhớ</value></data>
+  <data name="WeekDaysLabel.Text"><value>Ngày học</value></data>
+  <data name="WeekDaysValue"><value>{0}/{1}</value></data>
+  <data name="NoRetentionYet"><value>Chưa có</value></data>
+</root>

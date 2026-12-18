@@ -1,0 +1,5 @@
+# D103: text files are stored with LF and checked out with CRLF, as .editorconfig asks.
+* text=auto eol=crlf
+*.png binary
+*.ico binary
+*.db binary

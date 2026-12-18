@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="EasyEnglish.App.Controls.ModelField"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:DefaultBindMode="OneWay"
+    xmlns:infra="using:EasyEnglish.App.Infrastructure"
+    xmlns:vm="using:EasyEnglish.App.ViewModels">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <ComboBox x:Uid="ModelPicker" Width="{StaticResource SettingsWideValueWidth}" ItemsSource="{x:Bind Row.Models, FallbackValue={x:Null}}" SelectedIndex="{x:Bind Row.SelectedModelIndex, Mode=TwoWay, FallbackValue=-1}"
+                  IsEnabled="{x:Bind Row.CanPickModel, FallbackValue=True}" Visibility="{x:Bind infra:Ui.Show(Row.PicksModel), FallbackValue=Collapsed}">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ModelChoice" x:DefaultBindMode="OneTime">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{x:Bind Id}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <Border Grid.Column="1" Style="{StaticResource PillBorderStyle}" VerticalAlignment="Center" Visibility="{x:Bind infra:Ui.ShowText(TierLabel)}">
+                            <TextBlock Text="{x:Bind TierLabel}" Style="{StaticResource CaptionTextBlockStyle}" />
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBox x:Uid="OllamaModelBox" Width="{StaticResource SettingsWideValueWidth}" Text="{x:Bind Row.Model, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}"
+                 Visibility="{x:Bind infra:Ui.Show(Row.TypesModel), FallbackValue=Collapsed}" />
+        <ProgressRing Grid.Column="1" Margin="8,0,4,0" IsActive="{x:Bind Row.IsLoadingModels, FallbackValue=False}" Visibility="{x:Bind infra:Ui.Show(Row.IsLoadingModels), FallbackValue=Collapsed}" Width="16" Height="16" />
+        <Button x:Uid="RefreshModelsButton" Grid.Column="1" Margin="4,0,0,0" Style="{StaticResource PopupIconButtonStyle}" Command="{x:Bind Row.RefreshModelsCommand, FallbackValue={x:Null}}"
+                Visibility="{x:Bind infra:Ui.Show(Row.ShowsRefreshModels), FallbackValue=Collapsed}">
+            <FontIcon Glyph="&#xE72C;" Style="{StaticResource SmallIconStyle}" />
+        </Button>
+    </Grid>
+</UserControl>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="EasyEnglish.App.Controls.ProviderKindField"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:EasyEnglish.App.ViewModels">
+
+    <!-- 320 px like the model picker (D79): provider and model names are long. -->
+    <ComboBox Width="{StaticResource SettingsWideValueWidth}" ItemsSource="{x:Bind vm:ProviderRowViewModel.Options, Mode=OneTime}"
+              SelectedIndex="{x:Bind Row.ProviderIndex, Mode=TwoWay, FallbackValue=0}" />
+</UserControl>

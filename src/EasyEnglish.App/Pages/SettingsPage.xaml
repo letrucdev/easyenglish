@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<infra:ResponsivePage
+    x:Class="EasyEnglish.App.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:DefaultBindMode="OneWay"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+    xmlns:infra="using:EasyEnglish.App.Infrastructure"
+    xmlns:controls="using:EasyEnglish.App.Controls"
+    xmlns:vm="using:EasyEnglish.App.ViewModels">
+
+    <infra:ResponsivePage.Resources>
+        <Style x:Key="GroupHeaderStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+            <Setter Property="Margin" Value="0,20,0,4" />
+            <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
+        </Style>
+        <Style x:Key="ExpanderFooterTextStyle" TargetType="TextBlock">
+            <Setter Property="Padding" Value="56,12,16,12" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <!-- One row of the private and the excluded app lists (D49). -->
+        <DataTemplate x:Key="AppRowTemplate" x:DataType="vm:AppRowViewModel">
+            <toolkit:SettingsCard>
+                <toolkit:SettingsCard.Header>
+                    <controls:AppIdentityView App="{x:Bind App, Mode=OneTime}" />
+                </toolkit:SettingsCard.Header>
+
+                <Button Style="{StaticResource PopupIconButtonStyle}" Tag="{x:Bind Mode=OneTime}" Click="OnRemoveAppClick"
+                        AutomationProperties.Name="{x:Bind infra:Texts.RemoveAppName(DisplayName), Mode=OneTime}"
+                        ToolTipService.ToolTip="{x:Bind infra:Texts.RemoveAppName(DisplayName), Mode=OneTime}">
+                    <FontIcon Glyph="{StaticResource GlyphDelete}" Style="{StaticResource SmallIconStyle}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                </Button>
+            </toolkit:SettingsCard>
+        </DataTemplate>
+    </infra:ResponsivePage.Resources>
+
+    <Grid x:Name="LayoutRoot">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup>
+                <VisualState x:Name="Wide" />
+                <VisualState x:Name="Narrow">
+                    <VisualState.Setters>
+                        <Setter Target="ContentPanel.Padding" Value="{StaticResource PagePaddingNarrow}" />
+                        <Setter Target="GoalsPanel.Orientation" Value="Vertical" />
+                        <Setter Target="GoalsPanel.Spacing" Value="4" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
+    <ScrollViewer>
+        <controls:ContentColumn>
+        <StackPanel x:Name="ContentPanel" Padding="{StaticResource PagePadding}" Spacing="4">
+            <TextBlock x:Uid="SettingsTitle" Style="{StaticResource PageTitleTextStyle}" Margin="0,0,0,8" />
+
+            <TextBlock x:Uid="GroupCapture" Style="{StaticResource GroupHeaderStyle}" Margin="0,0,0,4" />
+            <toolkit:SettingsExpander x:Uid="TriggerCard" IsExpanded="True">
+                <toolkit:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE8A7;" />
+                </toolkit:SettingsExpander.HeaderIcon>
+                <toolkit:SettingsExpander.Items>
+                    <toolkit:SettingsCard ContentAlignment="Left">
+                        <RadioButtons ItemsSource="{x:Bind vm:SettingsViewModel.Triggers}" SelectedIndex="{x:Bind ViewModel.TriggerIndex, Mode=TwoWay}" />
+                    </toolkit:SettingsCard>
+                </toolkit:SettingsExpander.Items>
+            </toolkit:SettingsExpander>
+            <toolkit:SettingsCard x:Uid="AutoPronounceCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="{StaticResource GlyphSpeak}" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch IsOn="{x:Bind ViewModel.AutoPronounce, Mode=TwoWay}" />
+            </toolkit:SettingsCard>
+
+            <TextBlock x:Uid="GroupLevel" Style="{StaticResource GroupHeaderStyle}" />
+            <toolkit:SettingsCard x:Uid="LevelCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE7BE;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ComboBox Width="{StaticResource SettingsValueWidth}" ItemsSource="{x:Bind vm:SettingsViewModel.Levels}" SelectedIndex="{x:Bind ViewModel.LevelIndex, Mode=TwoWay}" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsExpander x:Uid="GoalsCard">
+                <toolkit:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="{StaticResource GlyphStar}" />
+                </toolkit:SettingsExpander.HeaderIcon>
+                <toolkit:SettingsExpander.Items>
+                    <toolkit:SettingsCard ContentAlignment="Left">
+                        <StackPanel x:Name="GoalsPanel" Orientation="Horizontal" Spacing="16">
+                            <CheckBox x:Uid="GoalConversation" IsChecked="{x:Bind ViewModel.Conversation, Mode=TwoWay}" />
+                            <CheckBox x:Uid="GoalWorkReading" IsChecked="{x:Bind ViewModel.WorkReading, Mode=TwoWay}" />
+                            <CheckBox x:Uid="GoalExams" IsChecked="{x:Bind ViewModel.Exams, Mode=TwoWay}" />
+                            <CheckBox x:Uid="GoalBasics" IsChecked="{x:Bind ViewModel.Basics, Mode=TwoWay}" />
+                        </StackPanel>
+                    </toolkit:SettingsCard>
+                </toolkit:SettingsExpander.Items>
+            </toolkit:SettingsExpander>
+            <toolkit:SettingsCard x:Uid="AccentCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE774;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <RadioButtons ItemsSource="{x:Bind vm:SettingsViewModel.Accents}" SelectedIndex="{x:Bind ViewModel.AccentIndex, Mode=TwoWay}" MaxColumns="2" />
+            </toolkit:SettingsCard>
+
+            <TextBlock x:Uid="GroupAi" Style="{StaticResource GroupHeaderStyle}" />
+            <toolkit:SettingsCard x:Uid="ProvidersCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE950;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <Button x:Uid="AddProviderButton" AutomationProperties.AutomationId="AddProviderButton" Command="{x:Bind ViewModel.AddProviderCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="{StaticResource GlyphAdd}" Style="{StaticResource SmallIconStyle}" />
+                        <TextBlock x:Uid="AddProviderText" />
+                    </StackPanel>
+                </Button>
+            </toolkit:SettingsCard>
+            <InfoBar x:Uid="GeminiPrivacyInfo" Severity="Informational" IsClosable="False" IsOpen="{x:Bind ViewModel.UsesGemini, Mode=OneWay}" />
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Providers}">
+                <ItemsControl.ItemTemplate>
+                    <!-- One card per provider, like Windows Settings: summary in the header, one labelled row per field. Changes save at once. -->
+                    <DataTemplate x:DataType="vm:ProviderRowViewModel">
+                        <toolkit:SettingsExpander Header="{x:Bind ProviderName, Mode=OneWay}" Description="{x:Bind Summary, Mode=OneWay}" IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}" Margin="0,0,0,4">
+                            <toolkit:SettingsExpander.HeaderIcon>
+                                <FontIcon Glyph="&#xE99A;" />
+                            </toolkit:SettingsExpander.HeaderIcon>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Border Style="{StaticResource PillBorderStyle}" VerticalAlignment="Center" Visibility="{x:Bind infra:Ui.Show(IsDefault), Mode=OneWay}">
+                                    <TextBlock x:Uid="DefaultProviderBadge" Style="{StaticResource CaptionTextBlockStyle}" />
+                                </Border>
+                                <Button x:Uid="ProviderMenuButton" Style="{StaticResource PopupIconButtonStyle}">
+                                    <FontIcon Glyph="&#xE712;" Style="{StaticResource SmallIconStyle}" />
+                                    <Button.Flyout>
+                                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                            <MenuFlyoutItem x:Uid="MakeDefaultItem" Tag="{x:Bind}" Click="OnMakeDefaultClick" IsEnabled="{x:Bind infra:Ui.Not(IsDefault), Mode=OneWay}">
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE735;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                            <MenuFlyoutItem x:Uid="MoveUpItem" Tag="{x:Bind}" Click="OnMoveUpClick" IsEnabled="{x:Bind infra:Ui.Not(IsDefault), Mode=OneWay}">
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE70E;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                            <MenuFlyoutSeparator />
+                                            <MenuFlyoutItem x:Uid="RemoveProviderItem" Tag="{x:Bind}" Click="OnRemoveProviderClick">
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="{StaticResource GlyphDelete}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                        </MenuFlyout>
+                                    </Button.Flyout>
+                                </Button>
+                            </StackPanel>
+                            <toolkit:SettingsExpander.Items>
+                                <toolkit:SettingsCard x:Uid="ProviderKindCard">
+                                    <controls:ProviderKindField Row="{x:Bind}" />
+                                </toolkit:SettingsCard>
+                                <toolkit:SettingsCard x:Uid="ModelCard" Description="{x:Bind ModelDescription, Mode=OneWay}">
+                                    <controls:ModelField Row="{x:Bind}" />
+                                </toolkit:SettingsCard>
+                                <toolkit:SettingsCard x:Uid="ApiKeyCard" Visibility="{x:Bind infra:Ui.Show(NeedsKey), Mode=OneWay}">
+                                    <controls:ApiKeyField Row="{x:Bind}" />
+                                </toolkit:SettingsCard>
+                                <toolkit:SettingsCard x:Uid="EndpointCard" Visibility="{x:Bind infra:Ui.Show(AcceptsEndpoint), Mode=OneWay}">
+                                    <controls:EndpointField Row="{x:Bind}" />
+                                </toolkit:SettingsCard>
+                                <toolkit:SettingsCard x:Uid="InputPriceCard" Visibility="{x:Bind infra:Ui.Show(TakesPrices), Mode=OneWay}">
+                                    <NumberBox x:Uid="InputPriceBox" Width="{StaticResource SettingsValueWidth}" Value="{x:Bind InputPriceUsd, Mode=TwoWay}" Minimum="0" Maximum="{x:Bind vm:SettingsViewModel.MaxUsd}" SpinButtonPlacementMode="Hidden" />
+                                </toolkit:SettingsCard>
+                                <toolkit:SettingsCard x:Uid="OutputPriceCard" Visibility="{x:Bind infra:Ui.Show(TakesPrices), Mode=OneWay}">
+                                    <NumberBox x:Uid="OutputPriceBox" Width="{StaticResource SettingsValueWidth}" Value="{x:Bind OutputPriceUsd, Mode=TwoWay}" Minimum="0" Maximum="{x:Bind vm:SettingsViewModel.MaxUsd}" SpinButtonPlacementMode="Hidden" />
+                                </toolkit:SettingsCard>
+                            </toolkit:SettingsExpander.Items>
+                        </toolkit:SettingsExpander>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <toolkit:SettingsCard x:Uid="LimitCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE8C7;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <!-- The spend so far belongs to the description: the control area holds only the input, so the card
+                     keeps it on the right edge when wide and under the header when narrow (docs/ui-layout.md). -->
+                <toolkit:SettingsCard.Description>
+                    <StackPanel Spacing="2">
+                        <TextBlock x:Uid="LimitDescription" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{x:Bind ViewModel.SpendText, Mode=OneWay}" TextWrapping="Wrap" />
+                            <ProgressRing IsActive="{x:Bind ViewModel.IsLoadingSpend, Mode=OneWay}" Width="12" Height="12" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsLoadingSpend), Mode=OneWay}" />
+                        </StackPanel>
+                    </StackPanel>
+                </toolkit:SettingsCard.Description>
+                <NumberBox x:Uid="LimitBox" Width="{StaticResource SettingsValueWidth}" Value="{x:Bind ViewModel.MonthlyLimitUsd, Mode=TwoWay}" Minimum="0" Maximum="{x:Bind vm:SettingsViewModel.MaxUsd}" SmallChange="1" SpinButtonPlacementMode="Compact" />
+            </toolkit:SettingsCard>
+            <InfoBar Severity="Warning" IsClosable="False" IsOpen="{x:Bind infra:Ui.HasText(ViewModel.LimitWarning), Mode=OneWay}" Message="{x:Bind ViewModel.LimitWarning, Mode=OneWay}" />
+            <toolkit:SettingsCard x:Uid="ClearCacheCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="{StaticResource GlyphDelete}" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <!-- The result of clearing goes into the description; the control area holds only the button. -->
+                <toolkit:SettingsCard.Description>
+                    <StackPanel Spacing="2">
+                        <TextBlock x:Uid="ClearCacheDescription" TextWrapping="Wrap" />
+                        <TextBlock Text="{x:Bind ViewModel.CacheStatus, Mode=OneWay}" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                                   Visibility="{x:Bind infra:Ui.ShowText(ViewModel.CacheStatus), Mode=OneWay}" />
+                    </StackPanel>
+                </toolkit:SettingsCard.Description>
+                <Button x:Uid="ClearCacheButton" AutomationProperties.AutomationId="ClearCacheButton" Click="OnClearCacheClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.ClearCacheCommand.IsRunning), Mode=OneWay, FallbackValue=True}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="{StaticResource GlyphDelete}" Style="{StaticResource SmallIconStyle}" />
+                        <TextBlock x:Uid="ClearCacheButtonText" />
+                    </StackPanel>
+                </Button>
+            </toolkit:SettingsCard>
+
+            <TextBlock x:Uid="GroupPrivacy" Style="{StaticResource GroupHeaderStyle}" />
+            <toolkit:SettingsExpander x:Uid="PrivateAppsCard" ItemsSource="{x:Bind ViewModel.PrivateApps}" ItemTemplate="{StaticResource AppRowTemplate}">
+                <toolkit:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE72E;" />
+                </toolkit:SettingsExpander.HeaderIcon>
+                <controls:AddAppButton x:Uid="AddPrivateAppButton" FromRunningRequested="OnAddPrivateFromRunningClick" FromExeRequested="OnAddPrivateFromExeClick" />
+                <toolkit:SettingsExpander.ItemsFooter>
+                    <TextBlock x:Uid="NoAppsText" Style="{StaticResource ExpanderFooterTextStyle}"
+                               Visibility="{x:Bind infra:Ui.Show(ViewModel.HasNoPrivateApps), Mode=OneWay}" />
+                </toolkit:SettingsExpander.ItemsFooter>
+            </toolkit:SettingsExpander>
+            <toolkit:SettingsExpander x:Uid="ExcludedAppsCard" ItemsSource="{x:Bind ViewModel.ExcludedApps}" ItemTemplate="{StaticResource AppRowTemplate}">
+                <toolkit:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE8D8;" />
+                </toolkit:SettingsExpander.HeaderIcon>
+                <controls:AddAppButton x:Uid="AddExcludedAppButton" FromRunningRequested="OnAddExcludedFromRunningClick" FromExeRequested="OnAddExcludedFromExeClick" />
+                <toolkit:SettingsExpander.ItemsFooter>
+                    <TextBlock x:Uid="NoAppsText" Style="{StaticResource ExpanderFooterTextStyle}"
+                               Visibility="{x:Bind infra:Ui.Show(ViewModel.HasNoExcludedApps), Mode=OneWay}" />
+                </toolkit:SettingsExpander.ItemsFooter>
+            </toolkit:SettingsExpander>
+
+
+            <TextBlock x:Uid="GroupReview" Style="{StaticResource GroupHeaderStyle}" />
+            <toolkit:SettingsCard x:Uid="RetentionCard" Description="{x:Bind infra:Texts.RetentionDescription, Mode=OneTime}">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE9D9;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <!-- One control per card (docs/ui-layout.md rule 5): the value is the slider's own header. -->
+                <Slider x:Uid="RetentionSlider" Width="{StaticResource SettingsValueWidth}" Header="{x:Bind ViewModel.RetentionText, Mode=OneWay}" Minimum="{x:Bind vm:SettingsViewModel.MinRetentionPercent}" Maximum="{x:Bind vm:SettingsViewModel.MaxRetentionPercent}"
+                        StepFrequency="1" SmallChange="1" TickFrequency="5" Value="{x:Bind ViewModel.RetentionPercent, Mode=TwoWay}" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="NewPerDayCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="{StaticResource GlyphAdd}" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <NumberBox x:Uid="NewPerDayBox" Width="{StaticResource SettingsValueWidth}" Minimum="0" Maximum="{x:Bind vm:SettingsViewModel.MaxNewItemsPerDay}" SmallChange="5" LargeChange="10"
+                           SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.NewItemsPerDay, Mode=TwoWay}" />
+            </toolkit:SettingsCard>
+
+            <!-- Reminders (D62-D67) -->
+            <TextBlock x:Uid="GroupReminders" Style="{StaticResource GroupHeaderStyle}" />
+            <InfoBar x:Uid="NotificationsBlockedInfo" Severity="Warning" IsClosable="False" Margin="0,0,0,4"
+                     IsOpen="{x:Bind Reminders.NotificationsBlocked, Mode=OneWay}"
+                     Visibility="{x:Bind infra:Ui.Show(Reminders.NotificationsBlocked), Mode=OneWay}">
+                <InfoBar.ActionButton>
+                    <Button x:Uid="OpenNotificationSettingsButton" Command="{x:Bind Reminders.OpenNotificationSettingsCommand}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+            <InfoBar x:Uid="RemindersNeedStartupInfo" Severity="Informational" IsClosable="False" Margin="0,0,0,4"
+                     IsOpen="{x:Bind ViewModel.NeedsStartupWarning, Mode=OneWay}" />
+            <toolkit:SettingsCard x:Uid="RemindersCard" Description="{x:Bind Reminders.NextReminderText, Mode=OneWay}">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xEA8F;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch IsOn="{x:Bind Reminders.Enabled, Mode=TwoWay}" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsExpander x:Uid="ReminderTimesCard" ItemsSource="{x:Bind Reminders.Times}" IsExpanded="True"
+                                      IsEnabled="{x:Bind Reminders.Enabled, Mode=OneWay}">
+                <toolkit:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE823;" />
+                </toolkit:SettingsExpander.HeaderIcon>
+                <Button x:Uid="AddReminderTimeButton" AutomationProperties.AutomationId="AddReminderTimeButton" Command="{x:Bind Reminders.AddTimeCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="{StaticResource GlyphAdd}" Style="{StaticResource SmallIconStyle}" />
+                        <TextBlock x:Uid="AddReminderTimeText" />
+                    </StackPanel>
+                </Button>
+                <toolkit:SettingsExpander.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ReminderTimeRow">
+                        <toolkit:SettingsCard>
+                            <toolkit:SettingsCard.Header>
+                                <TimePicker x:Uid="ReminderTimePicker" ClockIdentifier="24HourClock" MinuteIncrement="5"
+                                            Time="{x:Bind Time, Mode=TwoWay}" />
+                            </toolkit:SettingsCard.Header>
+                            <Button Style="{StaticResource PopupIconButtonStyle}" Tag="{x:Bind}" Click="OnRemoveReminderTimeClick"
+                                    AutomationProperties.Name="{x:Bind infra:Texts.RemoveReminderTimeName(Time), Mode=OneWay}"
+                                    ToolTipService.ToolTip="{x:Bind infra:Texts.RemoveReminderTimeName(Time), Mode=OneWay}">
+                                <FontIcon Glyph="{StaticResource GlyphDelete}" Style="{StaticResource IconStyle}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                            </Button>
+                        </toolkit:SettingsCard>
+                    </DataTemplate>
+                </toolkit:SettingsExpander.ItemTemplate>
+                <toolkit:SettingsExpander.ItemsFooter>
+                    <TextBlock x:Uid="NoReminderTimesText" Style="{StaticResource ExpanderFooterTextStyle}"
+                               Visibility="{x:Bind infra:Ui.Show(Reminders.HasNoTimes), Mode=OneWay}" />
+                </toolkit:SettingsExpander.ItemsFooter>
+            </toolkit:SettingsExpander>
+            <toolkit:SettingsCard x:Uid="ReminderDaysCard" IsEnabled="{x:Bind Reminders.Enabled, Mode=OneWay}">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE787;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ItemsControl ItemsSource="{x:Bind Reminders.Days}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="4" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:WeekdayToggle">
+                            <ToggleButton MinWidth="40" Padding="0,4" Content="{x:Bind Label}" AutomationProperties.Name="{x:Bind Name}" IsChecked="{x:Bind IsOn, Mode=TwoWay}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="WeeklyReportCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="{StaticResource GlyphWeek}" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch IsOn="{x:Bind Reminders.WeeklyReport, Mode=TwoWay}" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="TestReminderCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="{StaticResource GlyphSend}" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <Button x:Uid="TestReminderButton" AutomationProperties.AutomationId="TestReminderButton" Command="{x:Bind Reminders.SendTestCommand}" IsEnabled="{x:Bind infra:Ui.Not(Reminders.IsSendingTest), Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="{StaticResource GlyphSend}" Style="{StaticResource SmallIconStyle}" />
+                        <TextBlock x:Uid="TestReminderButtonText" />
+                    </StackPanel>
+                </Button>
+            </toolkit:SettingsCard>
+
+            <TextBlock x:Uid="GroupGeneral" Style="{StaticResource GroupHeaderStyle}" />
+            <toolkit:SettingsCard x:Uid="StartupCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE7E8;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch IsOn="{x:Bind ViewModel.StartWithWindows, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.StartupAvailable, Mode=OneWay}" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="DictionaryCard" Description="{x:Bind ViewModel.DictionaryStatus}">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="{StaticResource GlyphDictionary}" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <!-- CC BY-SA 4.0 section 3(a)(1)(C): the credit links the licence. -->
+                <HyperlinkButton x:Uid="DictionaryLicenceLink" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="ThemeCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE790;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ComboBox Width="{StaticResource SettingsValueWidth}" ItemsSource="{x:Bind vm:SettingsViewModel.Themes}" SelectedIndex="{x:Bind ViewModel.ThemeIndex, Mode=TwoWay}" />
+            </toolkit:SettingsCard>
+
+            <TextBlock x:Uid="GroupData" Style="{StaticResource GroupHeaderStyle}" />
+            <toolkit:SettingsCard x:Uid="ExportCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xEDE1;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <Button x:Uid="ExportButton" AutomationProperties.AutomationId="ExportButton" Click="OnExportClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsTransferring), Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="{StaticResource GlyphSave}" Style="{StaticResource SmallIconStyle}" />
+                        <TextBlock x:Uid="ExportButtonText" />
+                    </StackPanel>
+                </Button>
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="ImportCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE8B5;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <Button x:Uid="ImportButton" AutomationProperties.AutomationId="ImportButton" Click="OnImportClick" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsTransferring), Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="{StaticResource GlyphOpenFile}" Style="{StaticResource SmallIconStyle}" />
+                        <TextBlock x:Uid="ImportButtonText" />
+                    </StackPanel>
+                </Button>
+            </toolkit:SettingsCard>
+            <InfoBar IsClosable="False" Margin="0,4,0,0" Message="{x:Bind ViewModel.TransferStatus, Mode=OneWay}"
+                     Visibility="{x:Bind infra:Ui.ShowText(ViewModel.TransferStatus), Mode=OneWay}"
+                     Severity="{x:Bind infra:Ui.ErrorOrSuccess(ViewModel.TransferFailed), Mode=OneWay}"
+                     IsOpen="{x:Bind infra:Ui.HasText(ViewModel.TransferStatus), Mode=OneWay}" />
+        </StackPanel>
+        </controls:ContentColumn>
+    </ScrollViewer>
+    </Grid>
+</infra:ResponsivePage>

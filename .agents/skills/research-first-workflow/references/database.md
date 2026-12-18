@@ -3,7 +3,7 @@
 Apply this file whenever a change touches a relational database: tables, columns, indexes, constraints, migrations,
 seed data, or queries (raw SQL, a query builder or an ORM). Section 1 belongs to the interview; the others belong to
 steps 3 to 6. The depth of the database in use (its types, locking, query planner, extensions) comes from its agent
-skills, section 8.
+skills, section 9.
 
 ## 1. Ask the user first
 
@@ -105,7 +105,54 @@ Doing any of these outside the database (in backend memory or in the frontend) n
 written reason, for example a list that is fixed and small by design (a dozen countries or settings). Ask the user,
 and record the reason in the decision log.
 
-## 8. Agent skills and review for every database change
+## 8. Concurrency: no lost updates, no duplicates
+
+Treat every write as if two requests run it at the same moment, whether or not the business documents mention
+concurrency. Search the change for these patterns:
+
+- **Check-then-act**: read to check that a value is free or a limit is not reached, then insert or update (a unique
+  email, a seat, a coupon used once, a daily quota).
+- **Read-modify-write**: read a value into code, change it, write it back (a stock count, a balance, a counter, a
+  status moving from `PENDING` to `PAID`).
+- **Repeated delivery**: the same request or message arriving twice (a double-clicked submit, a client or gateway
+  retry, a webhook resent, a queue consumer with at-least-once delivery).
+- **Reads outside the lock**: rows read with a plain `SELECT` before or beside a locking read in the same transaction,
+  then used to decide a write ([examples.md](examples.md)).
+
+Fix each with the first option that holds, in this order:
+
+1. **A constraint** the database enforces: `UNIQUE`, a `CHECK` constraint, or in PostgreSQL an exclusion constraint
+   for overlapping values (`EXCLUDE USING gist (during WITH &&)`). Catch the violation and map it to the documented
+   error.
+2. **One atomic statement**, then check the affected row count:
+   - a guarded update: `UPDATE stock SET qty = qty - $1 WHERE id = $2 AND qty >= $1`, or a status change guarded by
+     its current value (`WHERE status = 'PENDING'`);
+   - an upsert: in PostgreSQL `INSERT … ON CONFLICT (email) DO NOTHING` or `… ON CONFLICT (email) DO UPDATE SET name
+     = EXCLUDED.name` (`DO UPDATE` needs the conflict target); in MySQL `INSERT … VALUES (…) AS new ON DUPLICATE KEY
+     UPDATE name = new.name` (the row alias, since `VALUES()` in the update clause is deprecated).
+   MySQL reports the rows actually changed, not the rows matched, unless the connection sets `CLIENT_FOUND_ROWS`;
+   PostgreSQL's `UPDATE count` includes matched rows whose values did not change.
+3. **Optimistic locking** when the decision needs code between read and write and conflicts are rare: a `version`
+   column through the ORM's own support (`@Version` in Jakarta Persistence, `#[Version, Column(type: 'integer')]` in
+   Doctrine; both throw `OptimisticLockException` on a conflict), or an update with `WHERE id = $1 AND version = $2`
+   that sets `version = version + 1` and checks the affected row count. Document the reaction to a conflict (retry,
+   or report it to the user).
+4. **A pessimistic lock** when conflicts are frequent: `SELECT … FOR UPDATE` on every row the decision reads, inside
+   an explicit transaction (MySQL takes no row lock in autocommit mode), with rows locked in the same order
+   everywhere and no network call inside the transaction. Retry the whole transaction when the database reports a
+   deadlock.
+5. **A stricter isolation level** only where it detects the conflict, with a retry of the whole transaction on a
+   serialization failure (SQLSTATE `40001`): PostgreSQL's `REPEATABLE READ` or `SERIALIZABLE`. MySQL InnoDB already
+   runs `REPEATABLE READ` by default, and its plain reads do not protect a read-modify-write: use option 2 or 4 there.
+
+Repeated delivery gets an **idempotency key**: the client or the message carries a unique id, stored under a `UNIQUE`
+constraint in the same transaction as the effect, so the second delivery returns the first result. A lock held
+outside the database (Redis or similar) is not a substitute for any of the above; use one only with the user's
+approval and a written reason, and keep the database constraint as the last guard.
+
+Every fix gets the concurrent test of the workflow's step 6, and the verify checklist's "Concurrency holds" item.
+
+## 9. Agent skills and review for every database change
 
 - Look up the agent skills of the database and of the ORM or migration tool in use, as
   [library-first.md](library-first.md) section 3 says, and prefer the vendor's: for example
@@ -118,6 +165,6 @@ and record the reason in the decision log.
   user before a migration that drops or rewrites data.
 
 **Record**: the naming and date-time answers, the normal form of the new tables and every denormalization with its
-reason, defaults set in code with the user's approval and reason, the indexes added with the query each serves, any
-pagination, sorting, search or filtering done outside the database with the user's approval and reason, and the
-database skills found and the user's decisions.
+reason, defaults set in code with the user's approval and reason, the indexes added with the query each serves, each
+concurrent write found and the fix chosen for it (section 8), any pagination, sorting, search or filtering done outside
+the database with the user's approval and reason, and the database skills found and the user's decisions.

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<infra:ResponsivePage
+    x:Class="EasyEnglish.App.Pages.OnboardingPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:DefaultBindMode="OneWay"
+    xmlns:infra="using:EasyEnglish.App.Infrastructure"
+    xmlns:controls="using:EasyEnglish.App.Controls"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+    xmlns:vm="using:EasyEnglish.App.ViewModels">
+
+    <Grid x:Name="LayoutRoot">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup>
+                <VisualState x:Name="Wide" />
+                <VisualState x:Name="Narrow">
+                    <VisualState.Setters>
+                        <Setter Target="ContentPanel.Padding" Value="{StaticResource PagePaddingNarrow}" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
+        <!-- layout-exception: onboarding has no navigation pane, so its column is centred (MaxWidth on a stretched grid). -->
+        <Grid x:Name="ContentPanel" MaxWidth="{StaticResource OnboardingContentWidth}" Padding="{StaticResource PagePadding}" RowSpacing="24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <ScrollViewer>
+                <StackPanel Spacing="24">
+                    <StackPanel Spacing="24" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsLevelStep), Mode=OneWay}">
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Uid="OnboardingLevelTitle" Style="{StaticResource PageTitleTextStyle}" />
+                            <TextBlock x:Uid="OnboardingLevelHint" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <RadioButtons ItemsSource="{x:Bind vm:OnboardingViewModel.Levels}" SelectedIndex="{x:Bind ViewModel.LevelIndex, Mode=TwoWay}" />
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Uid="OnboardingGoalsTitle" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+                            <CheckBox x:Uid="GoalConversation" IsChecked="{x:Bind ViewModel.Conversation, Mode=TwoWay}" />
+                            <CheckBox x:Uid="GoalWorkReading" IsChecked="{x:Bind ViewModel.WorkReading, Mode=TwoWay}" />
+                            <CheckBox x:Uid="GoalExams" IsChecked="{x:Bind ViewModel.Exams, Mode=TwoWay}" />
+                            <CheckBox x:Uid="GoalBasics" IsChecked="{x:Bind ViewModel.Basics, Mode=TwoWay}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Spacing="16" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsAiStep), Mode=OneWay}">
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Uid="OnboardingAiTitle" Style="{StaticResource PageTitleTextStyle}" />
+                            <TextBlock x:Uid="OnboardingAiHint" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <StackPanel Spacing="4">
+                            <toolkit:SettingsCard x:Uid="ProviderKindCard">
+                                <controls:ProviderKindField Row="{x:Bind ViewModel.Provider}" />
+                            </toolkit:SettingsCard>
+                            <toolkit:SettingsCard x:Uid="ModelCard" Description="{x:Bind ViewModel.Provider.ModelDescription, Mode=OneWay, FallbackValue=''}">
+                                <controls:ModelField Row="{x:Bind ViewModel.Provider}" />
+                            </toolkit:SettingsCard>
+                            <toolkit:SettingsCard x:Uid="ApiKeyCard" Visibility="{x:Bind infra:Ui.Show(ViewModel.Provider.NeedsKey), Mode=OneWay}">
+                                <controls:ApiKeyField Row="{x:Bind ViewModel.Provider}" />
+                            </toolkit:SettingsCard>
+                            <toolkit:SettingsCard x:Uid="EndpointCard" Visibility="{x:Bind infra:Ui.Show(ViewModel.Provider.AcceptsEndpoint), Mode=OneWay}">
+                                <controls:EndpointField Row="{x:Bind ViewModel.Provider}" />
+                            </toolkit:SettingsCard>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Button x:Uid="TestConnectionButton" Command="{x:Bind ViewModel.TestConnectionCommand}" />
+                            <ProgressRing IsActive="{x:Bind ViewModel.IsTesting, Mode=OneWay}" Width="20" Height="20" />
+                        </StackPanel>
+                        <TextBlock Text="{x:Bind ViewModel.TestStatus, Mode=OneWay}" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="8" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsDoneStep), Mode=OneWay}">
+                        <TextBlock x:Uid="OnboardingDoneTitle" Style="{StaticResource PageTitleTextStyle}" />
+                        <TextBlock x:Uid="OnboardingDoneHint" TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Grid Grid.Row="1" ColumnSpacing="8" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button x:Uid="OnboardingBack" Command="{x:Bind ViewModel.BackCommand}" Visibility="{x:Bind infra:Ui.Show(ViewModel.CanGoBack), Mode=OneWay}" />
+                <Button x:Uid="OnboardingSkipAi" Grid.Column="2" Command="{x:Bind ViewModel.SkipCommand}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsAiStep), Mode=OneWay}" />
+                <Button x:Uid="OnboardingNext" Grid.Column="3" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.NextCommand}" Visibility="{x:Bind infra:Ui.Hide(ViewModel.IsDoneStep), Mode=OneWay}" />
+                <Button x:Uid="OnboardingFinish" Grid.Column="3" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.FinishCommand}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsDoneStep), Mode=OneWay}" />
+            </Grid>
+        </Grid>
+    </Grid>
+</infra:ResponsivePage>

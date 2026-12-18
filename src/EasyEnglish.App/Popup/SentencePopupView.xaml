@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="EasyEnglish.App.Popup.SentencePopupView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:DefaultBindMode="OneWay"
+    xmlns:controls="using:EasyEnglish.App.Controls"
+    xmlns:infra="using:EasyEnglish.App.Infrastructure"
+    xmlns:popup="using:EasyEnglish.App.Popup"
+    xmlns:vm="using:EasyEnglish.App.ViewModels"
+    xmlns:analysis="using:EasyEnglish.Core.Ai.Analysis">
+
+    <StackPanel Padding="20,16,16,16" Spacing="12">
+        <Grid ColumnSpacing="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button x:Uid="BackButton" Margin="0,0,8,0" Click="OnBackClick" Visibility="{x:Bind infra:Ui.Show(CanGoBack), Mode=OneTime}" />
+            <TextBlock x:Uid="SentenceTitle" Grid.Column="1" Style="{StaticResource PopupTitleTextStyle}" VerticalAlignment="Center" />
+            <Button x:Uid="SpeakSentenceButton" Grid.Column="2" Style="{StaticResource PopupIconButtonStyle}" Command="{x:Bind ViewModel.SpeakSentenceCommand}">
+                <FontIcon Glyph="{StaticResource GlyphSpeak}" Style="{StaticResource IconStyle}" />
+            </Button>
+            <popup:PopupWindowButtons x:Name="WindowButtons" Grid.Column="3" />
+        </Grid>
+
+        <TextBlock Text="{x:Bind ViewModel.Sentence, Mode=OneWay}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" IsTextSelectionEnabled="True" />
+
+        <controls:BusyLine IsActive="{x:Bind ViewModel.IsLookingUp}" Text="{x:Bind infra:Texts.LookingUp, Mode=OneTime}" />
+
+        <StackPanel Spacing="8" Style="{StaticResource PopupSectionStackStyle}">
+            <TextBlock x:Uid="WordsLabel" Style="{StaticResource SectionLabelTextStyle}" />
+            <TextBlock x:Uid="WordsHint" Style="{StaticResource SecondaryCaptionTextStyle}" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Words}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:WordRowViewModel" x:DefaultBindMode="OneTime">
+                        <CheckBox IsChecked="{x:Bind IsSaved, Mode=TwoWay}">
+                            <TextBlock TextWrapping="Wrap">
+                                <Run Text="{x:Bind Text}" FontWeight="SemiBold" />
+                                <Run Text="{x:Bind Meaning}" />
+                                <Run Text="{x:Bind PartOfSpeech}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="{StaticResource CaptionTextBlockFontSize}" />
+                            </TextBlock>
+                        </CheckBox>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{x:Bind ViewModel.WordsSource, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.WordsSource), Mode=OneWay}" />
+        </StackPanel>
+
+        <Button x:Uid="AskAiButton" HorizontalAlignment="Left" Command="{x:Bind ViewModel.AskAiCommand}" Visibility="{x:Bind infra:Ui.Show(ViewModel.CanAskAi), Mode=OneWay}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon Glyph="{StaticResource GlyphAskAi}" Style="{StaticResource SmallIconStyle}" />
+                <TextBlock x:Uid="AskAiSentenceText" />
+            </StackPanel>
+        </Button>
+
+        <controls:BusyLine IsActive="{x:Bind ViewModel.IsAskingAi}" Text="{x:Bind infra:Texts.AskingAi, Mode=OneTime}" />
+
+        <controls:AiNotices Message="{x:Bind ViewModel.ErrorMessage}" RetryCommand="{x:Bind ViewModel.RetryCommand, Mode=OneTime}" LimitWarning="{x:Bind ViewModel.LimitWarning}" />
+
+        <StackPanel Spacing="12" Visibility="{x:Bind infra:Ui.Show(ViewModel.HasAiResult), Mode=OneWay}">
+            <StackPanel Spacing="8" Style="{StaticResource PopupSectionStackStyle}">
+                <Grid>
+                    <TextBlock x:Uid="TranslationLabel" Style="{StaticResource SectionLabelTextStyle}" VerticalAlignment="Center" />
+                    <CheckBox x:Uid="SaveSentenceCheck" HorizontalAlignment="Right" IsChecked="{x:Bind ViewModel.SaveSentence, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Text="{x:Bind ViewModel.Translation, Mode=OneWay}" TextWrapping="Wrap" Style="{StaticResource BodyStrongTextBlockStyle}" IsTextSelectionEnabled="True" />
+            </StackPanel>
+
+            <StackPanel Spacing="8" Style="{StaticResource PopupSectionStackStyle}">
+                <Grid>
+                    <TextBlock x:Uid="StructureLabel" Style="{StaticResource SectionLabelTextStyle}" VerticalAlignment="Center" />
+                    <CheckBox x:Uid="SaveStructureCheck" HorizontalAlignment="Right" IsChecked="{x:Bind ViewModel.SaveStructure, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Text="{x:Bind ViewModel.Pattern, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                <ItemsControl ItemsSource="{x:Bind ViewModel.Segments}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SegmentRow" x:DefaultBindMode="OneTime">
+                            <Grid ColumnSpacing="12" Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter Content="{x:Bind Text}" Style="{x:Bind infra:Ui.RoleChipStyle(Role)}" />
+                                <TextBlock Grid.Column="1" Text="{x:Bind RoleLabel}" Style="{StaticResource SecondaryCaptionTextStyle}" VerticalAlignment="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <StackPanel Spacing="8" Style="{StaticResource PopupSectionStackStyle}">
+                <Grid>
+                    <TextBlock x:Uid="GrammarLabel" Style="{StaticResource SectionLabelTextStyle}" VerticalAlignment="Center" />
+                    <CheckBox x:Uid="SaveGrammarCheck" HorizontalAlignment="Right" IsChecked="{x:Bind ViewModel.SaveGrammar, Mode=TwoWay}" />
+                </Grid>
+                <ItemsControl ItemsSource="{x:Bind ViewModel.Grammar}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="analysis:GrammarPoint" x:DefaultBindMode="OneTime">
+                            <StackPanel Spacing="4" Margin="0,0,0,8">
+                                <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="{x:Bind Explanation}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                <Border Style="{StaticResource QuoteBorderStyle}" Visibility="{x:Bind infra:Ui.ShowText(AlternativeForm)}">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock x:Uid="AlternativeLabel" Style="{StaticResource SectionLabelTextStyle}" />
+                                        <TextBlock Text="{x:Bind AlternativeForm}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <StackPanel Spacing="8" Style="{StaticResource PopupSectionStackStyle}">
+                <Grid>
+                    <TextBlock x:Uid="TensesLabel" Style="{StaticResource SectionLabelTextStyle}" VerticalAlignment="Center" />
+                    <CheckBox x:Uid="SaveTensesCheck" HorizontalAlignment="Right" IsChecked="{x:Bind ViewModel.SaveTenses, Mode=TwoWay}" />
+                </Grid>
+                <ItemsControl ItemsSource="{x:Bind ViewModel.Tenses}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="analysis:TenseUse" x:DefaultBindMode="OneTime">
+                            <Grid ColumnSpacing="12" Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter Content="{x:Bind VerbPhrase}" VerticalAlignment="Top" Style="{StaticResource RoleVerbChipStyle}" />
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Text="{x:Bind TenseName}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{x:Bind Explanation}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <Grid ColumnSpacing="8" Style="{StaticResource PopupSectionGridStyle}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{x:Bind ViewModel.Footnote, Mode=OneWay}" Style="{StaticResource SecondaryCaptionTextStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <Button x:Uid="SimplerButton" Grid.Column="1" Command="{x:Bind ViewModel.SimplerCommand}" />
+                <Button x:Uid="MoreDetailButton" Grid.Column="2" Command="{x:Bind ViewModel.MoreDetailCommand}" />
+            </Grid>
+
+            <TextBlock Text="{x:Bind ViewModel.SaveStatus, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                       Visibility="{x:Bind infra:Ui.ShowText(ViewModel.SaveStatus), Mode=OneWay}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

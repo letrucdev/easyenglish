@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="b1" x1="10%" y1="5%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#7DD3FC" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <linearGradient id="b2" x1="10%" y1="5%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+    <linearGradient id="b3" x1="10%" y1="5%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#1E3A8A" />
+    </linearGradient>
+    <linearGradient id="teal" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="52%" stop-color="#0D9488" />
+      <stop offset="100%" stop-color="#0F766E" />
+    </linearGradient>
+    <linearGradient id="gold" x1="15%" y1="5%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FEF08A" />
+      <stop offset="48%" stop-color="#FBBF24" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+    <clipPath id="plate-sm">
+      <rect x="84" y="14" width="162" height="214" rx="32" />
+    </clipPath>
+  </defs>
+
+  <!-- Simplified High-Contrast 3-Tier Backplate for 16px-24px Optical Clarity -->
+  <g clip-path="url(#plate-sm)">
+    <rect x="84" y="14" width="162" height="72" fill="url(#b1)" />
+    <rect x="84" y="86" width="162" height="71" fill="url(#b2)" />
+    <rect x="84" y="157" width="162" height="71" fill="url(#b3)" />
+  </g>
+  <rect x="84" y="14" width="162" height="214" rx="32" fill="none" stroke="#BAE6FD" stroke-opacity="0.85" stroke-width="6" />
+
+  <!-- Bold Golden Bookmark -->
+  <path d="M 188 6 H 228 V 92 L 208 76 L 188 92 Z" fill="url(#gold)" />
+
+  <!-- Direct2D-native Vector Shadow (renders in WinUI 3 SvgImageSource without <filter>) -->
+  <path d="M 44 54 H 156 A 32 32 0 0 1 188 86 V 178 A 32 32 0 0 1 156 210 H 70 L 30 238 C 22 242 14 235 18 226 L 24.8 203.6 A 32 32 0 0 1 12 178 V 86 A 32 32 0 0 1 44 54 Z"
+        fill="#040B1E" fill-opacity="0.34" transform="translate(4, 6)" />
+
+  <!-- Enlarged Speech Badge -->
+  <path d="M 44 54 H 156 A 32 32 0 0 1 188 86 V 178 A 32 32 0 0 1 156 210 H 70 L 30 238 C 22 242 14 235 18 226 L 24.8 203.6 A 32 32 0 0 1 12 178 V 86 A 32 32 0 0 1 44 54 Z"
+        fill="url(#teal)" stroke="#CCFBF1" stroke-width="6" />
+
+  <!-- Giant Razor-Sharp Centered 'A' -->
+  <path d="M 58 174 L 100 82 L 142 174" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+  <line x1="70" y1="150" x2="130" y2="150" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" />
+</svg>

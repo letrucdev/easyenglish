@@ -59,6 +59,7 @@ Names and small functions carry the meaning. A function whose name and signature
 - History lives in git; what the code does lives in the code.
 - Doc comments on a public API appear only where the project's conventions or a published library require them, and
   state the contract.
+- Comments, commit messages, documents and every record are written without emoji unless the user asks for them.
 
 ## Named values (no magic numbers or magic strings)
 
