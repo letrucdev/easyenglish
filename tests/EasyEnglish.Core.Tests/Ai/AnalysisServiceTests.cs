@@ -218,13 +218,13 @@ public sealed class AnalysisServiceTests : IDisposable
     [TestMethod]
     public async Task AnalyzeSentenceAsync_ValidJson_ParsesEnumRolesAndNestedLists()
     {
-        const string json = """
+        const string Json = """
             {"translation":"Nếu tôi biết.","words":[{"text":"If","lemma":"if","meaning":"nếu","partOfSpeech":"liên từ"}],
              "structure":{"pattern":"If + S + had + V3","segments":[{"text":"If","role":"Conjunction"},{"text":"I","role":"Subject"}]},
              "grammar":[{"name":"Câu điều kiện loại 3","explanation":"giả định","alternativeForm":"Had I known"}],
              "tenses":[{"verbPhrase":"had known","tenseName":"Quá khứ hoàn thành (Past Perfect)","explanation":"had + V3"}]}
             """;
-        factory.Clients[AiProvider.Anthropic] = FakeChatClient.Returning(json);
+        factory.Clients[AiProvider.Anthropic] = FakeChatClient.Returning(Json);
 
         AnalysisResult<SentenceAnalysis> result = await service.AnalyzeSentenceAsync("If I had known.", Normal);
 

@@ -3,6 +3,8 @@ root = true
 # All files
 [*]
 indent_style = space
+charset = utf-8
+end_of_line = crlf
 
 # Xml files
 [*.xml]
@@ -201,6 +203,9 @@ csharp_preserve_single_line_statements = true
 
 # Naming rules
 
+# D103: naming rule severities apply only in editors; this makes the build report every break as a warning.
+dotnet_diagnostic.IDE1006.severity = warning
+
 dotnet_naming_rule.types_and_namespaces_should_be_pascalcase.severity = suggestion
 dotnet_naming_rule.types_and_namespaces_should_be_pascalcase.symbols = types_and_namespaces
 dotnet_naming_rule.types_and_namespaces_should_be_pascalcase.style = pascalcase
@@ -229,9 +234,10 @@ dotnet_naming_rule.local_variables_should_be_camelcase.severity = suggestion
 dotnet_naming_rule.local_variables_should_be_camelcase.symbols = local_variables
 dotnet_naming_rule.local_variables_should_be_camelcase.style = camelcase
 
-dotnet_naming_rule.local_constants_should_be_camelcase.severity = suggestion
-dotnet_naming_rule.local_constants_should_be_camelcase.symbols = local_constants
-dotnet_naming_rule.local_constants_should_be_camelcase.style = camelcase
+# D103: local constants are PascalCase, like the other named values.
+dotnet_naming_rule.local_constants_should_be_pascalcase.severity = suggestion
+dotnet_naming_rule.local_constants_should_be_pascalcase.symbols = local_constants
+dotnet_naming_rule.local_constants_should_be_pascalcase.style = pascalcase
 
 dotnet_naming_rule.parameters_should_be_camelcase.severity = suggestion
 dotnet_naming_rule.parameters_should_be_camelcase.symbols = parameters

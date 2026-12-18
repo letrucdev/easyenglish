@@ -2,9 +2,6 @@
   "profiles": {
     "EasyEnglish.App (Package)": {
       "commandName": "MsixPackage"
-    },
-    "EasyEnglish.App (Unpackaged)": {
-      "commandName": "Project"
     }
   }
 }

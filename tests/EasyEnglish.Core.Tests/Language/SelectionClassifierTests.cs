@@ -43,9 +43,9 @@ public sealed class SelectionClassifierTests
     [TestMethod]
     public void Classify_SeveralSentences_ReturnsParagraphWithEachSentence()
     {
-        const string text = "Thanks for the notes. If I had known, I would have prepared earlier. Next time, could you add me?";
+        const string Text = "Thanks for the notes. If I had known, I would have prepared earlier. Next time, could you add me?";
 
-        ClassifiedSelection result = SelectionClassifier.Classify(text);
+        ClassifiedSelection result = SelectionClassifier.Classify(Text);
 
         Assert.AreEqual(SelectionKind.Paragraph, result.Kind);
         CollectionAssert.AreEqual(ThreeSentences, result.Sentences.ToArray());
