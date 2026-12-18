@@ -30,6 +30,17 @@
 
             <ScrollViewer>
                 <StackPanel Spacing="24">
+                    <StackPanel Spacing="24" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsWelcomeStep), Mode=OneWay}">
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Uid="OnboardingWelcomeTitle" Style="{StaticResource PageTitleTextStyle}" />
+                            <TextBlock x:Uid="OnboardingWelcomeHint" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <StackPanel Spacing="12">
+                            <TextBlock x:Uid="OnboardingTermsTitle" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+                            <controls:TermsAgreement IsAccepted="{x:Bind ViewModel.AgreesToTerms, Mode=TwoWay}" />
+                        </StackPanel>
+                    </StackPanel>
+
                     <StackPanel Spacing="24" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsLevelStep), Mode=OneWay}">
                         <StackPanel Spacing="8">
                             <TextBlock x:Uid="OnboardingLevelTitle" Style="{StaticResource PageTitleTextStyle}" />
@@ -87,8 +98,9 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <Button x:Uid="OnboardingBack" Command="{x:Bind ViewModel.BackCommand}" Visibility="{x:Bind infra:Ui.Show(ViewModel.CanGoBack), Mode=OneWay}" />
+                <Button x:Uid="OnboardingExit" AutomationProperties.AutomationId="OnboardingExit" Command="{x:Bind ViewModel.ExitCommand}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsWelcomeStep), Mode=OneWay}" />
                 <Button x:Uid="OnboardingSkipAi" Grid.Column="2" Command="{x:Bind ViewModel.SkipCommand}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsAiStep), Mode=OneWay}" />
-                <Button x:Uid="OnboardingNext" Grid.Column="3" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.NextCommand}" Visibility="{x:Bind infra:Ui.Hide(ViewModel.IsDoneStep), Mode=OneWay}" />
+                <Button x:Uid="OnboardingNext" AutomationProperties.AutomationId="OnboardingNext" Grid.Column="3" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.NextCommand}" Visibility="{x:Bind infra:Ui.Hide(ViewModel.IsDoneStep), Mode=OneWay}" />
                 <Button x:Uid="OnboardingFinish" Grid.Column="3" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.FinishCommand}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsDoneStep), Mode=OneWay}" />
             </Grid>
         </Grid>

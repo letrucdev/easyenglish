@@ -160,6 +160,10 @@
   <data name="TrayExit"><value>Thoát</value></data>
 
   <!-- Onboarding -->
+  <data name="OnboardingWelcomeTitle.Text"><value>Chào mừng bạn đến với EasyEnglish</value></data>
+  <data name="OnboardingWelcomeHint.Text"><value>Bôi đen tiếng Anh trong bất kỳ ứng dụng nào để tra nghĩa, lưu vào sổ tay và ôn lại đúng lúc sắp quên. Trước khi bắt đầu, hãy đọc và đồng ý với Điều khoản sử dụng.</value></data>
+  <data name="OnboardingTermsTitle.Text"><value>Điều khoản sử dụng</value></data>
+  <data name="OnboardingExit.Content"><value>Thoát ứng dụng</value></data>
   <data name="OnboardingLevelTitle.Text"><value>Trình độ tiếng Anh hiện tại của bạn</value></data>
   <data name="OnboardingLevelHint.Text"><value>Phần giải thích nghĩa và ngữ pháp sẽ được viết vừa với trình độ này. Bạn có thể đổi lại bất cứ lúc nào trong Cài đặt.</value></data>
   <data name="OnboardingGoalsTitle.Text"><value>Bạn học tiếng Anh để làm gì? (chọn nhiều)</value></data>
@@ -302,6 +306,7 @@
   <data name="RunningAppsTitle"><value>Chọn ứng dụng đang chạy</value></data>
   <data name="AddSelectedAppsButton"><value>Thêm</value></data>
   <data name="CancelButtonText"><value>Hủy</value></data>
+  <data name="ExitAppButton"><value>Thoát ứng dụng</value></data>
   <data name="PickExeCommit"><value>Thêm</value></data>
   <data name="AppSearchBox.PlaceholderText"><value>Tìm theo tên ứng dụng hoặc file .exe</value></data>
   <data name="AppSearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tìm ứng dụng</value></data>
@@ -408,6 +413,23 @@
   <data name="InstructionMeaningGrammar"><value>Nhớ lại điểm ngữ pháp này dùng khi nào.</value></data>
   <data name="InstructionCloze"><value>Gõ phần còn thiếu trong câu:</value></data>
   <data name="InstructionTypeWord"><value>Gõ từ hoặc cụm từ tiếng Anh có nghĩa:</value></data>
+  <data name="QuestionDictation"><value>Nghe và viết</value></data>
+  <data name="QuestionSpeak"><value>Đọc to</value></data>
+  <data name="InstructionDictation"><value>Nghe rồi gõ lại đúng điều bạn nghe được.</value></data>
+  <data name="InstructionSpeak"><value>Bấm micro rồi đọc to phần dưới đây. Không tiện nói lúc này thì cứ hiện đáp án.</value></data>
+  <data name="ReplayButtonText.Text"><value>Nghe lại</value></data>
+  <data name="SlowReplayButtonText.Text"><value>Nghe chậm</value></data>
+  <data name="ListenButtonText.Text"><value>Bấm để nói</value></data>
+  <data name="ListeningText"><value>Đang nghe…</value></data>
+  <data name="HeardText"><value>Windows nghe được: {0}</value></data>
+  <data name="HeardTextUnsure"><value>Windows nghe được (chưa chắc): {0}</value></data>
+  <data name="ListenNotRecognized"><value>Windows chưa nghe ra câu này. Thử đọc lại chậm và rõ hơn.</value></data>
+  <data name="ListenMicrophoneDenied"><value>EasyEnglish chưa được phép dùng micro.</value></data>
+  <data name="ListenNoMicrophone"><value>Không tìm thấy micro. Cắm micro hoặc tai nghe có micro rồi thử lại.</value></data>
+  <data name="ListenNotInstalled"><value>Máy chưa có nhận dạng giọng nói tiếng Anh (Mỹ). Thêm trong Cài đặt › Thời gian &amp; ngôn ngữ › Ngôn ngữ &amp; vùng, rồi khởi động lại Windows.</value></data>
+  <data name="ListenFailed"><value>Không nhận dạng được giọng nói lúc này. Thử lại sau.</value></data>
+  <data name="OpenMicrophoneSettingsButton.Content"><value>Mở cài đặt micro</value></data>
+  <data name="ReviewShortcutSpoken"><value>Phím tắt: M để nói; Space hoặc Enter để hiện đáp án; 1 Quên, 2 Khó, 3 Được, 4 Dễ.</value></data>
   <data name="AnswerBox.PlaceholderText"><value>Gõ câu trả lời rồi nhấn Enter</value></data>
   <data name="AnswerBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Câu trả lời</value></data>
   <data name="ShowAnswerText"><value>Hiện đáp án</value></data>
@@ -436,6 +458,14 @@
   <data name="RetentionSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tỉ lệ nhớ mong muốn</value></data>
   <data name="NewPerDayCard.Header"><value>Mục mới mỗi ngày</value></data>
   <data name="NewPerDayCard.Description"><value>Số mục chưa ôn lần nào được đưa vào mỗi ngày. Mục đến hạn thì luôn được ôn hết.</value></data>
+  <data name="ListeningQuestionsCard.Header"><value>Câu hỏi nghe và viết</value></data>
+  <data name="ListeningQuestionsDescription"><value>Nghe từ hoặc câu bằng giọng đọc của Windows rồi gõ lại.</value></data>
+  <data name="ListeningNoVoice"><value>Máy chưa có giọng đọc tiếng Anh cho giọng đã chọn, nên chưa hỏi loại câu này. Thêm giọng trong Cài đặt › Thời gian &amp; ngôn ngữ › Giọng nói.</value></data>
+  <data name="SpeakingQuestionsCard.Header"><value>Câu hỏi đọc to</value></data>
+  <data name="SpeakingQuestionsCard.Description"><value>Đọc to từ hoặc câu; nhận dạng giọng nói của Windows cho biết nó nghe được gì. Cần micro, chạy ngay trên máy, không cần mạng.</value></data>
+  <data name="SpeechRecognitionMissingInfo.Title"><value>Chưa có nhận dạng giọng nói tiếng Anh</value></data>
+  <data name="SpeechRecognitionMissingInfo.Message"><value>Thêm ngôn ngữ English (United States) cùng tính năng Nhận dạng giọng nói, rồi khởi động lại Windows. Đến lúc đó chưa hỏi câu đọc to.</value></data>
+  <data name="OpenLanguageSettingsButton.Content"><value>Mở cài đặt ngôn ngữ</value></data>
   <data name="NewPerDayBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Mục mới mỗi ngày</value></data>
   <data name="GroupData.Text"><value>Dữ liệu</value></data>
   <data name="ExportCard.Header"><value>Xuất sổ tay</value></data>
@@ -526,6 +556,16 @@
   <data name="TermsCard.Description"><value>Ứng dụng được cung cấp nguyên trạng. Nội dung do AI tạo có thể sai; bạn tự chịu chi phí và điều khoản của dịch vụ AI mình dùng.</value></data>
   <data name="TermsLink.Content"><value>Xem điều khoản</value></data>
   <data name="TermsLink.NavigateUri"><value>https://github.com/letrucdev/easyenglish/blob/main/TERMS.md</value></data>
+  <data name="TermsSummaryWarranty.Text"><value>EasyEnglish miễn phí, mã nguồn mở và được cung cấp nguyên trạng, không kèm bảo đảm nào.</value></data>
+  <data name="TermsSummaryAccuracy.Text"><value>Nghĩa trong từ điển offline và nội dung do AI tạo có thể sai. Đừng dựa vào chúng cho văn bản pháp lý, y tế hay tài chính.</value></data>
+  <data name="TermsSummaryProviders.Text"><value>Khi bạn bấm nút AI, văn bản được gửi tới dịch vụ AI bạn tự chọn. Bạn chịu chi phí và tuân theo điều khoản của dịch vụ đó; chi phí hiển thị trong ứng dụng chỉ là ước tính.</value></data>
+  <data name="TermsSummaryData.Text"><value>Sổ tay, cài đặt và khóa API chỉ lưu trên máy này. EasyEnglish không thu thập dữ liệu sử dụng.</value></data>
+  <data name="TermsFullLink.Content"><value>Đọc toàn văn Điều khoản sử dụng</value></data>
+  <data name="TermsFullLink.NavigateUri"><value>https://github.com/letrucdev/easyenglish/blob/main/TERMS.md</value></data>
+  <data name="TermsAcceptBox.Content"><value>Tôi đã đọc và đồng ý với Điều khoản sử dụng</value></data>
+  <data name="TermsDialogTitle"><value>Điều khoản sử dụng</value></data>
+  <data name="TermsDialogMessage"><value>Để tiếp tục dùng EasyEnglish, hãy đọc và đồng ý với Điều khoản sử dụng.</value></data>
+  <data name="TermsAgreeButton"><value>Đồng ý và tiếp tục</value></data>
   <data name="LicenceCard.Header"><value>Giấy phép</value></data>
   <data name="LicenceCard.Description"><value>Mã nguồn mở theo giấy phép MIT. Từ điển offline theo giấy phép CC BY-SA 4.0.</value></data>
   <data name="LicenceLink.Content"><value>Xem giấy phép</value></data>

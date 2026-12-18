@@ -76,10 +76,43 @@
 
                             <TextBlock Text="{x:Bind ViewModel.Instruction}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Text="{x:Bind ViewModel.Prompt}" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsLargePrompt)}" />
-                            <TextBlock Text="{x:Bind ViewModel.Prompt}" Style="{StaticResource BodyLargeTextBlockStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" Visibility="{x:Bind infra:Ui.Hide(ViewModel.IsLargePrompt)}" />
+                            <TextBlock Text="{x:Bind ViewModel.Prompt}" Style="{StaticResource BodyLargeTextBlockStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsSmallPrompt)}" />
                             <Border Style="{StaticResource QuoteBorderStyle}" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.QuestionSentence)}">
                                 <TextBlock Text="{x:Bind ViewModel.QuestionSentence}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                             </Border>
+
+                            <!-- D115: a dictation is heard, not read; it plays once by itself and again on request. -->
+                            <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsDictation)}">
+                                <Button AutomationProperties.AutomationId="ReplayButton" Command="{x:Bind ViewModel.SpeakCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="{StaticResource GlyphSpeak}" Style="{StaticResource SmallIconStyle}" />
+                                        <TextBlock x:Uid="ReplayButtonText" />
+                                    </StackPanel>
+                                </Button>
+                                <Button AutomationProperties.AutomationId="SlowReplayButton" Command="{x:Bind ViewModel.SpeakSlowlyCommand}">
+                                    <TextBlock x:Uid="SlowReplayButtonText" />
+                                </Button>
+                            </StackPanel>
+
+                            <!-- D115: say it aloud; Windows speech recognition tells what it heard. -->
+                            <StackPanel Spacing="8" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsSpeaking)}">
+                                <StackPanel Orientation="Horizontal" Spacing="12" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsAsking)}">
+                                    <Button x:Name="ListenButton" AutomationProperties.AutomationId="ListenButton" Command="{x:Bind ViewModel.ListenCommand}">
+                                        <Button.KeyboardAccelerators>
+                                            <KeyboardAccelerator Key="M" />
+                                        </Button.KeyboardAccelerators>
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <FontIcon Glyph="{StaticResource GlyphMicrophone}" Style="{StaticResource SmallIconStyle}" />
+                                            <TextBlock x:Uid="ListenButtonText" />
+                                        </StackPanel>
+                                    </Button>
+                                    <ProgressRing IsActive="{x:Bind ViewModel.IsListening}" Width="20" Height="20" />
+                                </StackPanel>
+                                <TextBlock Text="{x:Bind ViewModel.HeardText}" TextWrapping="Wrap" IsTextSelectionEnabled="True"
+                                           Visibility="{x:Bind infra:Ui.ShowText(ViewModel.HeardText)}" AutomationProperties.LiveSetting="Polite" />
+                                <Button x:Uid="OpenMicrophoneSettingsButton" Command="{x:Bind ViewModel.OpenMicrophoneSettingsCommand}"
+                                        Visibility="{x:Bind infra:Ui.Show(ViewModel.NeedsMicrophoneSettings)}" />
+                            </StackPanel>
 
                             <TextBox x:Name="AnswerBox" x:Uid="AnswerBox" Text="{x:Bind ViewModel.TypedAnswer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      IsSpellCheckEnabled="False" IsReadOnly="{x:Bind ViewModel.IsRevealed}" KeyDown="OnAnswerKeyDown"

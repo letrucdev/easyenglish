@@ -64,6 +64,7 @@
 
             <!-- Segoe Fluent Icons used in more than one place (D5). -->
             <x:String x:Key="GlyphSpeak">&#xE767;</x:String>
+            <x:String x:Key="GlyphMicrophone">&#xE720;</x:String>
             <x:String x:Key="GlyphDelete">&#xE74D;</x:String>
             <x:String x:Key="GlyphAdd">&#xE710;</x:String>
             <x:String x:Key="GlyphAskAi">&#xE945;</x:String>

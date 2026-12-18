@@ -46,6 +46,9 @@ public sealed class AppSettings
 
     public bool OnboardingCompleted { get; set; }
 
+    // The terms of use the user agreed to (D113); see TermsOfUse.
+    public DateOnly? AcceptedTermsVersion { get; set; }
+
     public TriggerMode Trigger { get; set; } = TriggerMode.ButtonFirst;
 
     public bool AutoPronounce { get; set; }
@@ -75,6 +78,11 @@ public sealed class AppSettings
     public double DesiredRetention { get; set; } = ReviewOptions.Default.DesiredRetention;
 
     public int NewItemsPerDay { get; set; } = ReviewOptions.Default.NewItemsPerDay;
+
+    // D115: listen-and-type and say-it-aloud questions, asked only when a voice or speech recognition is installed.
+    public bool ListeningQuestions { get; set; } = true;
+
+    public bool SpeakingQuestions { get; set; } = true;
 
     // Reminders (D62, D63, D67): local times on the ticked weekdays, and the Sunday report.
     public bool RemindersEnabled { get; set; } = ReminderPlan.Default.Enabled;

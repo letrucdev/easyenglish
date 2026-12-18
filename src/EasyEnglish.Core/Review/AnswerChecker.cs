@@ -1,6 +1,9 @@
+using System.Text;
+
 using DiffPlex;
 using DiffPlex.Model;
 
+using EasyEnglish.Core.Language;
 using EasyEnglish.Core.Notebook;
 
 namespace EasyEnglish.Core.Review;
@@ -27,14 +30,16 @@ public static class AnswerChecker
     private const int LettersPerAllowedEdit = 5;
     private const int MinAllowedEdits = 1;
 
+    private const char Apostrophe = '\'';
+
     private static readonly char[] EndPunctuation = ['.', ',', '!', '?', ';', ':'];
 
-    public static AnswerCheck Check(string expected, string typed)
+    public static AnswerCheck Check(string expected, string typed, bool ignorePunctuation = false)
     {
         ArgumentNullException.ThrowIfNull(expected);
         ArgumentNullException.ThrowIfNull(typed);
-        string want = Normalize(expected);
-        string got = Normalize(typed);
+        string want = ignorePunctuation ? WordsOnly(expected) : Normalize(expected);
+        string got = ignorePunctuation ? WordsOnly(typed) : Normalize(typed);
         if (want == got)
         {
             return new AnswerCheck(true, true, want.Length == 0 ? [] : [new DiffSegment(want, DiffKind.Same)]);
@@ -48,6 +53,23 @@ public static class AnswerChecker
 
     // Case, repeated spaces, curly quotes and end punctuation do not make an answer wrong.
     public static string Normalize(string text) => TermNormalizer.Normalize(text).TrimEnd(EndPunctuation).TrimEnd();
+
+    // What can be heard: punctuation becomes a space, so "well-known" and "well known" match, except the apostrophe
+    // inside a word ("don't"), which is spoken.
+    public static string WordsOnly(string text)
+    {
+        string normalized = TermNormalizer.Normalize(text);
+        StringBuilder words = new(normalized.Length);
+        for (int i = 0; i < normalized.Length; i++)
+        {
+            char c = normalized[i];
+            bool spokenApostrophe = c == Apostrophe && i > 0 && i < normalized.Length - 1
+                && char.IsLetter(normalized[i - 1]) && char.IsLetter(normalized[i + 1]);
+            words.Append(char.IsPunctuation(c) && !spokenApostrophe ? ' ' : c);
+        }
+
+        return TextRules.CollapseWhitespace(words.ToString());
+    }
 
     // Letter-by-letter difference from DiffPlex (D78): https://github.com/mmanela/diffplex
     private static List<DiffSegment> Diff(string expected, string typed)

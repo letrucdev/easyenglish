@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 
 using EasyEnglish.App.Infrastructure;
 using EasyEnglish.App.Settings;
+using EasyEnglish.App.Speech;
 using EasyEnglish.Core.Ai;
 using EasyEnglish.Core.Capture;
 using EasyEnglish.Core.Dictionary;
@@ -12,6 +13,7 @@ using EasyEnglish.Core.Notebook;
 using EasyEnglish.Core.Review;
 
 using Windows.ApplicationModel;
+using Windows.System;
 
 namespace EasyEnglish.App.ViewModels;
 
@@ -61,6 +63,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         ReviewOptions review = new(current.DesiredRetention, current.NewItemsPerDay);
         RetentionPercent = Math.Round(review.DesiredRetention * PercentPerShare);
         NewItemsPerDay = review.NewItemsPerDay;
+        ListeningQuestions = current.ListeningQuestions;
+        SpeakingQuestions = current.SpeakingQuestions;
         MonthlyLimitUsd = current.MonthlyLimitMicroUsd is long limit ? (double)Pricing.ToUsd(limit) : double.NaN;
         foreach (ProviderSetting provider in current.Providers)
         {
@@ -182,6 +186,22 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial double NewItemsPerDay { get; set; }
+
+    [ObservableProperty]
+    public partial bool ListeningQuestions { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowSpeechRecognitionMissing))]
+    public partial bool SpeakingQuestions { get; set; }
+
+    // D115: the cards say when Windows lacks what a question needs, so a switched-on type that never appears is explained.
+    public string ListeningDescription => SpeechService.HasVoice(settings.Current.DefaultAccent) ? Texts.ListeningQuestionsDescription : Texts.ListeningNoVoice;
+
+    public bool ShowSpeechRecognitionMissing => SpeakingQuestions && !PronunciationListener.IsInstalled;
+
+    // English (United States) and its speech recognition feature are added under Time & language > Language & region.
+    [RelayCommand]
+    private static async Task OpenLanguageSettingsAsync() => await Launcher.LaunchUriAsync(SystemSettings.Language);
 
     [ObservableProperty]
     public partial string TransferStatus { get; set; } = string.Empty;
@@ -365,7 +385,15 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnBasicsChanged(bool value) => SaveGoals();
 
-    partial void OnAccentIndexChanged(int value) => Save(s => s.DefaultAccent = Choices.ValueAt(Accents, value, s.DefaultAccent));
+    partial void OnAccentIndexChanged(int value)
+    {
+        Save(s => s.DefaultAccent = Choices.ValueAt(Accents, value, s.DefaultAccent));
+        OnPropertyChanged(nameof(ListeningDescription));
+    }
+
+    partial void OnListeningQuestionsChanged(bool value) => Save(s => s.ListeningQuestions = value);
+
+    partial void OnSpeakingQuestionsChanged(bool value) => Save(s => s.SpeakingQuestions = value);
 
     partial void OnThemeIndexChanged(int value) => Save(s => s.Theme = Choices.ValueAt(Themes, value, s.Theme));
 

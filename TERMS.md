@@ -2,8 +2,9 @@
 
 Có hiệu lực từ ngày 18/12/2026.
 
-EasyEnglish là ứng dụng mã nguồn mở, miễn phí, giúp học tiếng Anh trên Windows. Khi cài đặt hoặc sử dụng EasyEnglish,
-bạn đồng ý với các điều khoản dưới đây. Nếu không đồng ý, xin đừng sử dụng ứng dụng.
+EasyEnglish là ứng dụng mã nguồn mở, miễn phí, giúp học tiếng Anh trên Windows. Lần đầu mở, ứng dụng hỏi bạn có đồng ý
+với các điều khoản dưới đây không; chỉ khi bạn đồng ý, ứng dụng mới bắt đầu hoạt động. Nếu không đồng ý, xin đừng sử dụng
+ứng dụng.
 
 ## 1. Giấy phép
 
@@ -62,8 +63,8 @@ AI, hay hậu quả của một bản dịch sai.
 ## 8. Thay đổi điều khoản
 
 Điều khoản có thể được cập nhật cùng các phiên bản mới; ngày hiệu lực ở đầu trang sẽ thay đổi theo. Lịch sử thay đổi
-xem trong lịch sử commit của file này. Tiếp tục sử dụng ứng dụng sau khi điều khoản thay đổi nghĩa là bạn đồng ý với
-bản mới.
+xem trong lịch sử commit của file này. Khi điều khoản thay đổi, ứng dụng sẽ hỏi bạn đồng ý với bản mới trước khi tiếp
+tục hoạt động; nếu không đồng ý, bạn có thể thoát và ngừng sử dụng ứng dụng.
 
 ## 9. Liên hệ
 

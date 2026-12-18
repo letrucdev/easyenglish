@@ -56,4 +56,24 @@ public sealed class AnswerCheckerTests
         Assert.IsFalse(check.IsClose);
         Assert.AreEqual(new DiffSegment("take off", DiffKind.Missing), Assert.ContainsSingle(check.Segments));
     }
+
+    [TestMethod]
+    [DataRow("Well, I don't think so!", "well i don't think so")]
+    [DataRow("a well-known \"rule\"", "a well known rule")]
+    [DataRow("It's late.", "it’s late")]
+    public void Check_IgnoringPunctuation_TreatsWhatCannotBeHeardAsTheSame(string expected, string typed) =>
+        Assert.IsTrue(AnswerChecker.Check(expected, typed, ignorePunctuation: true).IsExact);
+
+    [TestMethod]
+    public void Check_IgnoringPunctuation_StillMarksAMissingWord()
+    {
+        AnswerCheck check = AnswerChecker.Check("I don't know.", "i know", ignorePunctuation: true);
+
+        Assert.IsFalse(check.IsExact);
+        Assert.IsTrue(check.Segments.Any(s => s.Kind == DiffKind.Missing && s.Text.Contains("don't", StringComparison.Ordinal)));
+    }
+
+    [TestMethod]
+    public void WordsOnly_QuotesAroundAWord_AreNotKeptAsApostrophes() =>
+        Assert.AreEqual("say yes now", AnswerChecker.WordsOnly("Say 'yes' now."));
 }

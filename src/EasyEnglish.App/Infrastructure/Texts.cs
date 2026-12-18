@@ -166,6 +166,11 @@ public static partial class Texts
         return Get(check.IsExact ? "VerdictExact" : check.IsClose ? "VerdictClose" : "VerdictWrong");
     }
 
+    // What Windows heard when the learner spoke, and whether it was sure (D115).
+    public static string Heard(string text, bool confident) => Format(confident ? "HeardText" : "HeardTextUnsure", text);
+
+    public static string ListenProblem(Speech.ListenStatus status) => Get($"Listen{status}");
+
     // Two parts of one line, such as "Exact · take off: cất cánh".
     public static string Pair(string first, string second) => Format("Pair", first, second);
 
@@ -261,6 +266,8 @@ public static partial class Texts
     {
         Core.Review.QuestionType.Cloze => Get("InstructionCloze"),
         Core.Review.QuestionType.TypeWord => Get("InstructionTypeWord"),
+        Core.Review.QuestionType.Dictation => Get("InstructionDictation"),
+        Core.Review.QuestionType.Speak => Get("InstructionSpeak"),
         _ => kind switch
         {
             ItemKind.Word or ItemKind.Phrase => Get("InstructionMeaningWord"),

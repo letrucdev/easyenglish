@@ -40,6 +40,11 @@ public sealed partial class PopupWindow : Window
         Activated += OnActivated;
         AppWindow.Closing += (sender, args) =>
         {
+            if (App.IsExiting)
+            {
+                return;
+            }
+
             args.Cancel = true;
             ClosePopup();
         };

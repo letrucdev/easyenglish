@@ -70,5 +70,7 @@
 
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />
+    <!-- "Say it aloud" questions (D115): Windows speech recognition listens through the microphone. -->
+    <DeviceCapability Name="microphone" />
   </Capabilities>
 </Package>
