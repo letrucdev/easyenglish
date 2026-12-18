@@ -67,6 +67,12 @@ public partial class App : Application
 
     private static void Shutdown()
     {
+        // Two "Thoát" presses, or closing the window during the terms dialog, can queue it twice.
+        if (IsExiting)
+        {
+            return;
+        }
+
         // Lets the windows close instead of hiding themselves (see MainWindow and PopupWindow).
         IsExiting = true;
         if (servicesStarted)
@@ -144,8 +150,20 @@ public partial class App : Application
         servicesStarted = true;
         Services.GetRequiredService<TrayIconHost>().Create();
         await Services.GetRequiredService<DueCount>().RefreshAsync();
+        if (IsExiting)
+        {
+            return;
+        }
+
         Services.GetRequiredService<PopupCoordinator>().Start();
-        await Services.GetRequiredService<SelectionCaptureService>().StartAsync(dispatcher);
+        SelectionCaptureService capture = Services.GetRequiredService<SelectionCaptureService>();
+        await capture.StartAsync(dispatcher);
+        if (IsExiting)
+        {
+            // "Thoát" was pressed while capture was starting: Shutdown disposed it before the hook existed.
+            capture.Dispose();
+            return;
+        }
 
         ReviewNotifications notifications = Services.GetRequiredService<ReviewNotifications>();
         NotificationActivation.Connect(click => dispatcher.TryEnqueue(() => notifications.HandleAsync(click).Forget()));
