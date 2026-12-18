@@ -17,6 +17,9 @@ public static class AiProviderTraits
 
     public static bool IsBilledPerToken(this AiProvider provider) => !provider.IsSelfHosted();
 
+    // D93: no price table ships for these vendors' models, so the user enters what they pay.
+    public static bool TakesUserPrices(this AiProvider provider) => provider is AiProvider.OpenAiCompatible or AiProvider.Gemini;
+
     public static bool TypesModel(this AiProvider provider) => provider.IsSelfHosted();
 
     public static bool AcceptsEndpoint(this AiProvider provider) => provider is AiProvider.OpenAiCompatible or AiProvider.Ollama;

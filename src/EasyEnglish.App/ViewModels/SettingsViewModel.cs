@@ -61,10 +61,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         ReviewOptions review = new(current.DesiredRetention, current.NewItemsPerDay);
         RetentionPercent = Math.Round(review.DesiredRetention * PercentPerShare);
         NewItemsPerDay = review.NewItemsPerDay;
-        MonthlyLimitUsd = current.MonthlyLimitMicroUsd is long limit ? limit / (double)Pricing.MicroUsdPerUsd : double.NaN;
+        MonthlyLimitUsd = current.MonthlyLimitMicroUsd is long limit ? (double)Pricing.ToUsd(limit) : double.NaN;
         foreach (ProviderSetting provider in current.Providers)
         {
-            ProviderRowViewModel row = new(provider, catalog, keys);
+            ProviderRowViewModel row = new(provider, catalog, keys, settings);
             row.IsExpanded = row.NeedsKey && !row.HasStoredKey;
             Track(row);
             Providers.Add(row);
@@ -140,6 +140,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string SpendText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string LimitWarning { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string CacheStatus { get; set; } = string.Empty;
@@ -247,13 +250,14 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
 
         SpendText = settings.Current.MonthlyLimitMicroUsd is long limit ? Texts.SpendWithLimit(spent, limit) : Texts.SpendValue(spent);
+        LimitWarning = spent.IsNearLimit(settings.Current.MonthlyLimitMicroUsd) ? Texts.NearLimitWarning : string.Empty;
         ShowStartupState((await StartupTask.GetAsync(StartupTaskId)).State);
     }
 
     [RelayCommand]
     private void AddProvider()
     {
-        ProviderRowViewModel row = ProviderRowViewModel.CreateDefault(catalog, keys);
+        ProviderRowViewModel row = ProviderRowViewModel.CreateDefault(catalog, keys, settings);
         row.IsExpanded = true;
         Track(row);
         Providers.Add(row);
@@ -372,7 +376,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     partial void OnMonthlyLimitUsdChanged(double value) =>
-        Save(s => s.MonthlyLimitMicroUsd = double.IsNaN(value) || value < 0 ? null : (long)Math.Round(value * Pricing.MicroUsdPerUsd));
+        Save(s => s.MonthlyLimitMicroUsd = double.IsNaN(value) || value < 0 ? null : Pricing.ToMicroUsd((decimal)value));
 
     partial void OnStartWithWindowsChanged(bool value)
     {

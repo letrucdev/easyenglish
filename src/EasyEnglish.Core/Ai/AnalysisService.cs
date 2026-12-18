@@ -27,9 +27,15 @@ public enum AnalysisStatus
 public sealed record AnalysisOptions(ExplanationDepth Depth, bool PrivateSource);
 
 // IncludesUnknownPrices: some paid calls this month used a model with no known price, so they count as 0 (D72).
-public sealed record MonthlySpend(long MicroUsd, bool IncludesUnknownPrices);
+public sealed record MonthlySpend(long MicroUsd, bool IncludesUnknownPrices)
+{
+    // D16, D92: a warning from this share of the limit, before AI pauses at the limit itself.
+    public bool IsNearLimit(long? limitMicroUsd) =>
+        limitMicroUsd is long limit && MicroUsd >= limit * Pricing.LimitWarningShare && MicroUsd < limit;
+}
 
-public sealed record AnalysisResult<T>(AnalysisStatus Status, T? Value, ProviderConfig? Provider, bool FromCache)
+// NearMonthlyLimit: this answer brought the month's spending close to the limit (D92).
+public sealed record AnalysisResult<T>(AnalysisStatus Status, T? Value, ProviderConfig? Provider, bool FromCache, bool NearMonthlyLimit = false)
     where T : class;
 
 public static class AnalysisResult
@@ -47,9 +53,6 @@ public sealed partial class AnalysisService(
 {
     private const int ParseAttempts = 2;
     private const char CacheKeySeparator = '\u001F';
-
-    // Key the Anthropic adapter uses in UsageDetails.AdditionalCounts for prompt-cache writes.
-    private const string CacheCreationCount = "CacheCreationInputTokens";
 
     public static JsonSerializerOptions SerializerOptions { get; } = CreateSerializerOptions();
 
@@ -138,10 +141,10 @@ public sealed partial class AnalysisService(
             }
 
             T value;
-            UsageDetails? usage;
+            IReadOnlyList<BilledUsage> billed;
             try
             {
-                (value, usage) = await CallAsync<T>(provider, task, text, context, configuration.Profile, options.Depth, cancellationToken);
+                (value, billed) = await CallAsync<T>(provider, task, text, context, configuration.Profile, options.Depth, cancellationToken);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
@@ -152,15 +155,16 @@ public sealed partial class AnalysisService(
             }
 
             // The answer is paid for: record its cost and keep it even if the request was cancelled meanwhile.
-            await RecordUsageAsync(provider, usage, configuration.Prices.GetValueOrDefault(provider.Model));
+            await RecordUsageAsync(provider, billed, configuration.Prices);
             await CacheAsync(key, provider, value);
-            return new AnalysisResult<T>(AnalysisStatus.Success, value, provider, FromCache: false);
+            bool nearLimit = (await GetMonthlySpendAsync(CancellationToken.None)).IsNearLimit(configuration.MonthlyLimitMicroUsd);
+            return new AnalysisResult<T>(AnalysisStatus.Success, value, provider, FromCache: false, nearLimit);
         }
 
         return AnalysisResult.Failure<T>(lastFailure);
     }
 
-    private async Task<(T Value, UsageDetails? Usage)> CallAsync<T>(
+    private async Task<(T Value, IReadOnlyList<BilledUsage> Billed)> CallAsync<T>(
         ProviderConfig provider,
         AnalysisTask task,
         string text,
@@ -177,7 +181,7 @@ public sealed partial class AnalysisService(
             new(ChatRole.User, Prompts.BuildRequest(task, text, context, profile, depth)),
         ];
 
-        UsageDetails? usage = null;
+        List<BilledUsage> billed = [];
         for (int attempt = 1; attempt <= ParseAttempts; attempt++)
         {
             ChatResponse<T> response = await client.Client.GetResponseAsync<T>(
@@ -186,10 +190,10 @@ public sealed partial class AnalysisService(
                 client.Options,
                 useJsonSchemaResponseFormat: true,
                 cancellationToken);
-            usage = Add(usage, response.Usage);
+            billed.AddRange(BilledUsages.From(response, provider.Model));
             if (response.TryGetResult(out T? value) && value is not null)
             {
-                return (value, usage);
+                return (value, billed);
             }
         }
 
@@ -219,21 +223,27 @@ public sealed partial class AnalysisService(
         }
     }
 
-    private async Task RecordUsageAsync(ProviderConfig provider, UsageDetails? usage, ModelPrice? price)
+    // One row per model that ran, each priced at its own rate (D94).
+    private async Task RecordUsageAsync(ProviderConfig provider, IEnumerable<BilledUsage> billed, IReadOnlyDictionary<string, ModelPrice> prices)
     {
-        UsageCounts counts = ToCounts(usage);
+        DateTimeOffset now = clock.GetUtcNow();
         await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(CancellationToken.None);
-        db.AiUsage.Add(new AiUsageRecord
+        foreach (BilledUsage usage in BilledUsages.ByModel(billed))
         {
-            Provider = provider.Provider,
-            Model = provider.Model,
-            InputTokens = counts.InputTokens,
-            CachedInputTokens = counts.CachedInputTokens,
-            OutputTokens = counts.OutputTokens,
-            CostMicroUsd = price is null ? 0 : Pricing.CostMicroUsd(counts, price),
-            PriceKnown = price is not null || !provider.Provider.IsBilledPerToken(),
-            CreatedAt = clock.GetUtcNow(),
-        });
+            ModelPrice? price = prices.GetValueOrDefault(usage.Model);
+            db.AiUsage.Add(new AiUsageRecord
+            {
+                Provider = provider.Provider,
+                Model = usage.Model,
+                InputTokens = usage.Counts.InputTokens,
+                CachedInputTokens = usage.Counts.CachedInputTokens,
+                OutputTokens = usage.Counts.OutputTokens,
+                CostMicroUsd = price is null ? 0 : Pricing.CostMicroUsd(usage.Counts, price),
+                PriceKnown = price is not null || !provider.Provider.IsBilledPerToken(),
+                CreatedAt = now,
+            });
+        }
+
         await db.SaveChangesAsync(CancellationToken.None);
     }
 
@@ -273,32 +283,6 @@ public sealed partial class AnalysisService(
     {
         DateOnly today = LocalCalendar.LocalDate(clock.GetUtcNow(), clock.LocalTimeZone);
         return LocalCalendar.ToInstant(new DateOnly(today.Year, today.Month, 1), TimeOnly.MinValue, clock.LocalTimeZone);
-    }
-
-    private static UsageCounts ToCounts(UsageDetails? usage)
-    {
-        long cacheWrite = usage?.AdditionalCounts is { } extra && extra.TryGetValue(CacheCreationCount, out long written) ? written : 0;
-        return new UsageCounts(
-            usage?.InputTokenCount ?? 0,
-            usage?.CachedInputTokenCount ?? 0,
-            cacheWrite,
-            usage?.OutputTokenCount ?? 0);
-    }
-
-    private static UsageDetails? Add(UsageDetails? total, UsageDetails? next)
-    {
-        if (next is null)
-        {
-            return total;
-        }
-
-        if (total is null)
-        {
-            return next;
-        }
-
-        total.Add(next);
-        return total;
     }
 
     private static JsonSerializerOptions CreateSerializerOptions()

@@ -30,11 +30,22 @@
         </Button>
 
         <controls:BusyLine IsActive="{x:Bind ViewModel.IsAskingAi}" Text="{x:Bind infra:Texts.AskingAi, Mode=OneTime}" />
-        <controls:AiErrorBar Message="{x:Bind ViewModel.ErrorMessage}" RetryCommand="{x:Bind ViewModel.RetryCommand, Mode=OneTime}" />
+        <controls:AiNotices Message="{x:Bind ViewModel.ErrorMessage}" RetryCommand="{x:Bind ViewModel.RetryCommand, Mode=OneTime}" LimitWarning="{x:Bind ViewModel.LimitWarning}" />
 
         <StackPanel Spacing="8" Visibility="{x:Bind infra:Ui.Show(ViewModel.HasAiResult)}">
             <TextBlock x:Uid="ParagraphTranslationLabel" Style="{StaticResource SectionLabelTextStyle}" />
             <TextBlock Text="{x:Bind ViewModel.Translation}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+            <!-- D3, D95: every popup can explain again more simply or in more detail. -->
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{x:Bind ViewModel.Footnote}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <Button x:Uid="SimplerButton" Grid.Column="1" Command="{x:Bind ViewModel.SimplerCommand}" />
+                <Button x:Uid="MoreDetailButton" Grid.Column="2" Command="{x:Bind ViewModel.MoreDetailCommand}" />
+            </Grid>
         </StackPanel>
 
         <!-- The popup scrolls as a whole (PopupWindow), so the sentences are a plain list of buttons, not a ListView. -->

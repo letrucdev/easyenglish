@@ -27,6 +27,7 @@ public sealed partial class WordPopupViewModel(
     private const int MaxSensesPerPart = 4;
 
     private readonly SaveSlot saveSlot = new(notebook);
+    private bool unticking;
     private DictionaryEntry? entry;
     private WordInContext? aiResult;
 
@@ -219,6 +220,11 @@ public sealed partial class WordPopupViewModel(
 
     private async Task ApplySaveAsync(bool save)
     {
+        if (unticking)
+        {
+            return;
+        }
+
         if (!save)
         {
             SaveStatus = await saveSlot.UndoAsync() ? string.Empty : Texts.SaveFailed;
@@ -227,7 +233,16 @@ public sealed partial class WordPopupViewModel(
 
         if (CurrentEntry() is NotebookEntry item)
         {
-            ShowSaveResult(await saveSlot.SaveAsync([item]));
+            bool saved = await saveSlot.SaveAsync([item]);
+            if (!saved)
+            {
+                // D10: nothing was saved, so the box goes back to unticked without starting an undo.
+                unticking = true;
+                SaveItem = false;
+                unticking = false;
+            }
+
+            ShowSaveResult(saved);
         }
     }
 

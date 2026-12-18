@@ -82,7 +82,7 @@
 
         <controls:BusyLine IsActive="{x:Bind ViewModel.IsAskingAi}" Text="{x:Bind infra:Texts.AskingAi, Mode=OneTime}" />
 
-        <controls:AiErrorBar Message="{x:Bind ViewModel.ErrorMessage}" RetryCommand="{x:Bind ViewModel.RetryCommand, Mode=OneTime}" />
+        <controls:AiNotices Message="{x:Bind ViewModel.ErrorMessage}" RetryCommand="{x:Bind ViewModel.RetryCommand, Mode=OneTime}" LimitWarning="{x:Bind ViewModel.LimitWarning}" />
 
         <StackPanel Spacing="12" Visibility="{x:Bind infra:Ui.Show(ViewModel.HasAiResult), Mode=OneWay}">
             <StackPanel Spacing="8" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.MeaningInContext), Mode=OneWay}">

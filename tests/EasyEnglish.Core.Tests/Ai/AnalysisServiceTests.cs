@@ -331,6 +331,41 @@ public sealed class AnalysisServiceTests : IDisposable
         Assert.AreEqual(AiResult.CacheKeyLength, baseKey.Length);
     }
 
+    [TestMethod]
+    public async Task TranslateParagraphAsync_ServedByFallback_PricesEachAttemptAtTheModelThatRanIt()
+    {
+        // D94: Opus declined after reading 100 tokens; Sonnet answered with 1000 in and 500 out.
+        const string Reply = """
+            {"id":"msg_1","type":"message","role":"assistant","model":"claude-sonnet-5-5","content":[],"stop_reason":"end_turn","stop_sequence":null,
+             "usage":{"input_tokens":1000,"output_tokens":500,"cache_read_input_tokens":0,"cache_creation_input_tokens":0,
+               "iterations":[{"type":"message","model":"claude-opus-5-5","input_tokens":100,"output_tokens":0,"cache_read_input_tokens":0,"cache_creation_input_tokens":0},
+                             {"type":"fallback_message","model":"claude-sonnet-5-5","input_tokens":1000,"output_tokens":500,"cache_read_input_tokens":0,"cache_creation_input_tokens":0}]}}
+            """;
+        Anthropic.Models.Beta.Messages.BetaMessage raw = System.Text.Json.JsonSerializer.Deserialize<Anthropic.Models.Beta.Messages.BetaMessage>(Reply)!;
+        factory.Clients[AiProvider.Anthropic] = new FakeChatClient((_, _) =>
+            new Microsoft.Extensions.AI.ChatResponse(new Microsoft.Extensions.AI.ChatMessage(Microsoft.Extensions.AI.ChatRole.Assistant, TranslationJson)) { RawRepresentation = raw });
+
+        await service.TranslateParagraphAsync("Hello world.", Normal);
+
+        await using EasyEnglishDbContext db = database.CreateDbContext();
+        Dictionary<string, long> costs = await db.AiUsage.ToDictionaryAsync(u => u.Model, u => u.CostMicroUsd);
+        Assert.AreEqual(400, costs[ClaudeModelIds.Opus]);
+        Assert.AreEqual(7_000, costs[ClaudeModelIds.Sonnet]);
+    }
+
+    [TestMethod]
+    public async Task TranslateParagraphAsync_AnswerBringsSpendNearTheLimit_SaysSo()
+    {
+        configuration.Value = Config([Claude], limit: 10_000);
+        await SeedUsageAsync(7_000, clock.GetUtcNow());
+        factory.Clients[AiProvider.Anthropic] = FakeChatClient.Returning(TranslationJson, inputTokens: 250);
+
+        AnalysisResult<ParagraphTranslation> result = await service.TranslateParagraphAsync("Hello world.", Normal);
+
+        Assert.AreEqual(AnalysisStatus.Success, result.Status);
+        Assert.IsTrue(result.NearMonthlyLimit);
+    }
+
     private static AiConfiguration Config(IReadOnlyList<ProviderConfig> providers, long? limit) =>
         new(providers, limit, Profile, Pricing.Defaults);
 

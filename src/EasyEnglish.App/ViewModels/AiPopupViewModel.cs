@@ -23,6 +23,10 @@ public abstract partial class AiPopupViewModel(SpeechService speech, SettingsSto
     [ObservableProperty]
     public partial string Footnote { get; set; } = string.Empty;
 
+    // D92: shown under an answer that brought the month's AI spending near the limit.
+    [ObservableProperty]
+    public partial string LimitWarning { get; set; } = string.Empty;
+
     [ObservableProperty]
     public partial bool IsAskingAi { get; set; }
 
@@ -38,7 +42,7 @@ public abstract partial class AiPopupViewModel(SpeechService speech, SettingsSto
     protected void ResetAi()
     {
         depth = ExplanationDepth.Standard;
-        ErrorMessage = Footnote = string.Empty;
+        ErrorMessage = Footnote = LimitWarning = string.Empty;
         HasAiResult = false;
     }
 
@@ -76,6 +80,7 @@ public abstract partial class AiPopupViewModel(SpeechService speech, SettingsSto
         Footnote = Texts.Pair(
             Texts.LevelNote(settings.Current.Level),
             response.FromCache ? Texts.FromCacheNote : Texts.ProviderNote(Texts.ProviderAndModel(response.Provider!)));
+        LimitWarning = response.NearMonthlyLimit ? Texts.NearLimitWarning : string.Empty;
         HasAiResult = true;
         return response;
     }

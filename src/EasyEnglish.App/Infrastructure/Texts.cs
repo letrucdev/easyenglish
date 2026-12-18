@@ -20,7 +20,11 @@ public static partial class Texts
     private const string TimeFormat = "t";
     private const string ListSeparator = ", ";
 
-    private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
+    private const string UsdFormat = "0.00";
+
+    // D96: dates and numbers follow the app's first runtime language, the one its texts load in (vi-VN today):
+    // https://learn.microsoft.com/windows/apps/design/globalizing/manage-language-and-region
+    private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo(Windows.Globalization.ApplicationLanguages.Languages[0]);
 
     private static string Get(string key) => Loader.GetString(key);
 
@@ -28,7 +32,7 @@ public static partial class Texts
 
     public static string ProviderNote(string provider) => Format("ProviderNote", provider);
 
-    public static string ExistingNotice(DateTimeOffset savedAt) => Format("ExistingNotice", savedAt.ToLocalTime().ToString(DateFormat, Vietnamese));
+    public static string ExistingNotice(DateTimeOffset savedAt) => Format("ExistingNotice", savedAt.ToLocalTime().ToString(DateFormat, Culture));
 
     public static string SavedCountStatus(int count) => Format("SavedCountStatus", count);
 
@@ -36,7 +40,7 @@ public static partial class Texts
 
     public static string ParagraphTitle(int sentences) => Format("ParagraphTitle", sentences);
 
-    public static string Usd(long microUsd) => (microUsd / (decimal)Pricing.MicroUsdPerUsd).ToString("0.00", Vietnamese);
+    public static string Usd(long microUsd) => Pricing.ToUsd(microUsd).ToString(UsdFormat, Culture);
 
     public static string SpendValue(MonthlySpend spend) => WithUnknownPrices(Format("SpendValue", Usd(spend.MicroUsd)), spend);
 
@@ -177,8 +181,8 @@ public static partial class Texts
     // Titled with its dates, since a missed report is sent later, in the next week (D67).
     public static string NotifyWeeklyTitle(DateOnly weekStart, int learned, int reviews) => Format(
         "NotifyWeeklyTitle",
-        weekStart.ToString(DayMonthFormat, Vietnamese),
-        LocalCalendar.WeekDay(weekStart, DayOfWeek.Sunday).ToString(DayMonthFormat, Vietnamese),
+        weekStart.ToString(DayMonthFormat, Culture),
+        LocalCalendar.WeekDay(weekStart, DayOfWeek.Sunday).ToString(DayMonthFormat, Culture),
         learned,
         reviews);
 
@@ -189,16 +193,18 @@ public static partial class Texts
         ? Format("WeeklyRetentionAndDays", Percent(share), days, LocalCalendar.DaysPerWeek)
         : Format("WeeklyDaysOnly", days, LocalCalendar.DaysPerWeek);
 
-    public static string Percent(double share) => share.ToString("0%", Vietnamese);
+    public static string Percent(double share) => share.ToString("0%", Culture);
+
+    public static string NearLimitWarning => Format(nameof(NearLimitWarning), Percent((double)Pricing.LimitWarningShare));
 
     public static string WeekDays(int days) => Format("WeekDaysValue", days, LocalCalendar.DaysPerWeek);
 
-    // The week as Vietnamese calendars show it (Monday first), with the culture's day labels ("T2" ... "CN").
+    // The week as Culture calendars show it (Monday first), with the culture's day labels ("T2" ... "CN").
     public static IReadOnlyList<DayOfWeek> WeekInOrder { get; } = Enumerable.Range(0, LocalCalendar.DaysPerWeek)
-        .Select(offset => (DayOfWeek)(((int)Vietnamese.DateTimeFormat.FirstDayOfWeek + offset) % LocalCalendar.DaysPerWeek))
+        .Select(offset => (DayOfWeek)(((int)Culture.DateTimeFormat.FirstDayOfWeek + offset) % LocalCalendar.DaysPerWeek))
         .ToList();
 
-    public static string Weekday(DayOfWeek day) => Vietnamese.DateTimeFormat.GetShortestDayName(day);
+    public static string Weekday(DayOfWeek day) => Culture.DateTimeFormat.GetShortestDayName(day);
 
     public static string ConnectionOk(string translation) => Format(nameof(ConnectionOk), translation);
 
@@ -214,7 +220,7 @@ public static partial class Texts
 
     public static string NextReminder(DateTimeOffset? time) => time is DateTimeOffset next ? Format("NextReminderAt", When(next)) : Get("NoNextReminder");
 
-    public static string TimeOfDay(TimeOnly time) => time.ToString(TimeFormat, Vietnamese);
+    public static string TimeOfDay(TimeOnly time) => time.ToString(TimeFormat, Culture);
 
     public static string RemoveReminderTimeTitle(TimeOnly time) => Format("RemoveReminderTimeTitle", TimeOfDay(time));
 
@@ -270,13 +276,13 @@ public static partial class Texts
     {
         DateTime local = time.ToLocalTime().DateTime;
         DateTime today = DateTime.Today;
-        string clock = local.ToString(TimeFormat, Vietnamese);
+        string clock = local.ToString(TimeFormat, Culture);
         return local.Date == today ? Format("WhenToday", clock)
             : local.Date == today.AddDays(1) ? Format("WhenTomorrow", clock)
-            : Format("WhenDate", local.ToString(DateFormat, Vietnamese));
+            : Format("WhenDate", local.ToString(DateFormat, Culture));
     }
 
-    private static string Date(DateTimeOffset time) => time.ToLocalTime().ToString(DateFormat, Vietnamese);
+    private static string Date(DateTimeOffset time) => time.ToLocalTime().ToString(DateFormat, Culture);
 
-    private static string Format(string key, params object[] values) => string.Format(Vietnamese, Get(key), values);
+    private static string Format(string key, params object[] values) => string.Format(Culture, Get(key), values);
 }

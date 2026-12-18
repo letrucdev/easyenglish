@@ -24,15 +24,17 @@ public sealed partial class ProviderRowViewModel : ObservableObject
 
     private readonly IModelCatalog catalog;
     private readonly DpapiKeyStore keys;
+    private readonly SettingsStore settings;
     private readonly string id;
     // Each load gets a number; a slower, older load that finishes later is ignored.
     private int modelsLoadNumber;
 
-    public ProviderRowViewModel(ProviderSetting setting, IModelCatalog catalog, DpapiKeyStore keys)
+    public ProviderRowViewModel(ProviderSetting setting, IModelCatalog catalog, DpapiKeyStore keys, SettingsStore settings)
     {
         ArgumentNullException.ThrowIfNull(setting);
         this.catalog = catalog;
         this.keys = keys;
+        this.settings = settings;
         id = setting.Id ?? ProviderSetting.NewId();
         Provider = setting.Provider;
         Endpoint = setting.Endpoint ?? string.Empty;
@@ -41,8 +43,8 @@ public sealed partial class ProviderRowViewModel : ObservableObject
         LoadModelsAsync().Forget();
     }
 
-    public static ProviderRowViewModel CreateDefault(IModelCatalog catalog, DpapiKeyStore keys) =>
-        new(new ProviderSetting { Provider = AiProvider.Anthropic, Model = DefaultClaudeModel }, catalog, keys);
+    public static ProviderRowViewModel CreateDefault(IModelCatalog catalog, DpapiKeyStore keys, SettingsStore settings) =>
+        new(new ProviderSetting { Provider = AiProvider.Anthropic, Model = DefaultClaudeModel }, catalog, keys, settings);
 
     public static IReadOnlyList<ChoiceItem> Options { get; } =
         Enum.GetValues<AiProvider>().Select(p => (ChoiceItem)new Choice<AiProvider>(p, Texts.Provider(p))).ToList();
@@ -111,6 +113,23 @@ public sealed partial class ProviderRowViewModel : ObservableObject
             }
         }
     }
+
+    // D93: what this row's model costs, in USD per million tokens; NaN (an empty box) while no price is entered.
+    public bool TakesPrices => Provider.TakesUserPrices();
+
+    public double InputPriceUsd
+    {
+        get => CurrentPrice is ModelPrice price ? (double)Pricing.ToUsd(price.Input) : double.NaN;
+        set => SetPrice(value, OutputPriceUsd);
+    }
+
+    public double OutputPriceUsd
+    {
+        get => CurrentPrice is ModelPrice price ? (double)Pricing.ToUsd(price.Output) : double.NaN;
+        set => SetPrice(InputPriceUsd, value);
+    }
+
+    private ModelPrice? CurrentPrice => settings.Current.CustomPrices.GetValueOrDefault(Model.Trim());
 
     public bool NeedsKey => Provider.NeedsKey();
 
@@ -270,13 +289,47 @@ public sealed partial class ProviderRowViewModel : ObservableObject
         SelectedModelIndex = Models.ToList().FindIndex(m => m.Id == current);
     }
 
+    private void SetPrice(double input, double output)
+    {
+        string model = Model.Trim();
+        bool unchanged = SamePrice(input, InputPriceUsd) && SamePrice(output, OutputPriceUsd);
+        if (model.Length == 0 || unchanged)
+        {
+            return;
+        }
+
+        settings.Update(s =>
+        {
+            if (double.IsNaN(input) && double.IsNaN(output))
+            {
+                s.CustomPrices.Remove(model);
+            }
+            else
+            {
+                s.CustomPrices[model] = Pricing.FromUsdPerMillion(ToUsd(input), ToUsd(output));
+            }
+        });
+        OnPropertyChanged(nameof(InputPriceUsd));
+        OnPropertyChanged(nameof(OutputPriceUsd));
+    }
+
+    // An empty box stands for no price; the number box writes NaN back for it, which must not count as a change.
+    private static bool SamePrice(double a, double b) => (double.IsNaN(a) && double.IsNaN(b)) || a.Equals(b);
+
+    private static decimal ToUsd(double value) => double.IsNaN(value) || value < 0 ? 0 : (decimal)value;
+
     private void RefreshKeyState()
     {
         HasStoredKey = keys.HasKey(id, Provider);
         StoredKeyHint = HasStoredKey ? Texts.StoredKeyHint(keys.GetKey(id, Provider)) : string.Empty;
     }
 
-    partial void OnModelChanged(string value) => OnPropertyChanged(nameof(Summary));
+    partial void OnModelChanged(string value)
+    {
+        OnPropertyChanged(nameof(Summary));
+        OnPropertyChanged(nameof(InputPriceUsd));
+        OnPropertyChanged(nameof(OutputPriceUsd));
+    }
 
     partial void OnModelsMessageChanged(string value) => OnPropertyChanged(nameof(ModelDescription));
 
@@ -297,6 +350,7 @@ public sealed partial class ProviderRowViewModel : ObservableObject
         OnPropertyChanged(nameof(Summary));
         OnPropertyChanged(nameof(NeedsKey));
         OnPropertyChanged(nameof(AcceptsEndpoint));
+        OnPropertyChanged(nameof(TakesPrices));
         OnPropertyChanged(nameof(TypesModel));
         OnPropertyChanged(nameof(PicksModel));
         OnPropertyChanged(nameof(CanRefreshModels));

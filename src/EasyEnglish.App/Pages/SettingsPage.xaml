@@ -171,6 +171,12 @@
                                 <toolkit:SettingsCard x:Uid="EndpointCard" Visibility="{x:Bind infra:Ui.Show(AcceptsEndpoint), Mode=OneWay}">
                                     <controls:EndpointField Row="{x:Bind}" />
                                 </toolkit:SettingsCard>
+                                <toolkit:SettingsCard x:Uid="InputPriceCard" Visibility="{x:Bind infra:Ui.Show(TakesPrices), Mode=OneWay}">
+                                    <NumberBox x:Uid="InputPriceBox" Width="200" Value="{x:Bind InputPriceUsd, Mode=TwoWay}" Minimum="0" SpinButtonPlacementMode="Hidden" />
+                                </toolkit:SettingsCard>
+                                <toolkit:SettingsCard x:Uid="OutputPriceCard" Visibility="{x:Bind infra:Ui.Show(TakesPrices), Mode=OneWay}">
+                                    <NumberBox x:Uid="OutputPriceBox" Width="200" Value="{x:Bind OutputPriceUsd, Mode=TwoWay}" Minimum="0" SpinButtonPlacementMode="Hidden" />
+                                </toolkit:SettingsCard>
                             </toolkit:SettingsExpander.Items>
                         </toolkit:SettingsExpander>
                     </DataTemplate>
@@ -194,6 +200,7 @@
                 </toolkit:SettingsCard.Description>
                 <NumberBox x:Uid="LimitBox" Width="200" Value="{x:Bind ViewModel.MonthlyLimitUsd, Mode=TwoWay}" Minimum="0" SmallChange="1" SpinButtonPlacementMode="Compact" />
             </toolkit:SettingsCard>
+            <InfoBar Severity="Warning" IsClosable="False" IsOpen="{x:Bind infra:Ui.HasText(ViewModel.LimitWarning), Mode=OneWay}" Message="{x:Bind ViewModel.LimitWarning, Mode=OneWay}" />
             <toolkit:SettingsCard x:Uid="ClearCacheCard">
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE74D;" />
@@ -384,6 +391,8 @@
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE82D;" />
                 </toolkit:SettingsCard.HeaderIcon>
+                <!-- CC BY-SA 4.0 section 3(a)(1)(C): the credit links the licence. -->
+                <HyperlinkButton x:Uid="DictionaryLicenceLink" />
             </toolkit:SettingsCard>
             <toolkit:SettingsCard x:Uid="ThemeCard">
                 <toolkit:SettingsCard.HeaderIcon>

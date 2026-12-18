@@ -125,6 +125,7 @@
   <data name="MissingVoice"><value>Máy chưa có giọng đọc tiếng Anh này. Thêm giọng trong Cài đặt › Thời gian &amp; ngôn ngữ › Giọng nói.</value></data>
   <data name="SpendValue"><value>{0} USD</value></data>
   <data name="SpendWithLimit"><value>Tháng này đã dùng {0} / {1} USD</value></data>
+  <data name="NearLimitWarning"><value>Chi phí AI tháng này đã quá {0} hạn mức. Khi chạm hạn mức, AI tạm dừng đến tháng sau.</value></data>
   <data name="SpendIncludesUnknownPrices"><value>{0} (chưa tính các model chưa rõ giá)</value></data>
   <data name="RoleSubject"><value>Chủ ngữ</value></data>
   <data name="RoleVerb"><value>Động từ</value></data>
@@ -230,6 +231,8 @@
   <data name="CancelKeyChangeButton.Content"><value>Hủy</value></data>
   <data name="CacheClearedStatus"><value>Đã xóa</value></data>
   <data name="DictionaryCard.Header"><value>Từ điển offline</value></data>
+  <data name="DictionaryLicenceLink.Content"><value>Giấy phép CC BY-SA 4.0</value></data>
+  <data name="DictionaryLicenceLink.NavigateUri"><value>https://creativecommons.org/licenses/by-sa/4.0/</value></data>
   <data name="DictionaryInstalled"><value>Đã cài: Wiktionary tiếng Việt (CC BY-SA 4.0, qua kaikki.org) và danh sách dạng từ ECDICT (MIT). Tra từ không cần mạng.</value></data>
   <data name="DictionaryMissing"><value>Chưa có file từ điển offline. Chạy tools\build-dictionary.ps1 rồi cài lại ứng dụng.</value></data>
   <data name="DictionarySourceNote"><value>Từ điển offline: Wiktionary tiếng Việt</value></data>
@@ -277,6 +280,12 @@
   <data name="ModelPicker.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Model</value></data>
   <data name="ApiKeyInput.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Khóa API</value></data>
   <data name="EndpointInput.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Địa chỉ máy chủ</value></data>
+  <data name="InputPriceCard.Header"><value>Giá đầu vào (USD cho mỗi triệu token)</value></data>
+  <data name="InputPriceCard.Description"><value>Theo bảng giá của nhà cung cấp, cho phần văn bản gửi đến model. Cần để hạn mức chi tiêu tính được chi phí.</value></data>
+  <data name="InputPriceBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Giá đầu vào (USD cho mỗi triệu token)</value></data>
+  <data name="OutputPriceCard.Header"><value>Giá đầu ra (USD cho mỗi triệu token)</value></data>
+  <data name="OutputPriceCard.Description"><value>Theo bảng giá của nhà cung cấp, cho phần văn bản model trả về.</value></data>
+  <data name="OutputPriceBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Giá đầu ra (USD cho mỗi triệu token)</value></data>
 
   <data name="AddAppText.Text"><value>Thêm ứng dụng</value></data>
   <data name="AddPrivateAppButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Thêm ứng dụng riêng tư</value></data>

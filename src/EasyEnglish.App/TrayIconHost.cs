@@ -93,6 +93,8 @@ public sealed partial class TrayIconHost(SelectionCaptureService capture, Remind
 
     private async void OnMenuOpening(object? sender, object e)
     {
+        // A timed pause (D25) ends by itself, so the menu reads the state instead of remembering the last click.
+        ShowPauseState(capture.IsPaused);
         try
         {
             await dueCount.RefreshAsync();
@@ -118,6 +120,11 @@ public sealed partial class TrayIconHost(SelectionCaptureService capture, Remind
             capture.Resume();
         }
 
+        ShowPauseState(paused);
+    }
+
+    private void ShowPauseState(bool paused)
+    {
         pauseMenu!.Visibility = paused ? Visibility.Collapsed : Visibility.Visible;
         resumeItem!.Visibility = paused ? Visibility.Visible : Visibility.Collapsed;
     }

@@ -65,7 +65,8 @@ public sealed class SaveSlot(NotebookService notebook)
 
     private static async Task<bool> RunAfterAsync(Task previous, Func<Task> work)
     {
-        await previous;
+        // Each turn stands alone: a failed save before it must not fail every later tick and untick.
+        await previous.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
         try
         {
             await work();

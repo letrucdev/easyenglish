@@ -66,6 +66,7 @@ public sealed partial class SentencePopupViewModel(
     private readonly SaveSlot grammarSlot = new(notebook);
     private readonly SaveSlot tensesSlot = new(notebook);
     private readonly Dictionary<WordRowViewModel, SaveSlot> wordSlots = [];
+    private bool unticking;
     private SentenceAnalysis? result;
 
     public ObservableCollection<WordRowViewModel> Words { get; } = [];
@@ -151,13 +152,13 @@ public sealed partial class SentencePopupViewModel(
     [RelayCommand]
     private Task SpeakSentenceAsync() => SpeakAsync(Sentence, Settings.Current.DefaultAccent);
 
-    partial void OnSaveSentenceChanged(bool value) => ToggleAsync(sentenceSlot, value, SentenceEntries).Forget();
+    partial void OnSaveSentenceChanged(bool value) => ToggleAsync(sentenceSlot, value, SentenceEntries, () => SaveSentence = false).Forget();
 
-    partial void OnSaveStructureChanged(bool value) => ToggleAsync(structureSlot, value, StructureEntries).Forget();
+    partial void OnSaveStructureChanged(bool value) => ToggleAsync(structureSlot, value, StructureEntries, () => SaveStructure = false).Forget();
 
-    partial void OnSaveGrammarChanged(bool value) => ToggleAsync(grammarSlot, value, GrammarEntries).Forget();
+    partial void OnSaveGrammarChanged(bool value) => ToggleAsync(grammarSlot, value, GrammarEntries, () => SaveGrammar = false).Forget();
 
-    partial void OnSaveTensesChanged(bool value) => ToggleAsync(tensesSlot, value, TenseEntries).Forget();
+    partial void OnSaveTensesChanged(bool value) => ToggleAsync(tensesSlot, value, TenseEntries, () => SaveTenses = false).Forget();
 
     private async Task LookUpWordsAsync()
     {
@@ -178,12 +179,27 @@ public sealed partial class SentencePopupViewModel(
             wordSlots[row] = slot;
         }
 
-        await ToggleAsync(slot, save, () => [new NotebookEntry(ItemKinds.ForTerm(row.Lemma), row.Lemma, row.Meaning, null, Context(row.Text))]);
+        await ToggleAsync(slot, save, () => [new NotebookEntry(ItemKinds.ForTerm(row.Lemma), row.Lemma, row.Meaning, null, Context(row.Text))], () => row.IsSaved = false);
     }
 
-    private async Task ToggleAsync(SaveSlot slot, bool save, Func<IEnumerable<NotebookEntry>> entries)
+    // A box ticked while the notebook could not be written goes back to unticked (D10); what part of a list was saved
+    // is undone first, and the untick itself starts no second undo.
+    private async Task ToggleAsync(SaveSlot slot, bool save, Func<IEnumerable<NotebookEntry>> entries, Action untick)
     {
+        if (unticking)
+        {
+            return;
+        }
+
         bool done = save ? await slot.SaveAsync(entries()) : await slot.UndoAsync();
+        if (save && !done)
+        {
+            await slot.UndoAsync();
+            unticking = true;
+            untick();
+            unticking = false;
+        }
+
         int saved = sentenceSlot.Count + structureSlot.Count + grammarSlot.Count + tensesSlot.Count + wordSlots.Values.Sum(s => s.Count);
         SaveStatus = !done ? Texts.SaveFailed : saved == 0 ? string.Empty : Texts.SavedCountStatus(saved);
     }

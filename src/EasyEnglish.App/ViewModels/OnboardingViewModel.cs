@@ -21,7 +21,7 @@ public sealed partial class OnboardingViewModel(SettingsStore settings, Analysis
     public static IReadOnlyList<ChoiceItem> Levels { get; } =
         Enum.GetValues<CefrLevel>().Select(l => (ChoiceItem)new Choice<CefrLevel>(l, Texts.Level(l))).ToList();
 
-    public ProviderRowViewModel Provider { get; } = ProviderRowViewModel.CreateDefault(catalog, keys);
+    public ProviderRowViewModel Provider { get; } = ProviderRowViewModel.CreateDefault(catalog, keys, settings);
 
     [ObservableProperty]
     public partial OnboardingStep Step { get; set; }

@@ -8,10 +8,11 @@ public sealed record UsageCounts(long InputTokens, long CachedInputTokens, long 
 public static class Pricing
 {
     public const long MicroUsdPerUsd = 1_000_000;
+    public const decimal LimitWarningShare = 0.8m;
     private const decimal TokensPerPriceUnit = 1_000_000m;
 
     // Anthropic first-party prices from https://platform.claude.com/docs/en/about-claude/pricing (checked 2026-12-16).
-    // Other providers' prices are entered by the user in Settings.
+    // OpenAI-compatible and Gemini prices are entered per provider row in Settings (D93).
     public static IReadOnlyDictionary<string, ModelPrice> Defaults { get; } = new Dictionary<string, ModelPrice>(StringComparer.Ordinal)
     {
         [ClaudeModelIds.Opus] = new(Input: 4_000_000, Output: 20_000_000, CacheRead: 200_000, CacheWrite: 5_000_000),
@@ -31,5 +32,16 @@ public static class Pricing
             + (usage.CacheWriteTokens * (decimal)price.CacheWrite)
             + (usage.OutputTokens * (decimal)price.Output);
         return (long)Math.Round(total / TokensPerPriceUnit, MidpointRounding.AwayFromZero);
+    }
+
+    public static decimal ToUsd(long microUsd) => microUsd / (decimal)MicroUsdPerUsd;
+
+    public static long ToMicroUsd(decimal usd) => (long)Math.Round(usd * MicroUsdPerUsd, MidpointRounding.AwayFromZero);
+
+    // D93: the user enters input and output prices only; cached input is priced as input, so the limit errs on the safe side.
+    public static ModelPrice FromUsdPerMillion(decimal input, decimal output)
+    {
+        long inputPrice = ToMicroUsd(input);
+        return new ModelPrice(inputPrice, ToMicroUsd(output), CacheRead: inputPrice, CacheWrite: inputPrice);
     }
 }

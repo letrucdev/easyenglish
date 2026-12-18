@@ -46,4 +46,35 @@ public sealed class PricingTests
         // 5 x $0.10 per million = 0.5 micro-dollars, rounded up to 1.
         Assert.AreEqual(1, cost);
     }
+
+    [TestMethod]
+    public void FromUsdPerMillion_EnteredPrices_PriceCachedInputAsInput()
+    {
+        ModelPrice price = Pricing.FromUsdPerMillion(0.15m, 0.6m);
+
+        Assert.AreEqual(new ModelPrice(Input: 150_000, Output: 600_000, CacheRead: 150_000, CacheWrite: 150_000), price);
+    }
+
+    [TestMethod]
+    public void ToUsdAndBack_KeepsMicroDollars()
+    {
+        Assert.AreEqual(12.345678m, Pricing.ToUsd(12_345_678));
+        Assert.AreEqual(12_345_678, Pricing.ToMicroUsd(12.345678m));
+    }
+
+    [TestMethod]
+    [DataRow(7_999L, false)]
+    [DataRow(8_000L, true)]
+    [DataRow(9_999L, true)]
+    [DataRow(10_000L, false)]
+    public void IsNearLimit_FromEightyPercentUntilTheLimit(long spent, bool expected)
+    {
+        Assert.AreEqual(expected, new MonthlySpend(spent, IncludesUnknownPrices: false).IsNearLimit(10_000));
+    }
+
+    [TestMethod]
+    public void IsNearLimit_NoLimit_IsFalse()
+    {
+        Assert.IsFalse(new MonthlySpend(1_000_000, IncludesUnknownPrices: false).IsNearLimit(null));
+    }
 }
