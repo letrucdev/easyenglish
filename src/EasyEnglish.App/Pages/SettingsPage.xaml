@@ -383,6 +383,27 @@
                      Visibility="{x:Bind infra:Ui.ShowText(ViewModel.TransferStatus), Mode=OneWay}"
                      Severity="{x:Bind infra:Ui.ErrorOrSuccess(ViewModel.TransferFailed), Mode=OneWay}"
                      IsOpen="{x:Bind infra:Ui.HasText(ViewModel.TransferStatus), Mode=OneWay}" />
+
+            <!-- D112: the version, then links to the source, the terms and the licence on GitHub main. -->
+            <TextBlock x:Uid="GroupAbout" Style="{StaticResource GroupHeaderStyle}" />
+            <toolkit:SettingsCard x:Uid="AboutCard" Description="{x:Bind ViewModel.AppVersion, Mode=OneTime}">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE946;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <HyperlinkButton x:Uid="SourceCodeLink" AutomationProperties.AutomationId="SourceCodeLink" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="TermsCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE8A5;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <HyperlinkButton x:Uid="TermsLink" AutomationProperties.AutomationId="TermsLink" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="LicenceCard">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE8D7;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <HyperlinkButton x:Uid="LicenceLink" AutomationProperties.AutomationId="LicenceLink" />
+            </toolkit:SettingsCard>
         </StackPanel>
         </controls:ContentColumn>
     </ScrollViewer>

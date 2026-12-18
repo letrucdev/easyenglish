@@ -204,3 +204,10 @@ the owner accepted every recommendation and asked for the theme to apply at once
 | D108 | Busy check failure | When `SHQueryUserNotificationState` fails, the reminder is sent. | A failing call must not hold reminders back forever; Windows' own Do not disturb still applies (D65). |
 | D109 | Branches | Phases 1-3 were built on stacked branches (owner's choice). After this round, a fresh review and the owner's trial, `feat/phase-3-reminders` merges into `main` with `--no-ff` and the phase branches are deleted. | SKILL.md step 0. |
 | D110 | Libraries in use | Recorded here because they were added without an entry: CommunityToolkit.WinUI.Controls.SettingsControls 8.3.261208 (`SettingsCard` and `SettingsExpander` for the Settings page, D48); Microsoft.Extensions.DependencyInjection 11.0.1 (app composition); Microsoft.Extensions.Logging 11.0.1 (logging, with the file provider of D86); Microsoft.Extensions.TimeProvider.Testing 11.1.0 (`FakeTimeProvider` in tests); CommunityToolkit.Mvvm 8.4.2 (observable properties and commands, D29). | Library first: each covers a concern the app would otherwise write by hand. Versions as in the project files. |
+
+## 2026-12-18 Licence and terms of use
+
+| # | Topic | Decision | Why |
+|---|---|---|---|
+| D111 | Licence | The code is under the MIT licence (`LICENSE`, copyright letrucdev). The offline dictionary keeps CC BY-SA 4.0 (D46) and is named as an exception in `LICENSE`. | Owner's choice; MIT is the common licence of comparable open-source desktop apps and leaves the ShareAlike data under its own licence. |
+| D112 | Terms of use | Vietnamese terms in `TERMS.md`: no warranty, dictionary and AI output can be wrong, the user's own AI providers with their terms and costs (spending shown is an estimate), what selected text is read and sent, data only on the computer, user responsibility, limited liability, changes by commit. Settings gains a "Giới thiệu" group with the version, the source code, the terms and the licence, each card linking the file on GitHub `main`. | Owner's choice: terms both in the repository and in the app. Links instead of an in-app copy keep one text to maintain. |
