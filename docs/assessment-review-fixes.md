@@ -38,9 +38,13 @@ New: DiffPlex 1.9.0 (Apache-2.0, 52 M downloads, `dotnet package search DiffPlex
 ## Searches
 
 - `dotnet package search DiffPlex`: DiffPlex 1.9.0, the most used .NET diff library; replaces the hand-written LCS.
-- ISOWeek docs: the `DateOnly` overloads exist, so no week arithmetic is written by hand.
-- Ollama docs: cloud model naming as above.
-- SQLite version in the bundled e_sqlite3: 3.54.0, run in a scratch `dotnet run` file.
+  Class: package registry query (NuGet), then the library's own repository, https://github.com/mmanela/diffplex .
+- ISOWeek docs: the `DateOnly` overloads exist, so no week arithmetic is written by hand. Class: official
+  documentation, https://learn.microsoft.com/dotnet/api/system.globalization.isoweek .
+- Ollama docs: cloud model naming as above. Class: official documentation, https://docs.ollama.com/cloud/models.md .
+- SQLite version in the bundled e_sqlite3: 3.54.0, run in a scratch `dotnet run` file. Class: local check, no
+  external source.
+- Agent skills: see "Library tooling and agent skills".
 
 ## Library tooling and agent skills
 

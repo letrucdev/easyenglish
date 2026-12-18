@@ -26,12 +26,14 @@ installed yet.
 
 ## Searches
 
-| Need | Found | Notes |
-|---|---|---|
-| FSRS algorithm | https://github.com/open-spaced-repetition/py-fsrs (reference implementation, FSRS-6, 21 parameters) | Reference test vectors for any port. |
-| C# FSRS library | Fsrs.Sharp 2.0.0, MIT, https://github.com/Overmiind/FSRS-Sharp (about 5,400 downloads, 1 star, last push 2026-09) | Only licensed candidate. |
-| | FSRS.Core 1.0.7, https://github.com/TranPhucTien/FSRS.Core (about 10,000 downloads) | No licence in the repository: cannot be used. |
-| | The FSRS project's own list (https://github.com/open-spaced-repetition/awesome-fsrs) has no maintained C# library. | |
+| Need | Found | Notes | Class |
+|---|---|---|---|
+| FSRS algorithm | https://github.com/open-spaced-repetition/py-fsrs (reference implementation, FSRS-6, 21 parameters) | Reference test vectors for any port. | Official documentation (the FSRS project's reference implementation) |
+| C# FSRS library | Fsrs.Sharp 2.0.0, MIT, https://github.com/Overmiind/FSRS-Sharp (about 5,400 downloads, 1 star, last push 2026-09) | Only licensed candidate. | Official documentation (the library's own repository) |
+| | FSRS.Core 1.0.7, https://github.com/TranPhucTien/FSRS.Core (about 10,000 downloads) | No licence in the repository: cannot be used. | Official documentation (the library's own repository) |
+| | The FSRS project's own list (https://github.com/open-spaced-repetition/awesome-fsrs) has no maintained C# library. | | Official documentation (the FSRS project) |
+
+Agent skills: none found for Fsrs.Sharp; see "Agent skills for the libraries".
 
 ## Options for the scheduler
 
@@ -52,6 +54,8 @@ Recommendation: option 1 if it passes the reference vectors, otherwise option 2 
   ReviewedAt, ElapsedDays, ScheduledDays, State before; index on ItemId and on ReviewedAt for the weekly report).
 - Existing items get a NEW card in the migration. Saving a duplicate (D11) records a lapse on its card.
 - 3NF holds; no denormalization.
+- Defaults: moved into the schema later (D75).
+- Database skills: optimizing-ef-core-queries (installed, D39).
 
 ## What changes
 
@@ -61,6 +65,34 @@ Recommendation: option 1 if it passes the reference vectors, otherwise option 2 
 - Tests: scheduler against py-fsrs vectors, queue order and limits, lapse on duplicate save, leech threshold, delete
   cascades, answer normalisation.
 - Docs: decision log, README.
+
+## Technical concerns (added 2026-12-18 after the second review)
+
+| Concern | Choice | Source |
+|---|---|---|
+| Local-day boundary of the daily new-item limit | `LocalCalendar` in Core with `TimeZoneInfo` (handles invalid daylight-saving times) | https://learn.microsoft.com/dotnet/api/system.timezoneinfo.isinvalidtime (official documentation) |
+| JSON export format and versioning | System.Text.Json in `NotebookTransfer`, with a format number; a newer format is refused (D57) | https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/overview (official documentation) |
+| Answer normalisation | String normalisation in Core (`AnswerChecker.Normalize` over `TermNormalizer`) | none: project rule (D55) |
+| Letter diff of typed answers | Hand-written LCS at the time; replaced by DiffPlex in D78 | https://github.com/mmanela/diffplex (library repository) |
+
+## Library tooling (added 2026-12-18 after the second review)
+
+- `dotnet ef migrations add` for `ReviewScheduling`; its one data backfill `INSERT` is hand-written because EF Core
+  cannot generate it (D58).
+- `dotnet format` before each commit.
+
+## Agent skills for the libraries (added 2026-12-18 after the second review)
+
+| Library | Skill found (source, installs) or none | Owner's decision |
+|---|---|---|
+| EF Core | `dotnet/skills@optimizing-ef-core-queries` | Installed (D39) |
+| MSTest | `dotnet/skills@test-authoring` | Installed (D39) |
+| Fsrs.Sharp | none | Docs only |
+
+## Choice and why (added 2026-12-18 after the second review)
+
+Option 1: Fsrs.Sharp 2.0.0 behind our `ReviewScheduler`, kept only because it passes the py-fsrs reference vectors in
+our tests; option 2, our own port, was the fallback had it failed (D51).
 
 ## Open questions for the owner
 

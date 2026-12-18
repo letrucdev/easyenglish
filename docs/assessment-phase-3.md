@@ -40,12 +40,14 @@ H.NotifyIcon.WinUI 2.4.1, MSTest 4.5.3. No new package is needed.
 
 ## Searches
 
-| Need | Found | Notes |
-|---|---|---|
-| Notification API | Windows App SDK app notifications (installed) | Quickstart, content, schema, pending update, scheduled pages above. Known open issues: #2961 (crash without `Register()` before `GetActivatedEventArgs()`), #2894 (`REGDB_E_CLASSNOTREG` without the manifest COM entry), #3437 (a process that exits right after `Show()` may lose it). |
-| Scheduling | Windows App SDK #5050 (open), `ScheduledToastNotification` (Windows SDK) | Rejected as the main path, see Options. |
-| Busy and Focus state | `SHQueryUserNotificationState` (Win32 via CsWin32), `FocusSessionManager` (WinRT) | Both platform APIs; no library needed. |
-| Weekly statistics | Existing `ReviewLogs` with the `ReviewedAt` index added in phase 2 for this report | Retention as Anki's "true retention": share of answers on cards in the Review state that were not Again. https://docs.ankiweb.net/stats.html |
+| Need | Found | Notes | Class |
+|---|---|---|---|
+| Notification API | Windows App SDK app notifications (installed) | Quickstart, content, schema, pending update, scheduled pages above. Known open issues: #2961 (crash without `Register()` before `GetActivatedEventArgs()`), #2894 (`REGDB_E_CLASSNOTREG` without the manifest COM entry), #3437 (a process that exits right after `Show()` may lose it). | Official documentation (learn.microsoft.com and the Windows App SDK issue tracker) |
+| Scheduling | Windows App SDK #5050 (open), `ScheduledToastNotification` (Windows SDK) | Rejected as the main path, see Options. | Official documentation (issue tracker and learn.microsoft.com) |
+| Busy and Focus state | `SHQueryUserNotificationState` (Win32 via CsWin32), `FocusSessionManager` (WinRT) | Both platform APIs; no library needed. | Official documentation (learn.microsoft.com, pages under "Technical concerns") |
+| Weekly statistics | Existing `ReviewLogs` with the `ReviewedAt` index added in phase 2 for this report | Retention as Anki's "true retention": share of answers on cards in the Review state that were not Again. https://docs.ankiweb.net/stats.html | Official documentation (Anki manual) |
+
+Agent skills: see "Library tooling and agent skills".
 
 ## Library tooling and agent skills
 

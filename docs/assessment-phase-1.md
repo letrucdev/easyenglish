@@ -1,6 +1,7 @@
 # Assessment: phase 1 (selection capture, translation popup, saving, tray)
 
-Status: draft, waiting for the owner's answers to "Open questions". Written 2026-12-15 before any code.
+Status: approved 2026-12-15; the owner accepted every recommendation (decisions D17 revised, D34-D40). Written
+2026-12-15 before any code.
 
 ## Problem
 
@@ -22,7 +23,7 @@ Nothing is installed in the repository yet. Machine: .NET SDK 10.0.404 and 11.0.
 | .NET | net10.0-windows10.0.26100.0, SDK pinned to 10.0.404 with `global.json` | MIT | D29: .NET 10 LTS |
 | Microsoft.WindowsAppSDK | 2.7.2 | MIT | Latest stable, "Current" channel |
 | WinUI C# templates | Microsoft.WindowsAppSDK.WinUI.CSharp.Templates 0.0.8-alpha | MIT | The only official CLI generator (prerelease) |
-| CommunityToolkit.Mvvm | latest stable at install time | MIT | D29 |
+| CommunityToolkit.Mvvm | 8.4.2 (latest stable at install time) | MIT | D29 |
 | Microsoft.Windows.CsWin32 | 0.3.371 | MIT | Win32 interop: hooks, hotkey, UIA COM, SendInput, clipboard, window styles |
 | H.NotifyIcon.WinUI | 2.4.1 | MIT | Tray icon with MenuFlyout menu |
 | Microsoft.EntityFrameworkCore.Sqlite (+ Design, Tools) | 10.0.16 | MIT | EF Core 11 needs the .NET 11 runtime |
@@ -62,14 +63,24 @@ Nothing is installed in the repository yet. Machine: .NET SDK 10.0.404 and 11.0.
 Four research passes were run (official docs first, then open-source projects): WinUI 3 platform features,
 selected-text capture, multi-provider AI in .NET, data and language resources. Key findings that changed the plan:
 
-- Easydict.Win32 (GPL-3.0) and STranslate (MIT, .NET 10) solve the same capture problem with hook + UIA + click-time
-  clipboard fallback; their logic is studied, no GPL code is copied.
+- Easydict.Win32 (GPL-3.0, https://github.com/xiaocang/easydict_win32) and STranslate (MIT, .NET 10,
+  https://github.com/ZGGSONG/STranslate) solve the same capture problem with hook + UIA + click-time clipboard
+  fallback; their logic is studied, no GPL code is copied. Class: tutorial or guide (open-source projects), each
+  paired with the official pages for the same point: the low-level mouse hook
+  (https://learn.microsoft.com/windows/win32/winmsg/lowlevelmouseproc) and the UI Automation Text and TextRange
+  patterns (https://learn.microsoft.com/windows/win32/winauto/uiauto-implementingtextandtextrange).
 - `PasswordVault` does not isolate secrets between full-trust desktop apps and roams them to other devices (D17 is
-  re-opened as Q1).
+  re-opened as Q1). Class: official documentation,
+  https://learn.microsoft.com/en-us/uwp/api/windows.security.credentials.passwordvault .
 - No official FSRS C# library exists; Fsrs.Sharp 2.0.0 (MIT, FSRS-6, checked against py-fsrs) is the candidate for
-  phase 2.
+  phase 2. Class: tutorial or guide (open-source projects), https://github.com/open-spaced-repetition/py-fsrs ,
+  https://github.com/Overmiind/FSRS-Sharp .
 - Oxford 3000/5000 lists are not licensed for reuse; CEFR-J and Octanove lists are used for levels instead (phase 2+).
 - Gemini's free tier uses submitted content to improve Google products; the settings screen will say so.
+
+The sources in "Technical concerns" are official documentation (learn.microsoft.com, platform.claude.com,
+docs.ollama.com), except the data projects (ECDICT, kaikki.org, ipa-dict, Britfone), which are the data publishers'
+own pages. Agent skills: see "Agent skills for the libraries".
 
 ## Library tooling
 
@@ -84,9 +95,9 @@ selected-text capture, multi-provider AI in .NET, data and language resources. K
 
 | Library / area | Skill found (source, installs) | Owner's decision |
 |---|---|---|
-| WinUI 3 / Windows App SDK | Microsoft's `win-dev-skills` WinUI skills are listed on skills.sh but no longer in the repository; `openai/skills@winui-app` (3.8K, licence not stated); `github/awesome-copilot@winapp-cli` (8.4K, for the winapp CLI we do not use) | pending (Q7) |
-| C# / .NET | `dotnet/skills@csharp-expert`, `@dotnet-pinvoke`, `@test-authoring`, `@dotnet-test-runner` (official .NET team repo, MIT) | pending (Q7) |
-| EF Core / SQLite | `dotnet/skills@optimizing-ef-core-queries` (official); no vendor skill for SQLite | pending (Q7) |
+| WinUI 3 / Windows App SDK | Microsoft's `win-dev-skills` WinUI skills are listed on skills.sh but no longer in the repository; `openai/skills@winui-app` (3.8K, licence not stated); `github/awesome-copilot@winapp-cli` (8.4K, for the winapp CLI we do not use) | Official docs only (D39); then Microsoft's skills found in `microsoft/WinAppCli` installed: winui-design, winui-dev-workflow, winui-setup, winui-packaging, winui-code-review, winui-ui-testing, plus WinApp CLI 0.8.0 (D39 revised) |
+| C# / .NET | `dotnet/skills@csharp-expert`, `@dotnet-pinvoke`, `@test-authoring`, `@dotnet-test-runner` (official .NET team repo, MIT) | Install (D39) |
+| EF Core / SQLite | `dotnet/skills@optimizing-ef-core-queries` (official); no vendor skill for SQLite | Install optimizing-ef-core-queries (D39); no SQLite skill to install |
 | Anthropic SDK | `claude-api` (bundled with Claude Code, already used) | in use |
 | Microsoft.Extensions.AI, OpenAI, Gemini, Ollama | only low-install community skills found | docs only (recommended) |
 
@@ -136,4 +147,22 @@ Full MSIX signed with a self-signed certificate (identity needed for StartupTask
 
 ## Open questions for the owner
 
-See the chat message of 2026-12-15; answers will be recorded in `docs/decisions.md`.
+Q1-Q7 were asked in the chat on 2026-12-15 and the owner accepted every recommendation; the answers are recorded in
+`docs/decisions.md`. Q1, Q3, Q4 and Q7 are named in this assessment; the wording of Q2, Q5 and Q6 was not kept, so
+their answers are listed together.
+
+## Answers (2026-12-15)
+
+- Q1 (API key storage): DPAPI (`ProtectedData`, CurrentUser) encrypting a local file instead of Windows Credential
+  Locker (D17 revised).
+- Q3 (offline dictionary): bundle Vietnamese Wiktionary (kaikki extract, CC BY-SA, attributed); StarDict files are a
+  user import for personal use (D35).
+- Q4 (lemmas and phrases): ECDICT `exchange` lookup plus Wiktionary phrasal-verb and idiom lists; Catalyst only if
+  quality is insufficient (D36).
+- Q7 (agent skills): install the `dotnet/skills` csharp-expert, dotnet-pinvoke, optimizing-ef-core-queries,
+  test-authoring and dotnet-test-runner; WinUI from official docs only (D39), later revised to Microsoft's WinUI
+  skills in `microsoft/WinAppCli` and WinApp CLI 0.8.0 (D39 revised).
+- Q2, Q5 and Q6: default Claude model `claude-opus-5-5` at low effort, others selectable (D34); three projects
+  created with the official `dotnet new winui` template (D37); `.editorconfig`, .NET analyzers at
+  `latest-recommended`, `EnforceCodeStyleInBuild` and `dotnet format` (D38); initial commit on `main`, then
+  `feat/phase-1-capture-popup`, no push (D40).

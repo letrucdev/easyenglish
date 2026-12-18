@@ -16,13 +16,16 @@ translation popup next to the cursor, and tick what you want to keep in your not
   evening. They come only while EasyEnglish runs, so turn on "Start with Windows" in Settings.
 - AI providers: Claude (Anthropic), OpenAI and OpenAI-compatible endpoints, Google Gemini, local Ollama.
 
-Product decisions are recorded in [docs/decisions.md](docs/decisions.md); the current phase plan is in
+Product decisions are recorded in [docs/decisions.md](docs/decisions.md) and code conventions in
+[docs/conventions.md](docs/conventions.md); the current phase plan is in
 [docs/assessment-phase-3.md](docs/assessment-phase-3.md) (earlier: [phase 1](docs/assessment-phase-1.md),
-[phase 2](docs/assessment-phase-2.md)).
+[phase 2](docs/assessment-phase-2.md)), and the current assessment, fixes after the second review, is
+[docs/assessment-review-round-2.md](docs/assessment-review-round-2.md).
 
 ## Requirements
 
-- Windows 11 with **Developer Mode** on (Settings > System > Advanced > For developers).
+- Windows 11 (version 21H2, build 22000) or later, with **Developer Mode** on (Settings > System > Advanced > For
+  developers).
 - .NET SDK 10.0.404 or a later 10.0 patch (pinned in `global.json`).
 - [WinApp CLI](https://github.com/microsoft/WinAppCli) 0.7 or later: `winget install Microsoft.WinAppCli`.
 
