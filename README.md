@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/badge/WinUI_3-Windows_App_SDK-5C2D91" alt="WinUI 3">
   <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white" alt=".NET 10">
   <img src="https://img.shields.io/badge/giao_di%E1%BB%87n-ti%E1%BA%BFng_Vi%E1%BB%87t-E8735A" alt="Giao diện tiếng Việt">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0284C7" alt="Giấy phép MIT"></a>
 </p>
 
 <p align="center">
@@ -22,6 +23,7 @@
   <a href="#cài-đặt">Cài đặt</a> ·
   <a href="#dữ-liệu-và-quyền-riêng-tư">Quyền riêng tư</a> ·
   <a href="#câu-hỏi-thường-gặp">Hỏi đáp</a> ·
+  <a href="#giấy-phép-và-điều-khoản">Giấy phép</a> ·
   <a href="#dành-cho-lập-trình-viên">Lập trình viên</a>
 </p>
 
@@ -237,6 +239,14 @@ tra lại cùng một câu không tốn thêm. Đặt hạn mức chi tiêu hằ
 - [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) (MIT) cho các icon trong README.
 
 Chi tiết giấy phép dữ liệu xem [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+## Giấy phép và điều khoản
+
+- Mã nguồn EasyEnglish phát hành theo [giấy phép MIT](LICENSE). Từ điển offline `en-vi.db` theo giấy phép
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), xem [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+- Sử dụng ứng dụng nghĩa là bạn đồng ý với [Điều khoản sử dụng](TERMS.md): ứng dụng được cung cấp nguyên trạng, nội
+  dung từ điển và AI có thể sai, bạn tự chịu chi phí và điều khoản của dịch vụ AI mình dùng.
+- Trong ứng dụng, xem phiên bản, điều khoản và giấy phép ở **Cài đặt > Giới thiệu**.
 
 ---
 
