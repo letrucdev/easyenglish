@@ -239,3 +239,13 @@ D45 wording aligned with D50; README minimum Windows version.
 ## Open questions for the owner
 
 None beyond approving this assessment.
+
+## Implementation notes (2026-12-18)
+
+- The `Cards.Reps` concurrency token needed no migration: `dotnet ef migrations has-pending-model-changes` reports no
+  model change.
+- A long typed answer scrolls sideways instead of wrapping: wrapping letter segments needs a wrap panel, which only a
+  new package (CommunityToolkit.WinUI.Controls.Primitives) offers; answers are single words or phrases (D53). Adding
+  the package is left for the owner to decide.
+- The live theme change was checked in the running app (Light, Dark and "Use system setting", title bar included).
+  Pages were checked at 1100 px and 480 px; the popups need a real selection and were not captured.
