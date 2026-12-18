@@ -64,5 +64,5 @@ public static class QuestionPicker
     }
 
     private static ReviewQuestion Question(NotebookItem item, ReviewCard card, string? memoryHook, QuestionType type, string prompt, string expected, string? sentence) =>
-        new(item.Id, item.Kind, item.Term, item.Meaning, type, prompt, expected, sentence, memoryHook, card.Memory, card.Lapses, card.IsLeech);
+        new(item.Id, item.Kind, item.Term, item.Meaning, type, prompt, expected, sentence, memoryHook, card.Memory, card.Reps, card.Lapses, card.IsLeech);
 }

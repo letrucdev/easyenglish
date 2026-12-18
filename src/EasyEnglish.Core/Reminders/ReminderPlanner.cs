@@ -24,7 +24,7 @@ public sealed record ReminderState
 // What the planner asks about the world; each is read only when a decision needs it.
 public interface IReminderFacts
 {
-    Task<int> DueCountAsync();
+    Task<bool> HasDueAsync();
 
     // D65: full screen, a game, a presentation, a locked screen or a Focus session.
     bool IsBusy();
@@ -110,7 +110,7 @@ public static class ReminderPlanner
             return None(state with { HandledSlot = due });
         }
 
-        if (await facts.DueCountAsync() == 0)
+        if (!await facts.HasDueAsync())
         {
             return None(state with { HandledSlot = due, HeldSlot = null });
         }
@@ -139,7 +139,7 @@ public static class ReminderPlanner
             || !await facts.IsReminderStillShownAsync()
             || state.AnsweredAt >= sent
             || await facts.HasReviewedSinceAsync(sent)
-            || await facts.DueCountAsync() == 0)
+            || !await facts.HasDueAsync())
         {
             return None(decided);
         }

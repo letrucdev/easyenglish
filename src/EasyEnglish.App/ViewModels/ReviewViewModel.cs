@@ -238,8 +238,8 @@ public sealed partial class ReviewViewModel(
         ErrorMessage = string.Empty;
         try
         {
-            // Null: the item was deleted from the notebook during the session, so it is skipped.
-            if (await review.AnswerAsync(current.ItemId, rating, current.Type) is AnswerResult result)
+            // Null: the item was deleted, or the card answered in a notification meanwhile (D89), so it is skipped.
+            if (await review.AnswerAsync(current.ItemId, rating, current.Type, current.Reps) is AnswerResult result)
             {
                 ratings[rating]++;
                 reviewedItems.Add(current.ItemId);

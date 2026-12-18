@@ -245,7 +245,7 @@ public sealed class ReminderPlannerTests
 
         public bool Activity { get; set; }
 
-        public Task<int> DueCountAsync() => Task.FromResult(Due);
+        public Task<bool> HasDueAsync() => Task.FromResult(Due > 0);
 
         public bool IsBusy() => Busy;
 

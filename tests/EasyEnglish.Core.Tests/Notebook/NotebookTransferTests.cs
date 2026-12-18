@@ -77,7 +77,7 @@ public sealed class NotebookTransferTests : IDisposable
         NotebookService notebook = Notebook(source);
         SaveReceipt word = await notebook.SaveAsync(new NotebookEntry(ItemKind.Phrase, "take off", "cất cánh", "{}", new EntryContext("The plane took off.", "took off", "Edge")));
         await notebook.SaveAsync(new NotebookEntry(ItemKind.Tense, "Past perfect", "Quá khứ hoàn thành", null, null));
-        await new ReviewService(source, Options, clock).AnswerAsync(word.ItemId, ReviewRating.Easy, QuestionType.Meaning);
+        await new ReviewService(source, Options, clock).AnswerAsync(word.ItemId, ReviewRating.Easy, QuestionType.Meaning, source.Reps(word.ItemId));
 
         using MemoryStream file = new();
         Assert.AreEqual(2, await new NotebookTransfer(source, clock).ExportAsync(file));
@@ -105,7 +105,7 @@ public sealed class NotebookTransferTests : IDisposable
         await Notebook(source).SaveAsync(Entry("shared sentence"));
         await Notebook(source).SaveAsync(Entry("new sentence"));
         SaveReceipt existing = await Notebook(target).SaveAsync(Entry("shared sentence"));
-        await new ReviewService(target, Options, clock).AnswerAsync(existing.ItemId, ReviewRating.Easy, QuestionType.Meaning);
+        await new ReviewService(target, Options, clock).AnswerAsync(existing.ItemId, ReviewRating.Easy, QuestionType.Meaning, target.Reps(existing.ItemId));
 
         using MemoryStream file = new();
         await new NotebookTransfer(source, clock).ExportAsync(file);
@@ -125,6 +125,23 @@ public sealed class NotebookTransferTests : IDisposable
     public async Task Import_NotAnExportFile_IsRejectedWithoutChanges(string content)
     {
         using MemoryStream file = new(Encoding.UTF8.GetBytes(content));
+
+        await Assert.ThrowsExactlyAsync<InvalidDataException>(() => new NotebookTransfer(target, clock).ImportAsync(file));
+
+        await using EasyEnglishDbContext db = target.CreateDbContext();
+        Assert.AreEqual(0, await db.Items.CountAsync());
+    }
+
+    [TestMethod]
+    public async Task Import_RatingWrittenAsNumber_IsRejectedWithoutChanges()
+    {
+        SaveReceipt saved = await Notebook(source).SaveAsync(Entry("a sentence"));
+        await new ReviewService(source, Options, clock).AnswerAsync(saved.ItemId, ReviewRating.Easy, QuestionType.Meaning, source.Reps(saved.ItemId));
+        using MemoryStream exported = new();
+        await new NotebookTransfer(source, clock).ExportAsync(exported);
+        string json = System.Text.RegularExpressions.Regex.Replace(Encoding.UTF8.GetString(exported.ToArray()), "\"rating\":\\s*\"Easy\"", "\"rating\": 9");
+        Assert.Contains("\"rating\": 9", json);
+        using MemoryStream file = new(Encoding.UTF8.GetBytes(json));
 
         await Assert.ThrowsExactlyAsync<InvalidDataException>(() => new NotebookTransfer(target, clock).ImportAsync(file));
 

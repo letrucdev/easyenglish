@@ -6,6 +6,7 @@ using EasyEnglish.Core.Data;
 using EasyEnglish.Core.Review;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace EasyEnglish.Core.Notebook;
 
@@ -35,6 +36,20 @@ public sealed class NotebookService(
     public async Task<SaveReceipt> SaveAsync(NotebookEntry entry, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(entry);
+        try
+        {
+            return await SaveOnceAsync(entry, cancellationToken);
+        }
+        catch (DbUpdateException exception) when (exception is DbUpdateConcurrencyException || SqliteErrors.IsUniqueViolation(exception))
+        {
+            // Saved meanwhile by another popup (the unique term key), or its card answered meanwhile: once more, this
+            // time as a merge into what is there now (D11).
+            return await SaveOnceAsync(entry, cancellationToken);
+        }
+    }
+
+    private async Task<SaveReceipt> SaveOnceAsync(NotebookEntry entry, CancellationToken cancellationToken)
+    {
         string normalized = NotebookLimits.TermKey(entry.Term);
         DateTimeOffset now = clock.GetUtcNow();
 
@@ -56,15 +71,17 @@ public sealed class NotebookService(
             // D11: needing to look an item up again means it was forgotten, so it counts as a lapse.
             CardSnapshot? before = null;
             ReviewLog? lookup = null;
+            int? repsAfter = null;
             if (existing.Card is { State: not CardState.New } card)
             {
                 before = card.Snapshot();
                 lookup = CardUpdater.Apply(card, ReviewRating.Again, QuestionType.Lookup, now, reviewOptions.Current.CreateScheduler()).Log;
                 db.ReviewLogs.Add(lookup);
+                repsAfter = card.Reps;
             }
 
             await db.SaveChangesAsync(cancellationToken);
-            return new SaveReceipt(SaveOutcome.MergedIntoExisting, existing.Id, context?.Id, before, lookup?.Id);
+            return new SaveReceipt(SaveOutcome.MergedIntoExisting, existing.Id, context?.Id, before, lookup?.Id, repsAfter);
         }
 
         NotebookItem item = new()
@@ -99,15 +116,18 @@ public sealed class NotebookService(
             return;
         }
 
+        // ExecuteDelete commits on its own, so the steps share one transaction: an undo is whole or not at all.
+        await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         if (receipt.ContextId is long contextId)
         {
             await db.Contexts.Where(c => c.Id == contextId).ExecuteDeleteAsync(cancellationToken);
         }
 
-        if (receipt.CardBefore is not null)
+        // A card answered since the lookup keeps that answer and the lookup that led to it.
+        ReviewCard? card = receipt.CardBefore is null ? null : await db.Cards.SingleOrDefaultAsync(c => c.ItemId == receipt.ItemId, cancellationToken);
+        if (card is not null && card.Reps == receipt.RepsAfter)
         {
-            ReviewCard? card = await db.Cards.SingleOrDefaultAsync(c => c.ItemId == receipt.ItemId, cancellationToken);
-            card?.Restore(receipt.CardBefore);
+            card.Restore(receipt.CardBefore!);
             if (receipt.LookupLogId is long logId)
             {
                 await db.ReviewLogs.Where(l => l.Id == logId).ExecuteDeleteAsync(cancellationToken);
@@ -115,6 +135,8 @@ public sealed class NotebookService(
 
             await db.SaveChangesAsync(cancellationToken);
         }
+
+        await transaction.CommitAsync(cancellationToken);
     }
 
     public async Task<int> CountLeechesAsync(CancellationToken cancellationToken = default)

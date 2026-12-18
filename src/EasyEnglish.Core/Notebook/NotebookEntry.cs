@@ -18,8 +18,9 @@ public enum SaveOutcome
     MergedIntoExisting,
 }
 
-// CardBefore and LookupLogId are set when a merge counted as a lapse (D11), so that undo can put the card back.
-public sealed record SaveReceipt(SaveOutcome Outcome, long ItemId, long? ContextId, CardSnapshot? CardBefore = null, long? LookupLogId = null);
+// CardBefore, LookupLogId and RepsAfter are set when a merge counted as a lapse (D11), so that undo can put the card
+// back unless it was answered since (RepsAfter no longer matches).
+public sealed record SaveReceipt(SaveOutcome Outcome, long ItemId, long? ContextId, CardSnapshot? CardBefore = null, long? LookupLogId = null, int? RepsAfter = null);
 
 public sealed record ExistingItem(long Id, DateTimeOffset CreatedAt);
 

@@ -25,10 +25,18 @@ public sealed class ReviewService(
     {
         DateTimeOffset now = clock.GetUtcNow();
         await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
-        int due = await db.Cards.Due(now).CountAsync(cancellationToken);
+        int due = await db.Items.WithDueCard(now).CountAsync(cancellationToken);
         int newCards = await db.Cards.CountAsync(c => c.State == CardState.New, cancellationToken);
         int newAllowed = await RemainingNewTodayAsync(db, cancellationToken);
         return new ReviewCounts(due, Math.Min(newCards, newAllowed));
+    }
+
+    // Reminders only need to know whether anything is due (D63).
+    public async Task<bool> HasDueAsync(CancellationToken cancellationToken = default)
+    {
+        DateTimeOffset now = clock.GetUtcNow();
+        await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        return await db.Items.WithDueCard(now).AnyAsync(cancellationToken);
     }
 
     // When the next card becomes due, for the "nothing to review" message.
@@ -94,8 +102,9 @@ public sealed class ReviewService(
         return await db.ReviewLogs.AnyAsync(l => l.ReviewedAt >= since && l.QuestionType != QuestionType.Lookup, cancellationToken);
     }
 
-    // Null when the item was deleted meanwhile (from the notebook page or another window).
-    public async Task<AnswerResult?> AnswerAsync(long itemId, ReviewRating rating, QuestionType questionType, CancellationToken cancellationToken = default)
+    // Null when the item was deleted meanwhile, or when the card was already answered since the question was built
+    // (expectedReps is ReviewQuestion.Reps): a second click or the app and a notification together rate once (D89).
+    public async Task<AnswerResult?> AnswerAsync(long itemId, ReviewRating rating, QuestionType questionType, int expectedReps, CancellationToken cancellationToken = default)
     {
         if (questionType == QuestionType.Lookup)
         {
@@ -109,14 +118,22 @@ public sealed class ReviewService(
             .Include(i => i.Contexts)
             .AsSplitQuery()
             .SingleOrDefaultAsync(i => i.Id == itemId, cancellationToken);
-        if (item?.Card is not ReviewCard card)
+        if (item?.Card is not ReviewCard card || card.Reps != expectedReps)
         {
             return null;
         }
 
         CardUpdate update = CardUpdater.Apply(card, rating, questionType, now, options.Current.CreateScheduler());
         db.ReviewLogs.Add(update.Log);
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Another answer or a lookup changed the card after it was read here; that one counts.
+            return null;
+        }
 
         ReviewQuestion? again = card.Due <= now + LearnAhead ? ToQuestion(item) : null;
         return new AnswerResult(card.Memory, update.IsLapse, update.BecameLeech, again);

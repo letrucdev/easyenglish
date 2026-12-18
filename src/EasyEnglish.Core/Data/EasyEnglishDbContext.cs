@@ -78,12 +78,15 @@ public sealed class EasyEnglishDbContext(DbContextOptions<EasyEnglishDbContext> 
         card.Property(c => c.State).HasConversion<string>();
         card.Ignore(c => c.Memory);
 
-        // A new card (D75): the values of CardMemory.New, so every insert path, including migrations, gets them.
+        // A new card (D75): the values of CardMemory.New, so every insert path, including migrations, gets them; Step
+        // has no default because null (the Review state) is a valid value EF would otherwise leave out.
         card.Property(c => c.State).HasDefaultValue(CardState.New);
         card.Property(c => c.Due).HasDefaultValueSql(UnixMillisecondsNowSql);
         card.Property(c => c.Reps).HasDefaultValue(0);
         card.Property(c => c.Lapses).HasDefaultValue(0);
         card.Property(c => c.IsLeech).HasDefaultValue(false);
+        // Every answer and lookup raises Reps, so it tells whether the card changed since it was read (D89).
+        card.Property(c => c.Reps).IsConcurrencyToken();
         // Serves the due count and the review queue, which filter and sort on Due.
         card.HasIndex(c => c.Due);
     }

@@ -56,7 +56,7 @@ public sealed class ReviewServiceTests : IDisposable
         await SaveAsync("word2");
         ReviewService service = Service(newPerDay: 2);
 
-        await service.AnswerAsync(first, ReviewRating.Good, QuestionType.Meaning);
+        await service.AnswerAsync(first, ReviewRating.Good, QuestionType.Meaning, database.Reps(first));
         IReadOnlyList<ReviewQuestion> queue = await service.BuildQueueAsync();
 
         // word0 is still learning (due in 10 minutes), so only one more new item is allowed today.
@@ -69,7 +69,7 @@ public sealed class ReviewServiceTests : IDisposable
         long first = await SaveAsync("word0");
         await SaveAsync("word1");
         ReviewService service = Service(newPerDay: 1);
-        await service.AnswerAsync(first, ReviewRating.Easy, QuestionType.Meaning);
+        await service.AnswerAsync(first, ReviewRating.Easy, QuestionType.Meaning, database.Reps(first));
         Assert.AreEqual(0, (await service.BuildQueueAsync()).Count);
 
         clock.Advance(TimeSpan.FromDays(1));
@@ -84,9 +84,9 @@ public sealed class ReviewServiceTests : IDisposable
         long late = await SaveAsync("late");
         await SaveAsync("fresh");
         ReviewService service = Service(newPerDay: 15);
-        await service.AnswerAsync(early, ReviewRating.Easy, QuestionType.Meaning);
+        await service.AnswerAsync(early, ReviewRating.Easy, QuestionType.Meaning, database.Reps(early));
         clock.Advance(TimeSpan.FromMinutes(1));
-        await service.AnswerAsync(late, ReviewRating.Easy, QuestionType.Meaning);
+        await service.AnswerAsync(late, ReviewRating.Easy, QuestionType.Meaning, database.Reps(late));
 
         clock.Advance(TimeSpan.FromDays(60));
         IReadOnlyList<ReviewQuestion> queue = await service.BuildQueueAsync();
@@ -130,7 +130,7 @@ public sealed class ReviewServiceTests : IDisposable
         ReviewQuestion asked = (await service.GetNotificationQuestionAsync(answered: 0))!;
         Assert.IsNotNull(await service.GetDueQuestionAsync(asked.ItemId, asked.Type));
 
-        await service.AnswerAsync(asked.ItemId, ReviewRating.Good, asked.Type);
+        await service.AnswerAsync(asked.ItemId, ReviewRating.Good, asked.Type, database.Reps(asked.ItemId));
 
         Assert.IsNull(await service.GetDueQuestionAsync(asked.ItemId, asked.Type));
     }
@@ -140,7 +140,7 @@ public sealed class ReviewServiceTests : IDisposable
     {
         long id = await SaveAsync("looked");
         ReviewService service = Service(newPerDay: 15);
-        await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning);
+        await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning, database.Reps(id));
         DateTimeOffset reminder = clock.GetUtcNow().AddMinutes(1);
         clock.Advance(TimeSpan.FromDays(30));
 
@@ -148,7 +148,7 @@ public sealed class ReviewServiceTests : IDisposable
         await SaveAsync("looked");
 
         Assert.IsFalse(await service.HasReviewedSinceAsync(reminder));
-        await service.AnswerAsync(id, ReviewRating.Good, QuestionType.Meaning);
+        await service.AnswerAsync(id, ReviewRating.Good, QuestionType.Meaning, database.Reps(id));
         Assert.IsTrue(await service.HasReviewedSinceAsync(reminder));
     }
 
@@ -159,7 +159,7 @@ public sealed class ReviewServiceTests : IDisposable
         ReviewService service = Service(newPerDay: 15);
         await notebook.DeleteAsync(id);
 
-        Assert.IsNull(await service.AnswerAsync(id, ReviewRating.Good, QuestionType.Meaning));
+        Assert.IsNull(await service.AnswerAsync(id, ReviewRating.Good, QuestionType.Meaning, database.Reps(id)));
     }
 
     [TestMethod]
@@ -179,7 +179,7 @@ public sealed class ReviewServiceTests : IDisposable
         long id = await SaveAsync("resilient");
         ReviewService service = Service(newPerDay: 15);
 
-        AnswerResult result = (await service.AnswerAsync(id, ReviewRating.Good, QuestionType.Meaning))!;
+        AnswerResult result = (await service.AnswerAsync(id, ReviewRating.Good, QuestionType.Meaning, database.Reps(id)))!;
 
         Assert.IsNotNull(result.AskAgain);
         Assert.AreEqual(id, result.AskAgain.ItemId);
@@ -193,7 +193,7 @@ public sealed class ReviewServiceTests : IDisposable
         long id = await SaveAsync("resilient");
         ReviewService service = Service(newPerDay: 15);
 
-        AnswerResult result = (await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning))!;
+        AnswerResult result = (await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning, database.Reps(id)))!;
 
         Assert.IsNull(result.AskAgain);
         Assert.AreEqual(CardState.Review, result.Card.State);
@@ -210,7 +210,7 @@ public sealed class ReviewServiceTests : IDisposable
         long id = await SaveAsync("resilient");
         await SaveAsync("fresh");
         ReviewService service = Service(newPerDay: 15);
-        AnswerResult result = (await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning))!;
+        AnswerResult result = (await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning, database.Reps(id)))!;
 
         Assert.AreEqual(result.Card.Due, await service.GetNextDueAsync());
     }
@@ -227,6 +227,23 @@ public sealed class ReviewServiceTests : IDisposable
         Assert.IsGreaterThanOrEqualTo(TimeSpan.FromDays(1), intervals[ReviewRating.Easy]);
     }
 
+    [TestMethod]
+    public async Task GetCountsAsync_AfterLocalMidnightOnTheSameUtcDay_AllowsNewItemsAgain()
+    {
+        // D54 "by local day": in Hanoi (UTC+7), 00:30 local is still 17:30 of the previous UTC day.
+        clock.SetLocalTimeZone(TimeZoneInfo.CreateCustomTimeZone("UTC+07", TimeSpan.FromHours(7), "UTC+07", "UTC+07"));
+        clock.SetUtcNow(new DateTimeOffset(2026, 12, 2, 16, 30, 0, TimeSpan.Zero));
+        long first = await SaveAsync("word0");
+        await SaveAsync("word1");
+        ReviewService service = Service(newPerDay: 1);
+        await service.AnswerAsync(first, ReviewRating.Good, QuestionType.Meaning, database.Reps(first));
+        Assert.AreEqual(0, (await service.GetCountsAsync()).New);
+
+        clock.Advance(TimeSpan.FromHours(1));
+
+        Assert.AreEqual(1, (await service.GetCountsAsync()).New);
+    }
+
     private async Task<ReviewService> ThreeDueAndOneNewAsync()
     {
         long[] learned = [await SaveAsync("first"), await SaveAsync("second"), await SaveAsync("third")];
@@ -234,7 +251,7 @@ public sealed class ReviewServiceTests : IDisposable
         ReviewService service = Service(newPerDay: 15);
         foreach (long id in learned)
         {
-            await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning);
+            await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning, database.Reps(id));
             clock.Advance(TimeSpan.FromMinutes(1));
         }
 

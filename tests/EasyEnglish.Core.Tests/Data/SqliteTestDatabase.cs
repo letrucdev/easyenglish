@@ -45,6 +45,9 @@ internal sealed class SqliteTestDatabase : IDbContextFactory<EasyEnglishDbContex
         return Convert.ToInt64(command.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture);
     }
 
+    // The card's current answer count, which every answer must name (D89); 0 for a deleted item.
+    public int Reps(long itemId) => (int)QueryScalar("SELECT Reps FROM Cards WHERE ItemId = $id", ("$id", itemId));
+
     public void Dispose() => connection.Dispose();
 
     private sealed class QueryCounter : DbCommandInterceptor

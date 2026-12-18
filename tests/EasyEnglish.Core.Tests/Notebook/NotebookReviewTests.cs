@@ -50,7 +50,7 @@ public sealed class NotebookReviewTests : IDisposable
     public async Task SaveAsync_DuplicateOfLearnedItem_CountsALapseAndBringsItBack()
     {
         SaveReceipt first = await SaveAsync("resilient", "first");
-        await review.AnswerAsync(first.ItemId, ReviewRating.Easy, QuestionType.Meaning);
+        await review.AnswerAsync(first.ItemId, ReviewRating.Easy, QuestionType.Meaning, database.Reps(first.ItemId));
         clock.Advance(TimeSpan.FromDays(2));
 
         SaveReceipt merged = await SaveAsync("resilient", "second");
@@ -83,7 +83,7 @@ public sealed class NotebookReviewTests : IDisposable
     public async Task UndoAsync_MergeThatLapsed_RestoresTheCardAndRemovesTheLookup()
     {
         SaveReceipt first = await SaveAsync("resilient", "first");
-        await review.AnswerAsync(first.ItemId, ReviewRating.Easy, QuestionType.Meaning);
+        await review.AnswerAsync(first.ItemId, ReviewRating.Easy, QuestionType.Meaning, database.Reps(first.ItemId));
         CardSnapshot learned;
         await using (EasyEnglishDbContext db = database.CreateDbContext())
         {
@@ -103,7 +103,7 @@ public sealed class NotebookReviewTests : IDisposable
     public async Task DeleteAsync_Item_RemovesItsContextsCardAndHistory()
     {
         SaveReceipt receipt = await SaveAsync("resilient", "first");
-        await review.AnswerAsync(receipt.ItemId, ReviewRating.Good, QuestionType.Meaning);
+        await review.AnswerAsync(receipt.ItemId, ReviewRating.Good, QuestionType.Meaning, database.Reps(receipt.ItemId));
 
         Assert.IsTrue(await notebook.DeleteAsync(receipt.ItemId));
 

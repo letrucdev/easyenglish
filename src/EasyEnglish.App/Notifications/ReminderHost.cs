@@ -65,7 +65,7 @@ public sealed partial class ReminderHost(
         PowerManager.SystemSuspendStatusChanged -= OnSuspendStatusChanged;
     }
 
-    public async Task<int> DueCountAsync() => (await review.GetCountsAsync()).Due;
+    public Task<bool> HasDueAsync() => review.HasDueAsync();
 
     public bool IsBusy() => BusyState.IsBusy();
 
@@ -73,7 +73,7 @@ public sealed partial class ReminderHost(
 
     public Task<bool> HasReviewedSinceAsync(DateTimeOffset since) => review.HasReviewedSinceAsync(since);
 
-    public async Task<bool> HasActivityInWeekAsync(DateOnly weekStart) => (await reports.GetAsync(weekStart)).HasActivity;
+    public Task<bool> HasActivityInWeekAsync(DateOnly weekStart) => reports.HasActivityAsync(weekStart);
 
     private async void OnTick(DispatcherQueueTimer sender, object args) => await CheckAsync();
 

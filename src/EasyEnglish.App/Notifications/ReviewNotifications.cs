@@ -41,6 +41,7 @@ public sealed partial class ReviewNotifications(
     private const string TypeKey = "type";
     private const string DoneKey = "done";
     private const string RatingKey = "rating";
+    private const string RepsKey = "reps";
 
     // A reminder left in Notification Center is stale by the next day (D85).
     private static readonly TimeSpan ReminderLifetime = TimeSpan.FromHours(12);
@@ -179,7 +180,8 @@ public sealed partial class ReviewNotifications(
                 .AddArgument(ItemKey, Invariant(question.ItemId))
                 .AddArgument(TypeKey, type.ToString())
                 .AddArgument(DoneKey, Invariant(done))
-                .AddArgument(RatingKey, rating.ToString()));
+                .AddArgument(RatingKey, rating.ToString())
+                .AddArgument(RepsKey, Invariant(question.Reps)));
         }
 
         // A fifth button would squeeze the ratings; "Continue in app" goes to the "..." menu (clicking the body opens
@@ -191,15 +193,16 @@ public sealed partial class ReviewNotifications(
     private async Task RateAsync(NotificationClick click)
     {
         if (!TryReadStep(click, out long itemId, out QuestionType type, out int done)
-            || !TryParseDefined(click.Get(RatingKey), out ReviewRating rating))
+            || !TryParseDefined(click.Get(RatingKey), out ReviewRating rating)
+            || !int.TryParse(click.Get(RepsKey), NumberStyles.None, CultureInfo.InvariantCulture, out int reps))
         {
             return;
         }
 
-        // Deleted, or already reviewed in the app since this notification was shown: never rate a card twice.
-        if (await review.GetDueQuestionAsync(itemId, type) is not null)
+        // Deleted, or already answered since this notification was shown (a second click, or the app): the first
+        // rating counts and this one is ignored (D89).
+        if (await review.AnswerAsync(itemId, rating, type, reps) is not null)
         {
-            await review.AnswerAsync(itemId, rating, type);
             await dueCount.RefreshAsync();
         }
 

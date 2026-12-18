@@ -21,7 +21,8 @@ public sealed class NotebookTransfer(IDbContextFactory<EasyEnglishDbContext> con
     {
         WriteIndented = true,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        Converters = { new JsonStringEnumConverter() },
+        // Only named members: a number in the file would reach the CHECK constraints instead of failing here.
+        Converters = { new JsonStringEnumConverter(namingPolicy: null, allowIntegerValues: false) },
     };
 
     public async Task<int> ExportAsync(Stream destination, CancellationToken cancellationToken = default)

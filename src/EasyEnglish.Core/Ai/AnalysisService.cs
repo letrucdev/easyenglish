@@ -253,10 +253,15 @@ public sealed partial class AnalysisService(
         {
             await db.SaveChangesAsync(CancellationToken.None);
         }
-        catch (DbUpdateException exception)
+        catch (DbUpdateException exception) when (SqliteErrors.IsPrimaryKeyViolation(exception))
         {
             // The same request finished twice at once; the first stored result stays.
             LogCacheWriteSkipped(exception);
+        }
+        catch (DbUpdateException exception)
+        {
+            // The answer was paid for and is still shown; only the next identical request asks again.
+            LogCacheWriteFailed(exception);
         }
     }
 
@@ -312,4 +317,7 @@ public sealed partial class AnalysisService(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "An AI result was already cached by a parallel request.")]
     private partial void LogCacheWriteSkipped(Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "An AI result could not be cached.")]
+    private partial void LogCacheWriteFailed(Exception exception);
 }

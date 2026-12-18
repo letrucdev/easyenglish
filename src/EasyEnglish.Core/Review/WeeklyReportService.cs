@@ -25,17 +25,22 @@ public sealed class WeeklyReportService(IDbContextFactory<EasyEnglishDbContext> 
     public DateOnly CurrentWeekStart() =>
         LocalCalendar.WeekStart(LocalCalendar.LocalDate(clock.GetUtcNow(), clock.LocalTimeZone));
 
+    // D67: a week without any review sends no report.
+    public async Task<bool> HasActivityAsync(DateOnly weekStart, CancellationToken cancellationToken = default)
+    {
+        (DateTimeOffset from, DateTimeOffset to) = Bounds(weekStart);
+        await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        return await Answers(db.ReviewLogs, from, to).AnyAsync(cancellationToken);
+    }
+
     public async Task<WeeklyReport> GetAsync(DateOnly weekStart, CancellationToken cancellationToken = default)
     {
         TimeZoneInfo zone = clock.LocalTimeZone;
-        DateTimeOffset from = LocalCalendar.ToInstant(weekStart, TimeOnly.MinValue, zone);
-        DateTimeOffset to = LocalCalendar.ToInstant(LocalCalendar.NextWeekStart(weekStart), TimeOnly.MinValue, zone);
+        (DateTimeOffset from, DateTimeOffset to) = Bounds(weekStart);
 
         await using EasyEnglishDbContext db = await contextFactory.CreateDbContextAsync(cancellationToken);
         IQueryable<ReviewLog> week = db.ReviewLogs.Where(l => l.ReviewedAt >= from && l.ReviewedAt < to);
-
-        // A lookup in a popup is recorded (D11) but is not a review the learner did.
-        IQueryable<ReviewLog> answers = week.Where(l => l.QuestionType != QuestionType.Lookup);
+        IQueryable<ReviewLog> answers = Answers(db.ReviewLogs, from, to);
 
         int learned = await answers.CountFirstAnsweredAsync(from, cancellationToken);
 
@@ -60,4 +65,15 @@ public sealed class WeeklyReportService(IDbContextFactory<EasyEnglishDbContext> 
         double? retention = matureAnswers == 0 ? null : (double)matureRemembered / matureAnswers;
         return new WeeklyReport(weekStart, learned, times.Count, retention, days, forgotten);
     }
+
+    private (DateTimeOffset From, DateTimeOffset To) Bounds(DateOnly weekStart)
+    {
+        TimeZoneInfo zone = clock.LocalTimeZone;
+        return (LocalCalendar.ToInstant(weekStart, TimeOnly.MinValue, zone),
+            LocalCalendar.ToInstant(LocalCalendar.NextWeekStart(weekStart), TimeOnly.MinValue, zone));
+    }
+
+    // A lookup in a popup is recorded (D11) but is not a review the learner did.
+    private static IQueryable<ReviewLog> Answers(IQueryable<ReviewLog> logs, DateTimeOffset from, DateTimeOffset to) =>
+        logs.Where(l => l.ReviewedAt >= from && l.ReviewedAt < to && l.QuestionType != QuestionType.Lookup);
 }
