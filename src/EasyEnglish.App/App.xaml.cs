@@ -28,13 +28,8 @@ public partial class App : Application
 
     public App()
     {
+        // The theme is set per window by ThemeService, so it can change while the app runs (D99).
         Services = ConfigureServices();
-        AppTheme theme = Services.GetRequiredService<SettingsStore>().Current.Theme;
-        if (theme != AppTheme.System)
-        {
-            RequestedTheme = theme == AppTheme.Dark ? ApplicationTheme.Dark : ApplicationTheme.Light;
-        }
-
         InitializeComponent();
         UnhandledException += OnUnhandledException;
     }
@@ -102,6 +97,7 @@ public partial class App : Application
         services.AddDbContextFactory<EasyEnglishDbContext>(options => options.UseSqlite($"Data Source={AppPaths.DatabaseFile}"));
 
         services.AddSingleton<SettingsStore>();
+        services.AddSingleton<ThemeService>();
         services.AddSingleton(new DpapiKeyStore(AppPaths.KeysFolder));
         services.AddSingleton<IApiKeyStore>(provider => provider.GetRequiredService<DpapiKeyStore>());
         services.AddSingleton<IAiConfigurationSource, AiConfigurationSource>();

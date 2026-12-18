@@ -28,6 +28,8 @@ public static class Dialogs
             PrimaryButtonText = primaryText,
             CloseButtonText = Texts.CancelButtonText,
             DefaultButton = defaultButton,
+            // A dialog does not inherit the window root's theme by itself (D99).
+            RequestedTheme = (root.Content as FrameworkElement)?.ActualTheme ?? ElementTheme.Default,
         };
     }
 }

@@ -207,7 +207,7 @@
   <data name="StartupCard.Header"><value>Khởi động cùng Windows</value></data>
   <data name="StartupCard.Description"><value>Chạy ẩn ở khay hệ thống để luôn sẵn sàng dịch</value></data>
   <data name="ThemeCard.Header"><value>Giao diện</value></data>
-  <data name="ThemeCard.Description"><value>Sáng, tối hoặc theo cài đặt của Windows (áp dụng khi mở lại ứng dụng)</value></data>
+  <data name="ThemeCard.Description"><value>Sáng, tối hoặc theo cài đặt của Windows</value></data>
   <data name="ThemeSystem"><value>Theo Windows</value></data>
   <data name="ThemeLight"><value>Sáng</value></data>
   <data name="ThemeDark"><value>Tối</value></data>

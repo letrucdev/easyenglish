@@ -20,6 +20,9 @@ public static class AppPaths
 
     public static Uri AppIconUri { get; } = new($"ms-appx:///{AppIconFile}");
 
+    // AppWindow.SetIcon takes a fully qualified path: https://learn.microsoft.com/windows/windows-app-sdk/api/winrt/microsoft.ui.windowing.appwindow.seticon
+    public static string AppIconPath { get; } = Path.Combine(AppContext.BaseDirectory, AppIconFile);
+
     // Shipped read-only with the package; built by tools/build-dictionary.ps1.
     public static string DictionaryFile { get; } = Path.Combine(AppContext.BaseDirectory, "Assets", "Dictionary", Core.Dictionary.DictionarySchema.FileName);
 }

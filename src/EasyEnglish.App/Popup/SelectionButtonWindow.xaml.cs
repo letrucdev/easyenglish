@@ -1,6 +1,7 @@
 using EasyEnglish.App.Infrastructure;
 using EasyEnglish.Core.Capture;
 
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 
@@ -32,6 +33,7 @@ public sealed partial class SelectionButtonWindow : Window
         InitializeComponent();
         Title = Texts.AppDisplayName;
         WindowStyling.MakeFloating(this, takesFocus: false);
+        App.Services.GetRequiredService<ThemeService>().Track(this);
         fade = new WindowFade(this);
         hideTimer = DispatcherQueue.CreateTimer();
         hideTimer.Interval = AutoHideAfter;

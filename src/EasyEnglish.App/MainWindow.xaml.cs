@@ -30,7 +30,8 @@ public sealed partial class MainWindow : Window
         Title = Texts.AppDisplayName;
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
-        AppWindow.SetIcon(AppPaths.AppIconFile);
+        AppWindow.SetIcon(AppPaths.AppIconPath);
+        App.Services.GetRequiredService<ThemeService>().Track(this);
 
         DueCount dueCount = App.Services.GetRequiredService<DueCount>();
         SetDueCount(dueCount.Current);
