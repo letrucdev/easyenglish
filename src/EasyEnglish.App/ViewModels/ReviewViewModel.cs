@@ -150,6 +150,12 @@ public sealed partial class ReviewViewModel(
     public partial string EmptyTitle { get; set; } = string.Empty;
 
     [ObservableProperty]
+    public partial string EmptyDescription { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool IsNotebookEmpty { get; set; }
+
+    [ObservableProperty]
     public partial string NextReviewText { get; set; } = string.Empty;
 
     [ObservableProperty]
@@ -185,8 +191,11 @@ public sealed partial class ReviewViewModel(
         queue.AddRange(await review.BuildQueueAsync());
         if (queue.Count == 0)
         {
-            EmptyTitle = await notebook.CountAsync() == 0 ? Texts.ReviewEmptyNotebook : Texts.ReviewNothingDue;
+            IsNotebookEmpty = await notebook.CountAsync() == 0;
+            EmptyTitle = IsNotebookEmpty ? Texts.ReviewEmptyNotebook : Texts.ReviewNothingDue;
             NextReviewText = await NextReviewTextAsync();
+            // One sentence a line, so the centred text never leaves a lone word on its last line.
+            EmptyDescription = IsNotebookEmpty ? Texts.ReviewEmptyNotebookHint : $"{Texts.ReviewNothingDueHint}\n{NextReviewText}".TrimEnd();
             Mode = ReviewMode.Empty;
             return;
         }

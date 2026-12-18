@@ -24,6 +24,13 @@ foreach ($file in $files) {
         }
     }
 
+    # Rule 6: an empty state is centred in the area it replaces, never pinned to the top.
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '<controls:EmptyState\b[^>]*VerticalAlignment="Top"') {
+            $problems.Add("${relative}:$($i + 1): EmptyState pinned to the top; leave it centred in the area it replaces.")
+        }
+    }
+
     # Rule 2: every page derives from ResponsivePage, which switches its Wide/Narrow states while measuring.
     if ($file.DirectoryName -like '*\Pages') {
         if (-not ($lines -match 'x:Name="Narrow"')) {

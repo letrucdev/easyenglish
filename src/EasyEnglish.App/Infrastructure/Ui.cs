@@ -23,6 +23,8 @@ public static class Ui
 
     public static bool Not(bool value) => !value;
 
+    public static string Choose(bool condition, string whenTrue, string whenFalse) => condition ? whenTrue : whenFalse;
+
     // Styles hold {ThemeResource} brushes, so the chip follows the element's theme; a brush read here would not.
     public static Style RoleChipStyle(SegmentRole role) => AppStyle(role switch
     {

@@ -50,27 +50,26 @@
             <ProgressRing Width="16" Height="16" VerticalAlignment="Bottom" Margin="0,0,0,6" IsActive="{x:Bind ViewModel.IsLoading}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsLoading)}" />
         </StackPanel>
 
-        <!-- Nothing saved yet: one message for the whole page, no empty list or detail beside it. -->
-        <controls:EmptyState x:Uid="NotebookEmptyState" Grid.Row="1" Glyph="&#xE8F1;" VerticalAlignment="Top" Margin="0,48,0,0"
+        <!-- Nothing saved yet: one message centred on the whole page, no empty list or detail beside it. -->
+        <controls:EmptyState x:Uid="NotebookEmptyState" Grid.Row="1" Glyph="&#xE8F1;" Margin="0,0,0,24"
                              Visibility="{x:Bind infra:Ui.Show(ViewModel.IsNotebookEmpty)}" />
 
-        <Grid x:Name="Body" Grid.Row="1" Margin="0,0,0,24" Visibility="{x:Bind infra:Ui.Hide(ViewModel.IsNotebookEmpty)}">
+        <Grid x:Name="Body" Grid.Row="1" Margin="0,0,0,24" RowSpacing="8" Visibility="{x:Bind infra:Ui.Hide(ViewModel.IsNotebookEmpty)}">
             <Grid.ColumnDefinitions>
                 <!-- Widths are set by NotebookPage.UpdatePanes for the wide and narrow layouts. -->
                 <ColumnDefinition x:Name="ListColumn" />
                 <ColumnDefinition x:Name="GapColumn" />
                 <ColumnDefinition x:Name="DetailColumn" Width="3*" />
             </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
             <!-- List pane: search and filters sit on top of the list they filter, on the same left edge. -->
-            <Grid x:Name="ListPane" RowSpacing="8">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
+            <StackPanel x:Name="ListFilters" Spacing="8">
                 <AutoSuggestBox x:Uid="NotebookSearch" QueryIcon="Find" Text="{x:Bind ViewModel.Search, Mode=TwoWay}" />
-                <Grid Grid.Row="1" ColumnSpacing="8">
+                <Grid ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -84,43 +83,44 @@
                         </StackPanel>
                     </ToggleButton>
                 </Grid>
+            </StackPanel>
 
-                <ListView x:Name="ItemsList" Grid.Row="2" Margin="0,4,0,0" ItemsSource="{x:Bind ViewModel.Rows}"
-                          SelectedItem="{x:Bind ViewModel.SelectedRow, Mode=TwoWay}" SelectionMode="Single"
-                          Visibility="{x:Bind infra:Ui.Hide(ViewModel.HasNoMatches)}">
-                    <ListView.ItemTemplate>
-                        <DataTemplate x:DataType="vm:NotebookRowViewModel">
-                            <Grid Padding="0,8" ColumnSpacing="8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="{x:Bind Term, Mode=OneTime}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
-                                    <TextBlock Text="{x:Bind Meaning}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                    <Border Style="{StaticResource LeechPillStyle}" Visibility="{x:Bind infra:Ui.Show(IsLeech), Mode=OneTime}">
-                                        <TextBlock x:Uid="LeechTag" Style="{StaticResource LeechTextStyle}" />
-                                    </Border>
-                                    <Border Style="{StaticResource PillBorderStyle}">
-                                        <TextBlock Text="{x:Bind KindText, Mode=OneTime}" Style="{StaticResource CaptionTextBlockStyle}" />
-                                    </Border>
-                                </StackPanel>
-                            </Grid>
-                        </DataTemplate>
-                    </ListView.ItemTemplate>
-                </ListView>
+            <!-- Shown by NotebookPage.UpdatePanes: hidden in narrow detail and when nothing matches. -->
+            <ListView x:Name="ItemsList" Grid.Row="1" Margin="0,4,0,0" ItemsSource="{x:Bind ViewModel.Rows}"
+                      SelectedItem="{x:Bind ViewModel.SelectedRow, Mode=TwoWay}" SelectionMode="Single">
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:NotebookRowViewModel">
+                        <Grid Padding="0,8" ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{x:Bind Term, Mode=OneTime}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                <TextBlock Text="{x:Bind Meaning}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <Border Style="{StaticResource LeechPillStyle}" Visibility="{x:Bind infra:Ui.Show(IsLeech), Mode=OneTime}">
+                                    <TextBlock x:Uid="LeechTag" Style="{StaticResource LeechTextStyle}" />
+                                </Border>
+                                <Border Style="{StaticResource PillBorderStyle}">
+                                    <TextBlock Text="{x:Bind KindText, Mode=OneTime}" Style="{StaticResource CaptionTextBlockStyle}" />
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
 
-                <controls:EmptyState x:Uid="NoMatchesState" Grid.Row="2" Glyph="&#xE721;" VerticalAlignment="Top" Margin="0,24,0,0"
-                                     Visibility="{x:Bind infra:Ui.Show(ViewModel.HasNoMatches)}">
-                    <controls:EmptyState.Action>
-                        <Button x:Uid="ClearFiltersButton" Command="{x:Bind ViewModel.ClearFiltersCommand}" />
-                    </controls:EmptyState.Action>
-                </controls:EmptyState>
-            </Grid>
+            <!-- Nothing matches: the list and the card both go, so the message is centred under the filters across the whole body. -->
+            <controls:EmptyState x:Uid="NoMatchesState" Grid.Row="1" Grid.ColumnSpan="3" Glyph="&#xE721;"
+                                 Visibility="{x:Bind infra:Ui.Show(ViewModel.HasNoMatches)}">
+                <controls:EmptyState.Action>
+                    <Button x:Uid="ClearFiltersButton" Command="{x:Bind ViewModel.ClearFiltersCommand}" />
+                </controls:EmptyState.Action>
+            </controls:EmptyState>
 
-            <Border x:Name="DetailCard" Grid.Column="2" Style="{StaticResource CardBorderStyle}" Padding="0">
+            <Border x:Name="DetailCard" Grid.Column="2" Grid.RowSpan="2" Style="{StaticResource CardBorderStyle}" Padding="0">
                 <Grid>
                     <controls:EmptyState x:Name="NoSelectionState" x:Uid="NoSelectionState" Glyph="&#xE8A9;" />
                     <ScrollViewer x:Name="DetailPane" Visibility="Collapsed">

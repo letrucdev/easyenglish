@@ -67,9 +67,11 @@ public sealed partial class NotebookPage : ResponsivePage
     {
         bool hasDetail = ViewModel.HasDetail;
         bool showList = !IsNarrow || !hasDetail;
-        // One empty state at a time (docs/ui-layout.md): with no matching items, the list pane says so and the card goes.
+        // One empty state at a time (docs/ui-layout.md): with no matching items, the list and the card go and one
+        // message under the filters says so.
         bool showCard = hasDetail || (!IsNarrow && !ViewModel.HasNoMatches);
-        ListPane.Visibility = showList ? Visibility.Visible : Visibility.Collapsed;
+        ListFilters.Visibility = showList ? Visibility.Visible : Visibility.Collapsed;
+        ItemsList.Visibility = showList && !ViewModel.HasNoMatches ? Visibility.Visible : Visibility.Collapsed;
         DetailCard.Visibility = showCard ? Visibility.Visible : Visibility.Collapsed;
         DetailPane.Visibility = hasDetail ? Visibility.Visible : Visibility.Collapsed;
         NoSelectionState.Visibility = hasDetail ? Visibility.Collapsed : Visibility.Visible;

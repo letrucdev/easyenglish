@@ -4,7 +4,7 @@ Rules for every page and settings card of the app (decision D60). They exist bec
 twice: content shifted right and cut off when the navigation pane closed, a search box centred away from the title,
 two empty messages on one page, and a number box drifting away from the right edge of its settings card.
 
-Run `.\tools\check-layout.ps1` before committing UI changes; it checks rules 1, 2 and 3. The others are checked by
+Run `.\tools\check-layout.ps1` before committing UI changes; it checks rules 1, 2, 3 and part of 6. The others are checked by
 looking, using the checklist at the end.
 
 ## 1. Left edges come from the page, never from MaxWidth
@@ -57,9 +57,13 @@ looking, using the checklist at the end.
 
 ## 6. One empty state at a time
 
-- Use `controls:EmptyState` (icon, title, description, at most one action). A page shows at most one: an empty
-  notebook hides the list and the detail; a search with no result shows one message with "Clear filters" in the list
-  pane.
+- Use `controls:EmptyState` (icon, title, description, at most one action). It is centred, both ways, in the area
+  of the content it replaces: the whole page below the title when the page has nothing to show (outside any
+  `ContentColumn`, which would push it left on a wide window), the whole body below the filters when a search
+  hides both the list and the detail, the detail card when nothing is selected. Never pin it to the top with a
+  margin; a loading ring that stands in for the same content sits in the same place.
+- A page shows at most one: an empty notebook hides the list and the detail; a search with no result hides both
+  and shows one message with "Clear filters".
 
 ## 7. Buttons say what they do
 

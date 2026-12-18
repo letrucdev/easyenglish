@@ -377,9 +377,11 @@
   <!-- Review page -->
   <data name="ReviewTitle.Text"><value>Ôn tập</value></data>
   <data name="ReviewRemaining"><value>Còn {0} mục</value></data>
-  <data name="OpenNotebookButton.Content"><value>Mở sổ tay</value></data>
-  <data name="ReviewEmptyNotebook"><value>Sổ tay còn trống, chưa có gì để ôn.</value></data>
-  <data name="ReviewNothingDue"><value>Đã ôn xong. Không có mục nào cần ôn lúc này.</value></data>
+  <data name="OpenNotebookText.Text"><value>Mở sổ tay</value></data>
+  <data name="ReviewEmptyNotebook"><value>Sổ tay còn trống</value></data>
+  <data name="ReviewEmptyNotebookHint"><value>Lưu từ hoặc câu từ popup dịch, rồi quay lại đây để ôn.</value></data>
+  <data name="ReviewNothingDue"><value>Đã ôn xong</value></data>
+  <data name="ReviewNothingDueHint"><value>Không còn mục nào đến hạn.</value></data>
   <data name="QuestionMeaning"><value>Nhớ nghĩa</value></data>
   <data name="QuestionCloze"><value>Điền vào chỗ trống</value></data>
   <data name="QuestionTypeWord"><value>Gõ từ tiếng Anh</value></data>

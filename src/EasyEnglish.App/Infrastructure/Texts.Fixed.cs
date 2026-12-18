@@ -103,7 +103,11 @@ public static partial class Texts
 
     public static string ReviewEmptyNotebook => Get(nameof(ReviewEmptyNotebook));
 
+    public static string ReviewEmptyNotebookHint => Get(nameof(ReviewEmptyNotebookHint));
+
     public static string ReviewNothingDue => Get(nameof(ReviewNothingDue));
+
+    public static string ReviewNothingDueHint => Get(nameof(ReviewNothingDueHint));
 
     public static string ReviewShortcutRecall => Get(nameof(ReviewShortcutRecall));
 
