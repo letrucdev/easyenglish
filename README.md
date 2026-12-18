@@ -15,6 +15,8 @@ cạnh con trỏ. Tích vào những gì muốn nhớ để lưu vào sổ tay, 
    sau khi bôi đen, hoặc chỉ mở bằng phím tắt.
 3. Tích vào mục muốn nhớ để lưu vào sổ tay, rồi ôn lại ở trang **Ôn tập** khi đến hạn.
 
+<img src="docs/screenshots/settings.png" alt="Cài đặt: cách mở popup dịch, tự động phát âm, trình độ, mục tiêu học và giọng mặc định" width="720">
+
 EasyEnglish chạy ẩn ở khay hệ thống (góc dưới bên phải màn hình). Từ khay có thể mở ứng dụng, vào ôn tập, hoặc tạm
 dừng bắt văn bản khi không cần.
 
@@ -59,7 +61,11 @@ Dùng Claude (Anthropic), OpenAI hoặc dịch vụ tương thích OpenAI (OpenR
 hoặc Ollama chạy ngay trên máy. Trang chủ hiện chi phí AI trong tháng, và bạn có thể đặt hạn mức chi tiêu: vượt hạn
 mức thì các dịch vụ tính phí tạm dừng, từ điển và Ollama vẫn dùng được.
 
-<img src="docs/screenshots/settings.png" alt="Cài đặt: cách mở popup dịch, tự động phát âm, trình độ, mục tiêu học và giọng mặc định" width="720">
+Có thể thêm nhiều dịch vụ: dịch vụ mặc định được thử trước, nếu lỗi thì tự chuyển sang dịch vụ tiếp theo. Với mỗi
+dịch vụ bạn chọn model (model đầu danh sách là loại nhanh, rẻ và đủ để dịch) và nhập khóa API. Khóa được mã hóa và
+chỉ lưu trên máy này.
+
+<img src="docs/screenshots/ai-providers.png" alt="Cài đặt mục Nhà cung cấp AI: dịch vụ Claude mặc định với model claude-haiku-5-5 và khóa API đã lưu, hạn mức chi tiêu 7 USD mỗi tháng, đã dùng 0,02 USD" width="720">
 
 ## Dữ liệu và quyền riêng tư
 
