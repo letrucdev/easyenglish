@@ -8,8 +8,8 @@
       "sourceType": "github"
     },
     "dotnet-pinvoke": {
-      "commit": "a82b402b5196b2a9d9d4f298d19981d5d75d86f6",
-      "computedHash": "5a7367cc0548e2d6845771e2e0af9aaff0be0c8e977c3babc1b23e051d463a21",
+      "commit": "fba1556753d1beaf23c7469eed70719bdf4cc639",
+      "computedHash": "59af45efbb3479bf5b3111f9c1ebba8132e0a2b81f26a4988b62a35e69b088a3",
       "skillPath": "plugins/dotnet-advanced/skills/dotnet-pinvoke/SKILL.md",
       "source": "dotnet/skills",
       "sourceType": "github"
@@ -28,6 +28,13 @@
       "source": "vercel-labs/skills",
       "sourceType": "github"
     },
+    "grill-me": {
+      "commit": "3f19412dcbaea697b244c07d88f9d246a4e410a9",
+      "computedHash": "edb068015d50ce77ea3f195b27169016ae39bf850bfdc86794eb78406282fd65",
+      "skillPath": "skills/grill-me/SKILL.md",
+      "source": "letrucdev/agent-skills",
+      "sourceType": "github"
+    },
     "grilling": {
       "commit": "4cf254eb8ad1036500595515332f8b3030c25cce",
       "computedHash": "d5a97de4772ce8bd340be2870235fe94a0c97ec19cfb33f1d9459d59a9dbbd40",
@@ -35,23 +42,30 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "native-ui-design": {
+      "commit": "3f19412dcbaea697b244c07d88f9d246a4e410a9",
+      "computedHash": "66b0c2df3d9f8dca5ad780be2fd9de7df092e32048ba8e125ea00906253d307c",
+      "skillPath": "skills/native-ui-design/SKILL.md",
+      "source": "letrucdev/agent-skills",
+      "sourceType": "github"
+    },
     "optimizing-ef-core-queries": {
-      "commit": "a82b402b5196b2a9d9d4f298d19981d5d75d86f6",
-      "computedHash": "14bd45305955f1592917ad2ef1e3791c65bf50dd5c654b03cb6342cd6ddfbaba",
+      "commit": "fba1556753d1beaf23c7469eed70719bdf4cc639",
+      "computedHash": "a2b00ae9fb490c274cd8fc32e76a701a7702a973892a537c2a4bbb451fcd2d9d",
       "skillPath": "plugins/dotnet-data/skills/optimizing-ef-core-queries/SKILL.md",
       "source": "dotnet/skills",
       "sourceType": "github"
     },
     "research-first-review": {
-      "commit": "77233c741bc8cc7c0b73446fc117d132c9da0d13",
-      "computedHash": "e74962e951b6af88e02251027ceb4969f558f8515380b5eb146e4fb359adff58",
+      "commit": "3f19412dcbaea697b244c07d88f9d246a4e410a9",
+      "computedHash": "0611638f43317724e4eaf85acb740d5c9554cbf0796bf45aa9f62d8eceabe579",
       "skillPath": "skills/research-first-review/SKILL.md",
       "source": "letrucdev/agent-skills",
       "sourceType": "github"
     },
     "research-first-workflow": {
-      "commit": "77233c741bc8cc7c0b73446fc117d132c9da0d13",
-      "computedHash": "c9e2dab968a89ee31322025ade1cd9598b24cecf127d0394e727364cf12ae9f9",
+      "commit": "3f19412dcbaea697b244c07d88f9d246a4e410a9",
+      "computedHash": "8b5fc3ed19bf5b9fd9e8699c983aa898d20acf23d4e544230d1080e21b355187",
       "skillPath": "skills/research-first-workflow/SKILL.md",
       "source": "letrucdev/agent-skills",
       "sourceType": "github"

@@ -12,9 +12,10 @@ note in the report what could not be checked.
   variables, both forms work.
 - **Error precedence matches the documents.** Send one request that breaks two rules at once and check that the first
   rule in the documented order is the one reported.
-- **Concurrency holds.** When the documents promise a guarantee under concurrent requests, a test sends at least as
-  many parallel requests as the connection pool allows and asserts the result. It also checks that no request fails
-  with a deadlock or timeout. How to get there (locks, constraints, retries) comes from the database skill found in step 3.
+- **Concurrency holds** for every write that two requests or messages can run at once, whether or not the documents
+  mention concurrency (`database.md` › "Concurrency: no lost updates, no duplicates"). A test sends at least as many
+  parallel requests as the connection pool allows, or delivers the same message twice, and asserts the result: no
+  lost update, no duplicate row, no limit exceeded. It also checks that no request fails with a deadlock or timeout.
 - **Access is checked on every path** when the change touches authentication or authorization: each protected
   route, handler and query goes through the library's check, and tests cover an allowed user, a denied user, an
   anonymous request and another user's or tenant's resource (`security.md` › "Rules the code keeps").

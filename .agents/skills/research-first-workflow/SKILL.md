@@ -1,6 +1,6 @@
 ---
 name: research-first-workflow
-compatibility: Any Agent Skills client (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, ...). Needs git, npx for the skills CLI, and internet access for web search and page fetch. Uses the grilling and domain-modeling skills from mattpocock/skills and find-skills from vercel-labs/skills.
+compatibility: Any Agent Skills client (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, ...). Needs git, npx for the skills CLI, and internet access for web search and page fetch. Uses grill-me from this repository, domain-modeling from mattpocock/skills and find-skills from vercel-labs/skills.
 description: A research-first way to build a feature, fix a bug or refactor in any codebase - interview the user first (unclear terms and principles searched, then confirmed with the user), work on a branch, research the official docs of the versions in use and how well-maintained projects solve the same problem, reuse libraries, framework tooling and agent skills instead of hand-written code, ask the user which authentication method and authorization model to use and implement them with a library that supports them, keep relational schemas in 3NF and queries free of injection and N+1, assess before editing, implement with Clean Code inside the project's structure (named constants and enums, comments only for the why, the project's linter and formatter passing), and merge only after review and passing tests. Use before any non-trivial change, and whenever a change touches a library or framework.
 ---
 
@@ -14,8 +14,9 @@ agent skills found and installed in step 3 and followed inside this workflow. Su
 migrations, indexes, locking and concurrency), security, performance, infrastructure and deployment, accessibility,
 and a framework's internals.
 
-**Languages.** Answer the user in the language the user writes in. Write in English everything else the user did not
-ask to have in another language: messages to other agents and subagents; documents and records (the assessment,
+**Languages.** Answer and ask the user in the language of the user's latest message, whatever that language is, and
+switch when the user switches. Write in English everything else the user did not ask to have
+in another language: messages to other agents and subagents; documents and records (the assessment,
 decision logs, conventions, READMEs, ADRs, code comments, commit messages, PR descriptions); examples. User-facing
 texts of the product follow the language of its business documents.
 
@@ -40,20 +41,21 @@ this skill; the principles SOLID, Clean Code, Clean Architecture and DDD are inc
 4. When no one can answer, use the authoritative definition and record the term, its source and the open question in
    the decision log.
 
-**Then interview the user before any work.** Use the `grilling` skill from
-[mattpocock/skills](https://github.com/mattpocock/skills) (the model-invocable core of its `grill-me` and
-`grill-with-docs`): invoke it, or read its `SKILL.md` when the agent cannot invoke one skill from another. Use it to settle the goal, scope, constraints, edge cases and what "done" means. Also use
-`domain-modeling` from the same repository when the project keeps a glossary or ADRs. Look up facts in the code
-yourself; put only decisions to the user. Start step 0 once the user confirms the shared understanding, and carry the
-answers into steps 3 and 4. If `grilling` is not installed, ask the user to install it
-(`npx skills add https://github.com/mattpocock/skills --skill grilling`); meanwhile interview the same way: rounds of
-numbered questions, each with your recommended answer, until every decision is settled. When no one can answer, take
-your recommended answers and record each question and answer in the decision log.
+**Then interview the user before any work.** Use the `grill-me` skill from this repository: invoke it, or read its
+`SKILL.md` when the agent cannot invoke one skill from another. Use it to settle the goal, scope, constraints, edge
+cases and what "done" means, and to raise every odd or risky point of the request before anything else. Also use
+`domain-modeling` from [mattpocock/skills](https://github.com/mattpocock/skills) when the project keeps a glossary or
+ADRs. Start step 0 once the user confirms the decision list, and carry it into steps 3 and 4. If `grill-me` is not
+installed, ask the user to install it (`npx skills add https://github.com/letrucdev/agent-skills --skill grill-me`).
+When no one can answer, take your recommended answers and record each question and answer in the decision log.
 
 **Asking means stopping.** Asking the user means ending your turn with the questions and waiting for the answers,
 before any edit. "No one can answer", here and in the reference files, applies only when the user or the project's
 instructions say so (for example "I am not available, decide yourself"). A session that only looks non-interactive,
 such as a print-mode or scripted run, is not a reason to take the recommended answers: ask and stop.
+
+**Ask with choices.** Every question in this skill and its reference files, inside the interview or later, is asked
+the way `grill-me` step 4 asks: options with the recommended one first, and a way to type a different decision.
 
 **Authentication and authorization are always the user's choice.** When the change touches authentication,
 authorization, sessions, tokens or access to protected data, read [references/security.md](references/security.md)
@@ -67,6 +69,10 @@ migrations or SQL queries, ask its section 1 questions in this interview (`snake
 date-times are stored) unless the project's conventions already answer them, and apply the rest of the file: 3NF
 unless a denormalization is recorded with its reason, no SQL injection, no N+1 queries, no redundant indexes or
 oversized columns, pagination, sorting, search and filtering in the backend and the database, English codes in compared columns, defaults in the database, and a review of every database change.
+**User interfaces follow the `native-ui-design` skill.** When the change creates or changes a screen, component,
+page or mockup, invoke it (or read its `SKILL.md`) and ask its style question in this interview unless the project's
+design system or the user already settled the style; install it if missing
+(`npx skills add https://github.com/letrucdev/agent-skills --skill native-ui-design`).
 
 ## 0. Work on a branch
 
@@ -101,7 +107,9 @@ disagree, the higher one wins. Keep the URL of everything you rely on.
 1. **Official documentation**, read first, for every library, framework, platform API and protocol the change uses:
    - the reference guide, API docs, migration notes and known issues at the version in use;
    - the library's own repository (README, docs folder, samples, tests, changelog, issues);
-   - the specification for a protocol or format (RFC, W3C, ECMAScript, OWASP for security);
+   - the specification for a protocol or format (RFC, W3C, ECMAScript, OWASP for security; the security ones are listed
+     in [references/security.md](references/security.md) section 5, always checked and followed at their latest
+     version);
    - the installed source code in the dependency folder, to confirm a detail the docs leave out.
 
    Open the docs directly; a general web search is not reading them. Get the docs and repository URLs from the
@@ -143,7 +151,7 @@ agent skills with `find-skills` for every library in use and every deep technica
 security, performance, infrastructure, …), and each library's MCP server and CLI generators. Each
 section ends with what to record in the assessment. When the change touches authentication or authorization, also
 apply [references/security.md](references/security.md); when it touches a relational database, also apply
-[references/database.md](references/database.md).
+[references/database.md](references/database.md); when it touches a user interface, also apply `native-ui-design`.
 
 ## 4. Assess before editing
 
