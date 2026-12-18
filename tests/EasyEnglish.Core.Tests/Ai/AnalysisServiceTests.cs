@@ -1,6 +1,7 @@
 using EasyEnglish.Core.Ai;
 using EasyEnglish.Core.Ai.Analysis;
 using EasyEnglish.Core.Data;
+using EasyEnglish.Core.Notebook;
 using EasyEnglish.Core.Tests.Data;
 
 using Microsoft.EntityFrameworkCore;
@@ -74,6 +75,23 @@ public sealed class AnalysisServiceTests : IDisposable
         Assert.IsTrue(second.FromCache);
         Assert.AreEqual("Xin chào thế giới.", second.Value?.Translation);
         Assert.AreEqual(1, claude.Calls);
+    }
+
+    [TestMethod]
+    public async Task CreateMemoryHookAsync_SameRequestTwice_AsksTheProviderEachTimeAndCachesNothing()
+    {
+        FakeChatClient claude = FakeChatClient.Returning("""{"hook":"re + silient","examples":[]}""");
+        factory.Clients[AiProvider.Anthropic] = claude;
+        MemoryHookRequest request = new("resilient", ItemKind.Word, "kiên cường", "bật lại", HookStyle.Roots);
+
+        await service.CreateMemoryHookAsync(request, Normal);
+        AnalysisResult<MemoryHook> second = await service.CreateMemoryHookAsync(request, Normal);
+
+        Assert.IsFalse(second.FromCache);
+        Assert.AreEqual(2, claude.Calls);
+        await using EasyEnglishDbContext db = database.CreateDbContext();
+        Assert.AreEqual(0, await db.AiResults.CountAsync());
+        Assert.AreEqual(2, await db.AiUsage.CountAsync());
     }
 
     [TestMethod]

@@ -6,8 +6,7 @@
     x:DefaultBindMode="OneWay"
     xmlns:infra="using:EasyEnglish.App.Infrastructure"
     xmlns:controls="using:EasyEnglish.App.Controls"
-    xmlns:vm="using:EasyEnglish.App.ViewModels"
-    xmlns:analysis="using:EasyEnglish.Core.Ai.Analysis">
+    xmlns:vm="using:EasyEnglish.App.ViewModels">
 
     <infra:ResponsivePage.Resources>
         <Style x:Key="DetailSectionStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
@@ -185,36 +184,7 @@
                                 <InfoBar Severity="Warning" IsClosable="False" IsOpen="{x:Bind ViewModel.DetailIsLeech}" Visibility="{x:Bind infra:Ui.Show(ViewModel.DetailIsLeech)}"
                                          Message="{x:Bind ViewModel.LeechMessage}" />
                                 <Border Style="{StaticResource DetailBlockStyle}">
-                                    <StackPanel Spacing="12">
-                                        <TextBlock Text="{x:Bind ViewModel.MemoryHook}" TextWrapping="Wrap" IsTextSelectionEnabled="True" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.MemoryHook)}" />
-                                        <TextBlock x:Uid="NoHookText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind infra:Ui.HideText(ViewModel.MemoryHook)}" />
-                                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.HookExamples}">
-                                            <ItemsRepeater.Layout>
-                                                <StackLayout Spacing="8" />
-                                            </ItemsRepeater.Layout>
-                                            <ItemsRepeater.ItemTemplate>
-                                                <DataTemplate x:DataType="analysis:HookExample">
-                                                    <Border Style="{StaticResource QuoteBorderStyle}">
-                                                        <StackPanel Spacing="2">
-                                                            <TextBlock Text="{x:Bind English, Mode=OneTime}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
-                                                            <TextBlock Text="{x:Bind Vietnamese, Mode=OneTime}" TextWrapping="Wrap" Style="{StaticResource SecondaryCaptionTextStyle}" />
-                                                        </StackPanel>
-                                                    </Border>
-                                                </DataTemplate>
-                                            </ItemsRepeater.ItemTemplate>
-                                        </ItemsRepeater>
-                                        <!-- D56, D82: a new hook from a new angle is offered for items tagged "Often forgotten". -->
-                                        <StackPanel Orientation="Horizontal" Spacing="12" Visibility="{x:Bind infra:Ui.Show(ViewModel.DetailIsLeech)}">
-                                            <Button x:Uid="NewHookButton" AutomationProperties.AutomationId="NewHookButton" Command="{x:Bind ViewModel.GenerateHookCommand}" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsGeneratingHook)}">
-                                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                                    <FontIcon Glyph="{StaticResource GlyphAskAi}" Style="{StaticResource SmallIconStyle}" />
-                                                    <TextBlock x:Uid="NewHookText" />
-                                                </StackPanel>
-                                            </Button>
-                                            <ProgressRing Width="20" Height="20" IsActive="{x:Bind ViewModel.IsGeneratingHook}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsGeneratingHook)}" />
-                                        </StackPanel>
-                                        <TextBlock Text="{x:Bind ViewModel.HookError}" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.HookError)}" />
-                                    </StackPanel>
+                                    <controls:MemoryHookPanel ViewModel="{x:Bind ViewModel.Hook, Mode=OneTime}" ShowExamples="True" ShowEmptyText="True" />
                                 </Border>
 
                                 <TextBlock x:Uid="ContextsSection" Style="{StaticResource DetailSectionStyle}" />

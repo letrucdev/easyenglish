@@ -387,6 +387,14 @@
   <data name="NoHookText.Text"><value>Chưa có mẹo nhớ.</value></data>
   <data name="NewHookButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"><value>Tạo mẹo nhớ mới (AI)</value></data>
   <data name="NewHookText.Text"><value>Tạo mẹo nhớ mới (AI)</value></data>
+  <data name="CandidateHookLabel.Text"><value>Mẹo mới</value></data>
+  <data name="UseHookButton.Content"><value>Dùng mẹo này</value></data>
+  <data name="KeepHookButton.Content"><value>Giữ mẹo cũ</value></data>
+  <data name="HookStyleAutoItem.Text"><value>Để AI chọn kiểu</value></data>
+  <data name="HookStyleSoundAlikeItem.Text"><value>Liên tưởng âm thanh</value></data>
+  <data name="HookStyleStoryItem.Text"><value>Câu chuyện, hình ảnh</value></data>
+  <data name="HookStyleRoots"><value>Gốc từ</value></data>
+  <data name="HookStylePattern"><value>Mẫu câu</value></data>
   <data name="LeechMessage"><value>Bạn đã quên mục này {0} lần. Thử một mẹo nhớ khác với cách cũ.</value></data>
   <data name="ContextsSection.Text"><value>Gặp trong câu</value></data>
   <data name="NoContextsText.Text"><value>Chưa lưu câu nào.</value></data>

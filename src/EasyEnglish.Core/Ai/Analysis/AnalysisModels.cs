@@ -60,5 +60,5 @@ public sealed record HookExample(
     [property: Description("Vietnamese translation of the example.")] string Vietnamese);
 
 public sealed record MemoryHook(
-    [property: Description("One short Vietnamese memory hook for the item, from a different angle than the previous hook: word roots, a vivid image, a Vietnamese sound-alike or a contrast with a similar word.")] string Hook,
+    [property: Description("One short Vietnamese memory hook for the item in the requested hook style, from a different angle than the previous hook if one is given.")] string Hook,
     [property: Description("Two short example sentences close to the learner's goals.")] IReadOnlyList<HookExample> Examples);

@@ -208,6 +208,7 @@ public partial class App : Application
         services.AddTransient<SentencePopupViewModel>();
         services.AddTransient<ParagraphPopupViewModel>();
         services.AddTransient<HomeViewModel>();
+        services.AddTransient<MemoryHookViewModel>();
         services.AddTransient<NotebookViewModel>();
         services.AddTransient<ReviewViewModel>();
         services.AddTransient<SettingsViewModel>();

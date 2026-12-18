@@ -32,6 +32,7 @@ public sealed partial class ReviewViewModel(
     SpeechService speech,
     SettingsStore settings,
     DueCount dueCount,
+    MemoryHookViewModel hook,
     ILogger<ReviewViewModel> logger) : ObservableObject
 {
     private readonly List<ReviewQuestion> queue = [];
@@ -150,8 +151,7 @@ public sealed partial class ReviewViewModel(
     [ObservableProperty]
     public partial string AnswerSentence { get; set; } = string.Empty;
 
-    [ObservableProperty]
-    public partial string MemoryHook { get; set; } = string.Empty;
+    public MemoryHookViewModel Hook { get; } = hook;
 
     [ObservableProperty]
     public partial bool CanSpeak { get; set; }
@@ -413,7 +413,7 @@ public sealed partial class ReviewViewModel(
         AnswerTerm = current.Term;
         AnswerMeaning = current.Meaning;
         AnswerSentence = current.Type == QuestionType.Meaning ? string.Empty : current.Sentence ?? string.Empty;
-        MemoryHook = current.MemoryHook ?? string.Empty;
+        Hook.Show(current.ItemId, current.Kind, current.Term, current.Meaning, current.MemoryHook, []);
         CanSpeak = current.Kind.CanBeReadAloud();
         Verdict = string.Empty;
         DiffSegments = [];

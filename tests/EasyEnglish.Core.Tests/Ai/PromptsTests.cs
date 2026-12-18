@@ -1,4 +1,5 @@
 using EasyEnglish.Core.Ai;
+using EasyEnglish.Core.Notebook;
 
 namespace EasyEnglish.Core.Tests.Ai;
 
@@ -17,6 +18,25 @@ public sealed class PromptsTests
         Assert.Contains("Explanation depth: simpler than usual for the level", request);
         Assert.Contains("<selected_text>If I had known.</selected_text>", request);
         Assert.DoesNotContain("<context>", request);
+    }
+
+    [TestMethod]
+    public void MemoryHookContext_RootsForAGrammarPoint_AsksForAPatternFormula()
+    {
+        string context = Prompts.MemoryHookContext(ItemKind.Tense, "Hiện tại hoàn thành tiếp diễn", null, HookStyle.Roots);
+
+        Assert.Contains("Item kind: Tense", context);
+        Assert.Contains("Hook style: pattern", context);
+        Assert.DoesNotContain("Previous hook", context);
+    }
+
+    [TestMethod]
+    public void MemoryHookContext_RootsForAWordWithAPreviousHook_AsksForWordRootsAndNamesTheOldHook()
+    {
+        string context = Prompts.MemoryHookContext(ItemKind.Word, "kiên cường", "bật lại như lò xo", HookStyle.Roots);
+
+        Assert.Contains("Hook style: word roots", context);
+        Assert.Contains("Previous hook: bật lại như lò xo", context);
     }
 
     [TestMethod]

@@ -35,7 +35,7 @@ public sealed record ContextRow(string Sentence, string Source);
 
 public sealed partial class NotebookViewModel(
     NotebookService notebook,
-    AnalysisService analysis,
+    MemoryHookViewModel hook,
     SpeechService speech,
     SettingsStore settings) : ObservableObject
 {
@@ -57,7 +57,7 @@ public sealed partial class NotebookViewModel(
 
     public ObservableCollection<ContextRow> Contexts { get; } = [];
 
-    public ObservableCollection<HookExample> HookExamples { get; } = [];
+    public MemoryHookViewModel Hook { get; } = hook;
 
     [ObservableProperty]
     public partial string Search { get; set; } = string.Empty;
@@ -117,15 +117,6 @@ public sealed partial class NotebookViewModel(
 
     [ObservableProperty]
     public partial string StatsText { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string MemoryHook { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial bool IsGeneratingHook { get; set; }
-
-    [ObservableProperty]
-    public partial string HookError { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string SpeechError { get; set; } = string.Empty;
@@ -218,47 +209,10 @@ public sealed partial class NotebookViewModel(
         SavedMeaning = meaning;
         EditableMeaning = meaning;
         MeaningStatus = Texts.MeaningSavedStatus;
+        Hook.UpdateMeaning(meaning);
         if (Rows.FirstOrDefault(r => r.Id == detail.Id) is { } row)
         {
             row.Meaning = meaning;
-        }
-    }
-
-    // D22: an often-forgotten item gets a new memory hook from the AI, asked for only when the user presses the button (D7).
-    [RelayCommand]
-    private async Task GenerateHookAsync()
-    {
-        if (detail is null || IsGeneratingHook)
-        {
-            return;
-        }
-
-        long id = detail.Id;
-        HookError = string.Empty;
-        IsGeneratingHook = true;
-        try
-        {
-            AnalysisResult<MemoryHook> result = await analysis.CreateMemoryHookAsync(
-                detail.Term,
-                SavedMeaning,
-                string.IsNullOrWhiteSpace(MemoryHook) ? null : MemoryHook,
-                new AnalysisOptions(ExplanationDepth.Standard, PrivateSource: ProcessRules.AnyFromPrivateApp(detail.Contexts.Select(c => c.SourceApp), settings.Current.PrivateApps)));
-            if (result is { Status: AnalysisStatus.Success, Value: { } hook })
-            {
-                await notebook.SaveMemoryHookAsync(id, hook);
-                if (detail?.Id == id)
-                {
-                    ShowHook(hook.Hook, hook.Examples);
-                }
-            }
-            else
-            {
-                HookError = Texts.AnalysisError(result.Status);
-            }
-        }
-        finally
-        {
-            IsGeneratingHook = false;
         }
     }
 
@@ -346,9 +300,8 @@ public sealed partial class NotebookViewModel(
         ScheduleText = Texts.Schedule(loaded.Card.Memory);
         StatsText = Texts.ReviewStats(loaded.Card.Reps, loaded.Card.Lapses);
         CanSpeak = loaded.Kind.CanBeReadAloud();
-        HookError = string.Empty;
         SpeechError = string.Empty;
-        ShowHook(loaded.MemoryHook, loaded.HookExamples);
+        Hook.Show(loaded.Id, loaded.Kind, loaded.Term, loaded.Meaning, loaded.MemoryHook, loaded.HookExamples);
         Contexts.Clear();
         foreach (ItemContext context in loaded.Contexts)
         {
@@ -360,22 +313,12 @@ public sealed partial class NotebookViewModel(
         OnPropertyChanged(nameof(CanSaveMeaning));
     }
 
-    private void ShowHook(string? hook, IReadOnlyList<HookExample> examples)
-    {
-        MemoryHook = hook ?? string.Empty;
-        HookExamples.Clear();
-        foreach (HookExample example in examples)
-        {
-            HookExamples.Add(example);
-        }
-    }
-
     private void ClearDetail()
     {
         detail = null;
         HasDetail = false;
         Contexts.Clear();
-        HookExamples.Clear();
+        Hook.Clear();
         OnPropertyChanged(nameof(CanSaveMeaning));
     }
 }

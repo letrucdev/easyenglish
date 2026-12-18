@@ -17,7 +17,7 @@ public sealed class NotebookItem
     // The AI explanation is shown as a whole and never queried, so it is kept as one JSON document.
     public string? ExplanationJson { get; set; }
 
-    // The latest AI memory hook asked for an often-forgotten item (D22); a whole document, like ExplanationJson.
+    // The latest AI memory hook the learner chose for the item (D22, D120); a whole document, like ExplanationJson.
     public string? MemoryHookJson { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
