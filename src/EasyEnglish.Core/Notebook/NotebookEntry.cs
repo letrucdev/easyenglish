@@ -26,16 +26,7 @@ public sealed record ExistingItem(long Id, DateTimeOffset CreatedAt);
 
 public sealed record NotebookQuery(string? Search = null, ItemKind? Kind = null, bool OnlyLeeches = false);
 
-public sealed record NotebookRow(
-    long Id,
-    ItemKind Kind,
-    string Term,
-    string Meaning,
-    DateTimeOffset CreatedAt,
-    CardState State,
-    DateTimeOffset Due,
-    int Lapses,
-    bool IsLeech);
+public sealed record NotebookRow(long Id, ItemKind Kind, string Term, string Meaning, bool IsLeech);
 
 public sealed record NotebookDetail(
     long Id,

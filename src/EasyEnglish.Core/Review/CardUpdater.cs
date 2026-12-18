@@ -1,14 +1,12 @@
 namespace EasyEnglish.Core.Review;
 
-public sealed record CardUpdate(ReviewLog Log, bool IsLapse, bool BecameLeech);
-
 // Applies one answer (or a lookup, D11) to a card: FSRS state, counters, leech tag (D22) and the review log row.
 public static class CardUpdater
 {
     // D22: tagged "Often forgotten" after this many lapses.
     public const int LeechLapses = 6;
 
-    public static CardUpdate Apply(ReviewCard card, ReviewRating rating, QuestionType questionType, DateTimeOffset now, ReviewScheduler scheduler)
+    public static ReviewLog Apply(ReviewCard card, ReviewRating rating, QuestionType questionType, DateTimeOffset now, ReviewScheduler scheduler)
     {
         ArgumentNullException.ThrowIfNull(card);
         ArgumentNullException.ThrowIfNull(scheduler);
@@ -21,19 +19,13 @@ public static class CardUpdater
 
         // D56, D82: a lapse is forgetting something already learned (in review); failing or looking up a card still
         // in its learning steps is not.
-        bool isLapse = rating == ReviewRating.Again && before == CardState.Review;
-        bool becameLeech = false;
-        if (isLapse)
+        if (rating == ReviewRating.Again && before == CardState.Review)
         {
             card.Lapses++;
-            if (!card.IsLeech && card.Lapses >= LeechLapses)
-            {
-                card.IsLeech = true;
-                becameLeech = true;
-            }
+            card.IsLeech |= card.Lapses >= LeechLapses;
         }
 
-        ReviewLog log = new()
+        return new ReviewLog
         {
             ItemId = card.ItemId,
             Rating = rating,
@@ -43,6 +35,5 @@ public static class CardUpdater
             ScheduledDays = Math.Max(0, (after.Due - now).Days),
             StateBefore = before,
         };
-        return new CardUpdate(log, isLapse, becameLeech);
     }
 }

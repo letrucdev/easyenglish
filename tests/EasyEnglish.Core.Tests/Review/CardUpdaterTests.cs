@@ -15,17 +15,16 @@ public sealed class CardUpdaterTests
     {
         ReviewCard card = NewCard();
 
-        CardUpdate update = CardUpdater.Apply(card, ReviewRating.Good, QuestionType.Meaning, Start, scheduler);
+        ReviewLog log = CardUpdater.Apply(card, ReviewRating.Good, QuestionType.Meaning, Start, scheduler);
 
         Assert.AreEqual(CardState.Learning, card.State);
         Assert.AreEqual(1, card.Reps);
         Assert.AreEqual(0, card.Lapses);
-        Assert.IsFalse(update.IsLapse);
-        Assert.AreEqual(CardState.New, update.Log.StateBefore);
-        Assert.AreEqual(ReviewRating.Good, update.Log.Rating);
-        Assert.AreEqual(QuestionType.Meaning, update.Log.QuestionType);
-        Assert.AreEqual(Start, update.Log.ReviewedAt);
-        Assert.AreEqual(7, update.Log.ItemId);
+        Assert.AreEqual(CardState.New, log.StateBefore);
+        Assert.AreEqual(ReviewRating.Good, log.Rating);
+        Assert.AreEqual(QuestionType.Meaning, log.QuestionType);
+        Assert.AreEqual(Start, log.ReviewedAt);
+        Assert.AreEqual(7, log.ItemId);
     }
 
     [TestMethod]
@@ -34,9 +33,8 @@ public sealed class CardUpdaterTests
         ReviewCard card = NewCard();
         CardUpdater.Apply(card, ReviewRating.Good, QuestionType.Meaning, Start, scheduler);
 
-        CardUpdate update = CardUpdater.Apply(card, ReviewRating.Again, QuestionType.Meaning, card.Due, scheduler);
+        CardUpdater.Apply(card, ReviewRating.Again, QuestionType.Meaning, card.Due, scheduler);
 
-        Assert.IsFalse(update.IsLapse);
         Assert.AreEqual(0, card.Lapses);
     }
 
@@ -45,9 +43,8 @@ public sealed class CardUpdaterTests
     {
         ReviewCard card = ReviewStateCard();
 
-        CardUpdate update = CardUpdater.Apply(card, ReviewRating.Again, QuestionType.Cloze, card.Due, scheduler);
+        CardUpdater.Apply(card, ReviewRating.Again, QuestionType.Cloze, card.Due, scheduler);
 
-        Assert.IsTrue(update.IsLapse);
         Assert.AreEqual(1, card.Lapses);
         Assert.AreEqual(CardState.Relearning, card.State);
     }
@@ -58,11 +55,10 @@ public sealed class CardUpdaterTests
         ReviewCard card = NewCard();
         CardUpdater.Apply(card, ReviewRating.Good, QuestionType.Meaning, Start, scheduler);
 
-        CardUpdate update = CardUpdater.Apply(card, ReviewRating.Again, QuestionType.Lookup, Start.AddMinutes(3), scheduler);
+        ReviewLog log = CardUpdater.Apply(card, ReviewRating.Again, QuestionType.Lookup, Start.AddMinutes(3), scheduler);
 
-        Assert.IsFalse(update.IsLapse);
         Assert.AreEqual(0, card.Lapses);
-        Assert.AreEqual(ReviewRating.Again, update.Log.Rating);
+        Assert.AreEqual(ReviewRating.Again, log.Rating);
     }
 
     [TestMethod]
@@ -73,7 +69,9 @@ public sealed class CardUpdaterTests
 
         for (int i = 0; i < 7; i++)
         {
-            becameLeech.Add(CardUpdater.Apply(card, ReviewRating.Again, QuestionType.Meaning, card.Due, scheduler).BecameLeech);
+            bool wasLeech = card.IsLeech;
+            CardUpdater.Apply(card, ReviewRating.Again, QuestionType.Meaning, card.Due, scheduler);
+            becameLeech.Add(!wasLeech && card.IsLeech);
             // Back to the Review state before the next lapse.
             CardUpdater.Apply(card, ReviewRating.Good, QuestionType.Meaning, card.Due, scheduler);
         }
@@ -89,11 +87,11 @@ public sealed class CardUpdaterTests
         ReviewCard card = ReviewStateCard();
         DateTimeOffset reviewedAt = card.LastReview!.Value.AddDays(3).AddHours(5);
 
-        CardUpdate update = CardUpdater.Apply(card, ReviewRating.Good, QuestionType.Meaning, reviewedAt, scheduler);
+        ReviewLog log = CardUpdater.Apply(card, ReviewRating.Good, QuestionType.Meaning, reviewedAt, scheduler);
 
-        Assert.AreEqual(3, update.Log.ElapsedDays);
-        Assert.AreEqual((card.Due - reviewedAt).Days, update.Log.ScheduledDays);
-        Assert.IsGreaterThan(0, update.Log.ScheduledDays);
+        Assert.AreEqual(3, log.ElapsedDays);
+        Assert.AreEqual((card.Due - reviewedAt).Days, log.ScheduledDays);
+        Assert.IsGreaterThan(0, log.ScheduledDays);
     }
 
     private static ReviewCard NewCard()

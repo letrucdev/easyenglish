@@ -11,7 +11,8 @@ public sealed record ReviewCounts(int Due, int New)
     public int Total => Due + New;
 }
 
-public sealed record AnswerResult(CardMemory Card, bool IsLapse, bool BecameLeech, ReviewQuestion? AskAgain);
+// AskAgain: the card is due again within the learn-ahead time, so the session asks it once more.
+public sealed record AnswerResult(ReviewQuestion? AskAgain);
 
 public sealed class ReviewService(
     IDbContextFactory<EasyEnglishDbContext> contextFactory,
@@ -123,8 +124,8 @@ public sealed class ReviewService(
             return null;
         }
 
-        CardUpdate update = CardUpdater.Apply(card, rating, questionType, now, options.Current.CreateScheduler());
-        db.ReviewLogs.Add(update.Log);
+        ReviewLog log = CardUpdater.Apply(card, rating, questionType, now, options.Current.CreateScheduler());
+        db.ReviewLogs.Add(log);
         try
         {
             await db.SaveChangesAsync(cancellationToken);
@@ -136,7 +137,7 @@ public sealed class ReviewService(
         }
 
         ReviewQuestion? again = card.Due <= now + LearnAhead ? ToQuestion(item) : null;
-        return new AnswerResult(card.Memory, update.IsLapse, update.BecameLeech, again);
+        return new AnswerResult(again);
     }
 
     // When each rating would bring the card back, for the labels under the rating buttons (without fuzz).

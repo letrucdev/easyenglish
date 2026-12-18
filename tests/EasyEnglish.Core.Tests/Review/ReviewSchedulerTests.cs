@@ -115,10 +115,4 @@ public sealed class ReviewSchedulerTests
 
         Assert.IsLessThan(card.Due, strictCard.Due);
     }
-
-    [TestMethod]
-    public void Retrievability_NewCard_IsZero()
-    {
-        Assert.AreEqual(0, scheduler.Retrievability(CardMemory.New(Start), Start));
-    }
 }

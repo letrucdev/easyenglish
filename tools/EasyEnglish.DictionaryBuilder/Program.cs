@@ -178,6 +178,8 @@ internal sealed partial record WiktionaryEntry(
     }
 
     // Glosses such as "Quá khứ của take" or "động từ chia ở ngôi thứ ba số ít của run" point to another headword.
+    // The length bounds keep the match to a short lead-in before "của", so ordinary glosses that mention a word form
+    // further on are not taken for form-of entries.
     [GeneratedRegex(@"^[^.;]{0,50}?(ngôi thứ|quá khứ|phân từ|số nhiều|viết khác|chính tả|dạng thay thế|past|tiếp diễn)[^.;]{0,30}?\s+của\s+(?<lemma>[A-Za-z][A-Za-z' -]*?)\.?$", RegexOptions.IgnoreCase)]
     private static partial Regex FormOfGloss();
 
@@ -188,6 +190,11 @@ internal sealed partial record WiktionaryEntry(
 internal static class LemmaList
 {
     private const char CommentMark = ';';
+    private const string FormsArrow = "->";
+    private const char CountMark = '/';
+    private const char FormSeparator = ',';
+    // One-letter entries are abbreviations or noise in the list, never inflections worth looking up.
+    private const int MinFormLength = 2;
 
     // Lines look like "sweep/3544 -> swept,sweeping,sweeps".
     public static IEnumerable<(string Form, string Lemma)> Read(string path)
@@ -199,16 +206,16 @@ internal static class LemmaList
                 continue;
             }
 
-            string[] sides = line.Split("->", 2, StringSplitOptions.TrimEntries);
+            string[] sides = line.Split(FormsArrow, 2, StringSplitOptions.TrimEntries);
             if (sides.Length != 2)
             {
                 continue;
             }
 
-            string lemma = sides[0].Split('/')[0];
-            foreach (string form in sides[1].Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            string lemma = sides[0].Split(CountMark)[0];
+            foreach (string form in sides[1].Split(FormSeparator, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
             {
-                if (form.Length > 1 && char.IsLetter(form[0]))
+                if (form.Length >= MinFormLength && char.IsLetter(form[0]))
                 {
                     yield return (form, lemma);
                 }

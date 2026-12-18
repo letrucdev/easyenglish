@@ -70,7 +70,7 @@ public partial class App : Application
         await Services.GetRequiredService<SelectionCaptureService>().StartAsync(dispatcher);
 
         ReviewNotifications notifications = Services.GetRequiredService<ReviewNotifications>();
-        NotificationActivation.Connect(click => dispatcher.TryEnqueue(async () => await notifications.HandleAsync(click)));
+        NotificationActivation.Connect(click => dispatcher.TryEnqueue(() => notifications.HandleAsync(click).Forget()));
         Services.GetRequiredService<ReminderHost>().Start(dispatcher);
 
         AppInstance current = AppInstance.GetCurrent();

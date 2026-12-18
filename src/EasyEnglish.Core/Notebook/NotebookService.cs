@@ -75,7 +75,7 @@ public sealed class NotebookService(
             if (existing.Card is { State: not CardState.New } card)
             {
                 before = card.Snapshot();
-                lookup = CardUpdater.Apply(card, ReviewRating.Again, QuestionType.Lookup, now, reviewOptions.Current.CreateScheduler()).Log;
+                lookup = CardUpdater.Apply(card, ReviewRating.Again, QuestionType.Lookup, now, reviewOptions.Current.CreateScheduler());
                 db.ReviewLogs.Add(lookup);
                 repsAfter = card.Reps;
             }
@@ -171,7 +171,7 @@ public sealed class NotebookService(
         return await items
             .OrderByDescending(i => i.CreatedAt)
             .ThenByDescending(i => i.Id)
-            .Select(i => new NotebookRow(i.Id, i.Kind, i.Term, i.Meaning, i.CreatedAt, i.Card!.State, i.Card.Due, i.Card.Lapses, i.Card.IsLeech))
+            .Select(i => new NotebookRow(i.Id, i.Kind, i.Term, i.Meaning, i.Card!.IsLeech))
             .ToListAsync(cancellationToken);
     }
 

@@ -196,8 +196,8 @@ public sealed class ReviewServiceTests : IDisposable
         AnswerResult result = (await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning, database.Reps(id)))!;
 
         Assert.IsNull(result.AskAgain);
-        Assert.AreEqual(CardState.Review, result.Card.State);
         await using EasyEnglishDbContext db = database.CreateDbContext();
+        Assert.AreEqual(CardState.Review, (await db.Cards.SingleAsync(c => c.ItemId == id)).State);
         ReviewLog log = await db.ReviewLogs.SingleAsync();
         Assert.AreEqual(id, log.ItemId);
         Assert.AreEqual(ReviewRating.Easy, log.Rating);
@@ -210,9 +210,10 @@ public sealed class ReviewServiceTests : IDisposable
         long id = await SaveAsync("resilient");
         await SaveAsync("fresh");
         ReviewService service = Service(newPerDay: 15);
-        AnswerResult result = (await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning, database.Reps(id)))!;
+        await service.AnswerAsync(id, ReviewRating.Easy, QuestionType.Meaning, database.Reps(id));
 
-        Assert.AreEqual(result.Card.Due, await service.GetNextDueAsync());
+        await using EasyEnglishDbContext db = database.CreateDbContext();
+        Assert.AreEqual((await db.Cards.SingleAsync(c => c.ItemId == id)).Due, await service.GetNextDueAsync());
     }
 
     [TestMethod]

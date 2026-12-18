@@ -34,6 +34,7 @@
 
   <!-- Shell -->
   <data name="AppDisplayName"><value>EasyEnglish</value></data>
+  <data name="AppDescription"><value>Dịch và ghi nhớ tiếng Anh khi bôi đen văn bản</value></data>
   <data name="AppTitleBar.Title"><value>EasyEnglish</value></data>
   <data name="AccentUsLabel.Text"><value>US</value></data>
   <data name="AccentUkLabel.Text"><value>UK</value></data>
@@ -44,6 +45,7 @@
   <data name="HomeTitle.Text"><value>Trang chủ</value></data>
   <data name="HowToTitle.Text"><value>Cách dùng</value></data>
   <data name="HowToStep1.Text"><value>Bôi đen một từ hoặc một câu tiếng Anh ở bất kỳ ứng dụng nào.</value></data>
+  <data name="HotkeyKeys"><value>Ctrl + Alt + E</value></data>
   <data name="HowToStep2"><value>Bấm nút dịch hiện cạnh con trỏ, hoặc nhấn {0}.</value></data>
   <data name="HowToStep3.Text"><value>Tích vào mục muốn nhớ để lưu vào sổ tay, rồi ôn lại ở trang Ôn tập khi đến hạn.</value></data>
   <data name="SavedCountLabel.Text"><value>Mục đã lưu</value></data>

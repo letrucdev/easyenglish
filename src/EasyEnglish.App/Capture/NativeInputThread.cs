@@ -26,10 +26,9 @@ public readonly record struct NativeInput(NativeInputKind Kind, ScreenPoint Poin
 public sealed partial class NativeInputThread : IDisposable
 {
     private const HOT_KEY_MODIFIERS HotkeyModifiers = HOT_KEY_MODIFIERS.MOD_CONTROL | HOT_KEY_MODIFIERS.MOD_ALT | HOT_KEY_MODIFIERS.MOD_NOREPEAT;
+    // Written for the learner as Texts.HotkeyKeys (D6, D83); the two change together.
     private const VIRTUAL_KEY HotkeyKey = VIRTUAL_KEY.VK_E;
 
-    // How the keys above are written for the learner (D6, D83).
-    public const string HotkeyText = "Ctrl + Alt + E";
     private static readonly TimeSpan StopWait = TimeSpan.FromSeconds(2);
 
     private const int HotkeyId = 1;
@@ -157,6 +156,6 @@ public sealed partial class NativeInputThread : IDisposable
     [LoggerMessage(Level = LogLevel.Error, Message = "Installing the mouse hook failed (Win32 error {Error}).")]
     private partial void LogHookFailed(int error);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Registering the " + HotkeyText + " hotkey failed (Win32 error {Error}); another app may own it.")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Registering the Ctrl+Alt+E hotkey failed (Win32 error {Error}); another app may own it.")]
     private partial void LogHotkeyFailed(int error);
 }

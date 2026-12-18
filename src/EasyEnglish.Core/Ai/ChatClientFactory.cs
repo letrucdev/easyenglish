@@ -32,8 +32,6 @@ public sealed class SdkChatClientFactory(IApiKeyStore keys) : IChatClientFactory
     // Anthropic's guidance for current models: let the server answer a refused request with a fallback model.
     private const string ServerSideFallbackBeta = "server-side-fallback-2026-07-01";
 
-    // OpenAI-compatible local servers (LM Studio) need no key, but the SDK requires a non-empty credential.
-    public const string NoKeyPlaceholder = "not-needed";
 
     private readonly ConcurrentDictionary<ProviderConfig, ProviderClient> clients = new();
 
@@ -100,14 +98,8 @@ public sealed class SdkChatClientFactory(IApiKeyStore keys) : IChatClientFactory
 
     private ProviderClient BuildOpenAi(ProviderConfig config)
     {
-        OpenAIClientOptions clientOptions = new();
-        if (config.Endpoint is not null)
-        {
-            clientOptions.Endpoint = config.Endpoint;
-        }
-
-        string key = keys.GetKey(config.Id, config.Provider) ?? NoKeyPlaceholder;
-        IChatClient client = new OpenAI.Chat.ChatClient(config.Model, new ApiKeyCredential(key), clientOptions).AsIChatClient();
+        (ApiKeyCredential credential, OpenAIClientOptions clientOptions) = OpenAiConnection.Create(keys.GetKey(config.Id, config.Provider), config.Endpoint);
+        IChatClient client = new OpenAI.Chat.ChatClient(config.Model, credential, clientOptions).AsIChatClient();
         return new ProviderClient(client, PlainOptions(config), PlainSystemMessage());
     }
 

@@ -1,14 +1,16 @@
-
-
 using EasyEnglish.Core.Language;
 using EasyEnglish.Core.Notebook;
 
 namespace EasyEnglish.Core.Dictionary;
 
 // Text rules shared by the dictionary writer and the lookup, so both normalise words the same way.
-public static partial class DictionaryText
+public static class DictionaryText
 {
     private const int MinStemLength = 2;
+    private const string PluralIes = "ies";
+    private const string PluralEs = "es";
+    private const string PluralS = "s";
+    private const string DoubleS = "ss";
 
     // Very common function words: their dictionary senses add noise to a sentence's word list.
     private static readonly HashSet<string> FunctionWords = new(StringComparer.Ordinal)
@@ -51,19 +53,19 @@ public static partial class DictionaryText
             }
         }
 
-        if (word.EndsWith("ies", StringComparison.Ordinal))
+        if (word.EndsWith(PluralIes, StringComparison.Ordinal))
         {
-            Add(word[..^3], "y");
+            Add(word[..^PluralIes.Length], "y");
         }
 
-        if (word.EndsWith("es", StringComparison.Ordinal))
+        if (word.EndsWith(PluralEs, StringComparison.Ordinal))
         {
-            Add(word[..^2]);
+            Add(word[..^PluralEs.Length]);
         }
 
-        if (word.EndsWith('s') && !word.EndsWith("ss", StringComparison.Ordinal))
+        if (word.EndsWith(PluralS, StringComparison.Ordinal) && !word.EndsWith(DoubleS, StringComparison.Ordinal))
         {
-            Add(word[..^1]);
+            Add(word[..^PluralS.Length]);
         }
 
         foreach (string suffix in (string[])["ied", "ier", "iest"])

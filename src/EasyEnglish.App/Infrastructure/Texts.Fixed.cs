@@ -153,6 +153,8 @@ public static partial class Texts
 
     public static string AppDisplayName => Get(nameof(AppDisplayName));
 
+    public static string HotkeyKeys => Get(nameof(HotkeyKeys));
+
     public static string LookingUp => Get(nameof(LookingUp));
 
     public static string AskingAi => Get(nameof(AskingAi));

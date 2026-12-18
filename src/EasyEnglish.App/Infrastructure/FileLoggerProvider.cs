@@ -4,7 +4,8 @@ using Microsoft.Extensions.Logging;
 
 namespace EasyEnglish.App.Infrastructure;
 
-// Microsoft.Extensions.Logging ships no file provider; this one appends warnings and errors for diagnosis.
+// Microsoft.Extensions.Logging ships no file provider (D86); this one appends warnings and errors for diagnosis:
+// https://learn.microsoft.com/dotnet/core/extensions/logging-providers
 public sealed class FileLoggerProvider(string path) : ILoggerProvider
 {
     private const string PreviousLogSuffix = ".old";
@@ -21,18 +22,25 @@ public sealed class FileLoggerProvider(string path) : ILoggerProvider
     {
         lock (gate)
         {
-            string? folder = Path.GetDirectoryName(path);
-            if (folder is not null)
+            try
             {
-                Directory.CreateDirectory(folder);
-            }
+                string? folder = Path.GetDirectoryName(path);
+                if (folder is not null)
+                {
+                    Directory.CreateDirectory(folder);
+                }
 
-            if (File.Exists(path) && new FileInfo(path).Length > MaxBytes)
+                if (File.Exists(path) && new FileInfo(path).Length > MaxBytes)
+                {
+                    File.Move(path, path + PreviousLogSuffix, overwrite: true);
+                }
+
+                File.AppendAllText(path, line + Environment.NewLine);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                File.Move(path, path + PreviousLogSuffix, overwrite: true);
+                // D86: a logger never throws into the code that logs; a line that cannot be written is dropped.
             }
-
-            File.AppendAllText(path, line + Environment.NewLine);
         }
     }
 

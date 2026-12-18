@@ -3,6 +3,7 @@ using System.Diagnostics;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 
 using Windows.UI.ViewManagement;
 using Windows.Win32;
@@ -35,6 +36,8 @@ public sealed class WindowFade
     private readonly DispatcherQueueTimer timer;
     private readonly UISettings systemSettings = new();
     private readonly Stopwatch clock = new();
+    // Quick at first, settling gently, as Fluent motion does for things entering and leaving; the platform's own curve.
+    private readonly CubicEase easing = new() { EasingMode = EasingMode.EaseOut };
     private byte alpha = Opaque;
     private byte startAlpha;
     private byte targetAlpha;
@@ -138,7 +141,7 @@ public sealed class WindowFade
         }
 
         double progress = duration == TimeSpan.Zero ? 1 : Math.Min(1, clock.Elapsed / duration);
-        SetAlpha((byte)Math.Round(startAlpha + ((targetAlpha - startAlpha) * EaseOut(progress))));
+        SetAlpha((byte)Math.Round(startAlpha + ((targetAlpha - startAlpha) * easing.Ease(progress))));
         if (progress < 1)
         {
             return;
@@ -149,8 +152,6 @@ public sealed class WindowFade
         done?.Invoke();
     }
 
-    // Cubic ease-out: quick at first, settling gently, as Fluent motion does for things entering and leaving.
-    private static double EaseOut(double progress) => 1 - Math.Pow(1 - progress, 3);
 
     private void SetAlpha(byte value)
     {

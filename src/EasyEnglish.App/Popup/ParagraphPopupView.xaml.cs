@@ -7,9 +7,9 @@ namespace EasyEnglish.App.Popup;
 
 public sealed partial class ParagraphPopupView : UserControl
 {
-    private readonly IPopupHost host;
+    private readonly PopupWindow host;
 
-    public ParagraphPopupView(ParagraphPopupViewModel viewModel, IPopupHost host)
+    public ParagraphPopupView(ParagraphPopupViewModel viewModel, PopupWindow host)
     {
         ViewModel = viewModel;
         this.host = host;

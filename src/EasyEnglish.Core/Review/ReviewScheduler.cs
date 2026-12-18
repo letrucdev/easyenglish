@@ -14,27 +14,18 @@ public sealed class ReviewScheduler
 
     public ReviewScheduler(double desiredRetention, bool enableFuzzing = true)
     {
-        DesiredRetention = desiredRetention;
         scheduler = new Scheduler(new FsrsConfig
         {
-            DesiredRetention = DesiredRetention,
+            DesiredRetention = desiredRetention,
             EnableFuzzing = enableFuzzing,
         });
     }
-
-    public double DesiredRetention { get; }
 
     public CardMemory Review(CardMemory card, ReviewRating rating, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(card);
         FsrsCard reviewed = scheduler.ReviewCard(ToFsrs(card), ToFsrs(rating), now.ToUniversalTime()).Card;
         return new CardMemory(FromFsrs(reviewed.State), reviewed.Step, reviewed.Stability, reviewed.Difficulty, reviewed.Due, reviewed.LastReview);
-    }
-
-    public double Retrievability(CardMemory card, DateTimeOffset now)
-    {
-        ArgumentNullException.ThrowIfNull(card);
-        return card.State == CardState.New ? 0 : scheduler.GetCardRetrievability(ToFsrs(card), now.ToUniversalTime());
     }
 
     private static FsrsCard ToFsrs(CardMemory card) =>

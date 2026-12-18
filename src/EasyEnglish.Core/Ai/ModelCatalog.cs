@@ -77,13 +77,8 @@ public sealed partial class ModelCatalog : IModelCatalog
 
     private static async Task<IEnumerable<string>> ListOpenAiAsync(string? apiKey, Uri? endpoint, CancellationToken cancellationToken)
     {
-        OpenAIClientOptions options = new();
-        if (endpoint is not null)
-        {
-            options.Endpoint = endpoint;
-        }
-
-        OpenAIModelClient client = new(new ApiKeyCredential(string.IsNullOrWhiteSpace(apiKey) ? SdkChatClientFactory.NoKeyPlaceholder : apiKey), options);
+        (ApiKeyCredential credential, OpenAIClientOptions options) = OpenAiConnection.Create(apiKey, endpoint);
+        OpenAIModelClient client = new(credential, options);
         ClientResult<OpenAIModelCollection> models = await client.GetModelsAsync(cancellationToken).ConfigureAwait(false);
         return models.Value.Select(m => m.Id);
     }

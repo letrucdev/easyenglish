@@ -9,7 +9,7 @@ namespace EasyEnglish.App.Popup;
 // a sentence opened from a paragraph) shows the window's current state.
 public sealed partial class PopupWindowButtons : UserControl
 {
-    private IPopupHost? host;
+    private PopupWindow? host;
     private Func<string>? textToCopy;
 
     public PopupWindowButtons()
@@ -18,7 +18,7 @@ public sealed partial class PopupWindowButtons : UserControl
         Loaded += (_, _) => PinButton.IsChecked = host?.IsPinned == true;
     }
 
-    public void Attach(IPopupHost popupHost, Func<string> clipboardText)
+    public void Attach(PopupWindow popupHost, Func<string> clipboardText)
     {
         host = popupHost;
         textToCopy = clipboardText;

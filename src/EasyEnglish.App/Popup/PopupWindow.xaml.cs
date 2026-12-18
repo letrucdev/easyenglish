@@ -13,7 +13,7 @@ using Windows.Graphics;
 
 namespace EasyEnglish.App.Popup;
 
-public sealed partial class PopupWindow : Window, IPopupHost
+public sealed partial class PopupWindow : Window
 {
     public const double WordWidth = 400;
     public const double SentenceWidth = 600;

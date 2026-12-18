@@ -208,13 +208,13 @@ public static partial class Texts
 
     public static string ConnectionOk(string translation) => Format(nameof(ConnectionOk), translation);
 
-    public static string HowToStep2 => Format(nameof(HowToStep2), Capture.NativeInputThread.HotkeyText);
+    public static string HowToStep2 => Format(nameof(HowToStep2), HotkeyKeys);
 
-    public static string HotkeyFailedTitle => Format(nameof(HotkeyFailedTitle), Capture.NativeInputThread.HotkeyText);
+    public static string HotkeyFailedTitle => Format(nameof(HotkeyFailedTitle), HotkeyKeys);
 
-    public static string TranslateToolTip => Format(nameof(TranslateToolTip), Capture.NativeInputThread.HotkeyText);
+    public static string TranslateToolTip => Format(nameof(TranslateToolTip), HotkeyKeys);
 
-    public static string TriggerHotkey => Format(nameof(TriggerHotkey), Capture.NativeInputThread.HotkeyText);
+    public static string TriggerHotkey => Format(nameof(TriggerHotkey), HotkeyKeys);
 
     public static string RetentionDescription => Format(nameof(RetentionDescription), Percent(ReviewOptions.Default.DesiredRetention));
 

@@ -7,9 +7,9 @@ namespace EasyEnglish.App.Popup;
 
 public sealed partial class SentencePopupView : UserControl
 {
-    private readonly IPopupHost host;
+    private readonly PopupWindow host;
 
-    public SentencePopupView(SentencePopupViewModel viewModel, IPopupHost host, bool canGoBack)
+    public SentencePopupView(SentencePopupViewModel viewModel, PopupWindow host, bool canGoBack)
     {
         ViewModel = viewModel;
         this.host = host;

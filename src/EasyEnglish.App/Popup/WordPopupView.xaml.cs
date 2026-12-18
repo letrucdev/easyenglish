@@ -6,7 +6,7 @@ namespace EasyEnglish.App.Popup;
 
 public sealed partial class WordPopupView : UserControl
 {
-    public WordPopupView(WordPopupViewModel viewModel, IPopupHost host)
+    public WordPopupView(WordPopupViewModel viewModel, PopupWindow host)
     {
         ViewModel = viewModel;
         InitializeComponent();

@@ -57,8 +57,15 @@ public static class Program
         using Microsoft.Win32.SafeHandles.SafeFileHandle redirected = PInvoke.CreateEvent(null, true, false, null);
         _ = Task.Run(() =>
         {
-            keyInstance.RedirectActivationToAsync(arguments).AsTask().Wait();
-            PInvoke.SetEvent(redirected);
+            try
+            {
+                keyInstance.RedirectActivationToAsync(arguments).AsTask().Wait();
+            }
+            finally
+            {
+                // A failed redirect must still let this second instance exit instead of waiting forever.
+                PInvoke.SetEvent(redirected);
+            }
         });
 
         HANDLE handle = (HANDLE)redirected.DangerousGetHandle();

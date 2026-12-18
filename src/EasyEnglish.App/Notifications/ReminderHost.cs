@@ -1,3 +1,4 @@
+using EasyEnglish.App.Infrastructure;
 using EasyEnglish.App.Settings;
 using EasyEnglish.Core.Reminders;
 using EasyEnglish.Core.Review;
@@ -43,7 +44,7 @@ public sealed partial class ReminderHost(
         timer.Start();
         settings.Changed += OnSettingsChanged;
         PowerManager.SystemSuspendStatusChanged += OnSuspendStatusChanged;
-        uiDispatcher.TryEnqueue(async () => await CheckAsync());
+        uiDispatcher.TryEnqueue(() => CheckAsync().Forget());
     }
 
     // Null when reminders are off or no time is set.
@@ -77,7 +78,7 @@ public sealed partial class ReminderHost(
 
     private async void OnTick(DispatcherQueueTimer sender, object args) => await CheckAsync();
 
-    private void OnSettingsChanged(object? sender, EventArgs e) => dispatcher?.TryEnqueue(async () => await ApplySettingsAsync());
+    private void OnSettingsChanged(object? sender, EventArgs e) => dispatcher?.TryEnqueue(() => ApplySettingsAsync().Forget());
 
     private void OnSuspendStatusChanged(object? sender, object e)
     {
@@ -86,11 +87,11 @@ public sealed partial class ReminderHost(
             return;
         }
 
-        dispatcher?.TryEnqueue(async () =>
+        dispatcher?.TryEnqueue(() =>
         {
             // The learner may have travelled; .NET caches the local time zone.
             TimeZoneInfo.ClearCachedData();
-            await CheckAsync();
+            CheckAsync().Forget();
         });
     }
 
