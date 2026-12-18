@@ -29,6 +29,15 @@ public sealed class PopupCoordinator(
         capture.PointerPressed += OnPointerPressed;
     }
 
+    // On exit: windows that were created but never shown keep the XAML message loop alive after Application.Exit.
+    public void CloseWindows()
+    {
+        capture.SelectionCaptured -= OnSelectionCaptured;
+        capture.PointerPressed -= OnPointerPressed;
+        button?.Close();
+        popup?.Close();
+    }
+
     private void OnPointerPressed(object? sender, ScreenPoint point)
     {
         if (button is { IsShown: true } && !button.Contains(point))

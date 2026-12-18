@@ -46,6 +46,9 @@ public sealed class AppSettings
 
     public bool OnboardingCompleted { get; set; }
 
+    // The terms of use the user agreed to (D113); see TermsOfUse.
+    public DateOnly? AcceptedTermsVersion { get; set; }
+
     public TriggerMode Trigger { get; set; } = TriggerMode.ButtonFirst;
 
     public bool AutoPronounce { get; set; }

@@ -45,18 +45,45 @@ public sealed partial class MainWindow : Window
             presenter.PreferredMinimumHeight = (int)(MinHeightDip * scale);
         }
 
-        // Closing only hides the window; EasyEnglish keeps running in the notification area.
+        // Closing only hides the window; EasyEnglish keeps running in the notification area. Before the terms are
+        // agreed to nothing runs in the background, so closing exits (D113).
         AppWindow.Closing += (sender, args) =>
         {
+            if (App.IsExiting)
+            {
+                return;
+            }
+
             args.Cancel = true;
-            AppWindow.Hide();
+            if (App.TermsAccepted)
+            {
+                AppWindow.Hide();
+            }
+            else
+            {
+                App.ExitApp();
+            }
         };
+    }
+
+    // Asked over an empty window: pages read the state of capture and the hotkey, which start only after the user agrees.
+    public async Task<bool> AskTermsAsync()
+    {
+        HidePane();
+        FrameworkElement root = (FrameworkElement)Content;
+        if (!root.IsLoaded)
+        {
+            TaskCompletionSource loaded = new();
+            root.Loaded += (_, _) => loaded.TrySetResult();
+            await loaded.Task;
+        }
+
+        return await TermsPrompt.AskAsync(root.XamlRoot);
     }
 
     public void ShowOnboarding()
     {
-        Navigation.IsPaneVisible = false;
-        AppTitleBar.IsPaneToggleButtonVisible = false;
+        HidePane();
         ContentFrame.Navigate(typeof(OnboardingPage));
     }
 
@@ -74,6 +101,12 @@ public sealed partial class MainWindow : Window
         {
             ContentFrame.Navigate(page, parameter);
         }
+    }
+
+    private void HidePane()
+    {
+        Navigation.IsPaneVisible = false;
+        AppTitleBar.IsPaneToggleButtonVisible = false;
     }
 
     private void SetDueCount(int count)

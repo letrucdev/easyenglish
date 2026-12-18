@@ -173,7 +173,8 @@ dừng, còn từ điển offline và Ollama vẫn dùng được.
 - Để dùng các nút AI: một khóa API của Claude, OpenAI hoặc Gemini, hoặc Ollama. Không có AI vẫn tra từ điển, lưu sổ
   tay và ôn tập được.
 
-Lần đầu mở, EasyEnglish hỏi trình độ, mục tiêu học và dịch vụ AI (có thể để sau). Nên bật **Khởi động cùng Windows**
+Lần đầu mở, EasyEnglish mời bạn đọc và đồng ý với [Điều khoản sử dụng](TERMS.md), rồi hỏi trình độ, mục tiêu học và
+dịch vụ AI (có thể để sau). Nên bật **Khởi động cùng Windows**
 trong Cài đặt để ứng dụng luôn sẵn sàng dịch và gửi nhắc ôn.
 
 <details>
@@ -244,8 +245,9 @@ Chi tiết giấy phép dữ liệu xem [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOT
 
 - Mã nguồn EasyEnglish phát hành theo [giấy phép MIT](LICENSE). Từ điển offline `en-vi.db` theo giấy phép
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), xem [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-- Sử dụng ứng dụng nghĩa là bạn đồng ý với [Điều khoản sử dụng](TERMS.md): ứng dụng được cung cấp nguyên trạng, nội
-  dung từ điển và AI có thể sai, bạn tự chịu chi phí và điều khoản của dịch vụ AI mình dùng.
+- Trước khi dùng, ứng dụng hỏi bạn đồng ý với [Điều khoản sử dụng](TERMS.md) và hỏi lại khi điều khoản thay đổi:
+  ứng dụng được cung cấp nguyên trạng, nội dung từ điển và AI có thể sai, bạn tự chịu chi phí và điều khoản của dịch
+  vụ AI mình dùng.
 - Trong ứng dụng, xem phiên bản, điều khoản và giấy phép ở **Cài đặt > Giới thiệu**.
 
 ---

@@ -4,11 +4,13 @@ using CommunityToolkit.Mvvm.Input;
 using EasyEnglish.App.Infrastructure;
 using EasyEnglish.App.Settings;
 using EasyEnglish.Core.Ai;
+using EasyEnglish.Core.Terms;
 
 namespace EasyEnglish.App.ViewModels;
 
 public enum OnboardingStep
 {
+    Welcome,
     Level,
     Ai,
     Done,
@@ -18,13 +20,23 @@ public sealed partial class OnboardingViewModel(SettingsStore settings, Analysis
 {
     public event EventHandler? Finished;
 
+    // Raised when the user agrees to the terms; capture, the hotkey and reminders start only then (D113).
+    public event EventHandler? TermsAccepted;
+
+    public event EventHandler? ExitRequested;
+
     public static IReadOnlyList<ChoiceItem> Levels { get; } =
         Enum.GetValues<CefrLevel>().Select(l => (ChoiceItem)new Choice<CefrLevel>(l, Texts.Level(l))).ToList();
 
     public ProviderRowViewModel Provider { get; } = ProviderRowViewModel.CreateDefault(catalog, keys, settings);
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(NextCommand))]
     public partial OnboardingStep Step { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(NextCommand))]
+    public partial bool AgreesToTerms { get; set; } = TermsOfUse.IsAccepted(settings.Current.AcceptedTermsVersion);
 
     [ObservableProperty]
     public partial int LevelIndex { get; set; } = Choices.IndexOf(Levels, settings.Current.Level);
@@ -47,34 +59,45 @@ public sealed partial class OnboardingViewModel(SettingsStore settings, Analysis
     [ObservableProperty]
     public partial bool IsTesting { get; set; }
 
+    public bool IsWelcomeStep => Step == OnboardingStep.Welcome;
+
     public bool IsLevelStep => Step == OnboardingStep.Level;
 
     public bool IsAiStep => Step == OnboardingStep.Ai;
 
     public bool IsDoneStep => Step == OnboardingStep.Done;
 
-    public bool CanGoBack => Step != OnboardingStep.Level;
+    public bool CanGoBack => Step != OnboardingStep.Welcome;
 
-    [RelayCommand]
+    private bool CanGoNext => Step != OnboardingStep.Welcome || AgreesToTerms;
+
+    [RelayCommand(CanExecute = nameof(CanGoNext))]
     private void Next()
     {
-        if (Step == OnboardingStep.Level)
+        switch (Step)
         {
-            SaveProfile();
-        }
-        else if (Step == OnboardingStep.Ai)
-        {
-            SaveProvider();
+            case OnboardingStep.Welcome:
+                AcceptTerms();
+                break;
+            case OnboardingStep.Level:
+                SaveProfile();
+                break;
+            case OnboardingStep.Ai:
+                SaveProvider();
+                break;
         }
 
-        Step = Step == OnboardingStep.Level ? OnboardingStep.Ai : OnboardingStep.Done;
+        Step = Step + 1;
     }
 
     [RelayCommand]
     private void Skip() => Step = OnboardingStep.Done;
 
     [RelayCommand]
-    private void Back() => Step = Step == OnboardingStep.Done ? OnboardingStep.Ai : OnboardingStep.Level;
+    private void Back() => Step = Step - 1;
+
+    [RelayCommand]
+    private void Exit() => ExitRequested?.Invoke(this, EventArgs.Empty);
 
     [RelayCommand]
     private async Task TestConnectionAsync()
@@ -104,10 +127,21 @@ public sealed partial class OnboardingViewModel(SettingsStore settings, Analysis
 
     partial void OnStepChanged(OnboardingStep value)
     {
+        OnPropertyChanged(nameof(IsWelcomeStep));
         OnPropertyChanged(nameof(IsLevelStep));
         OnPropertyChanged(nameof(IsAiStep));
         OnPropertyChanged(nameof(IsDoneStep));
         OnPropertyChanged(nameof(CanGoBack));
+    }
+
+    private void AcceptTerms()
+    {
+        if (!TermsOfUse.IsAccepted(settings.Current.AcceptedTermsVersion))
+        {
+            settings.Update(s => s.AcceptedTermsVersion = TermsOfUse.CurrentVersion);
+        }
+
+        TermsAccepted?.Invoke(this, EventArgs.Empty);
     }
 
     private void SaveProfile()

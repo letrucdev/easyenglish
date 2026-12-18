@@ -12,6 +12,7 @@ using EasyEnglish.Core.Data;
 using EasyEnglish.Core.Dictionary;
 using EasyEnglish.Core.Notebook;
 using EasyEnglish.Core.Review;
+using EasyEnglish.Core.Terms;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -25,6 +26,8 @@ namespace EasyEnglish.App;
 public partial class App : Application
 {
     private static MainWindow? mainWindow;
+    private static DispatcherQueue dispatcher = null!;
+    private static bool servicesStarted;
 
     public App()
     {
@@ -36,21 +39,45 @@ public partial class App : Application
 
     public static IServiceProvider Services { get; private set; } = null!;
 
+    public static bool IsExiting { get; private set; }
+
+    public static bool TermsAccepted => TermsOfUse.IsAccepted(Services.GetRequiredService<SettingsStore>().Current.AcceptedTermsVersion);
+
     public static void ShowMainWindow(Type page)
     {
         mainWindow ??= new MainWindow();
-        mainWindow.Navigate(page);
+
+        // Until onboarding is finished and the terms agreed to, the window keeps showing them.
+        if (Services.GetRequiredService<SettingsStore>().Current.OnboardingCompleted && TermsAccepted)
+        {
+            mainWindow.Navigate(page);
+        }
+
         mainWindow.AppWindow.Show();
         mainWindow.Activate();
     }
 
     public static void FinishOnboarding() => ShowMainWindow(typeof(HomePage));
 
-    public static void ExitApp()
+    public static void OnTermsAccepted() => StartServicesAsync().Forget();
+
+    // Queued, so it runs after the click that asked for it: a button pressed through UI Automation (Narrator, UI tests)
+    // is an input-synchronous call, inside which the COM calls of the shutdown fail with RPC_E_CANTCALLOUT_ININPUTSYNCCALL.
+    public static void ExitApp() => dispatcher.TryEnqueue(Shutdown);
+
+    private static void Shutdown()
     {
-        Services.GetRequiredService<TrayIconHost>().Dispose();
-        Services.GetRequiredService<SelectionCaptureService>().Dispose();
-        Services.GetRequiredService<ReminderHost>().Dispose();
+        // Lets the windows close instead of hiding themselves (see MainWindow and PopupWindow).
+        IsExiting = true;
+        if (servicesStarted)
+        {
+            Services.GetRequiredService<TrayIconHost>().Dispose();
+            Services.GetRequiredService<SelectionCaptureService>().Dispose();
+            Services.GetRequiredService<ReminderHost>().Dispose();
+            Services.GetRequiredService<PopupCoordinator>().CloseWindows();
+        }
+
+        mainWindow?.Close();
         NotificationActivation.Unregister();
         Current.Exit();
     }
@@ -63,7 +90,58 @@ public partial class App : Application
             LogNotificationsUnavailable(Services.GetRequiredService<ILogger<App>>(), registration);
         }
 
-        DispatcherQueue dispatcher = DispatcherQueue.GetForCurrentThread();
+        dispatcher = DispatcherQueue.GetForCurrentThread();
+        AppInstance current = AppInstance.GetCurrent();
+        current.Activated += (_, _) => dispatcher.TryEnqueue(() => ShowMainWindow(typeof(HomePage)));
+
+        SettingsStore settings = Services.GetRequiredService<SettingsStore>();
+        if (!settings.Current.OnboardingCompleted)
+        {
+            // The welcome step asks for the terms; nothing is captured or sent before the user agrees (D113).
+            if (TermsAccepted)
+            {
+                await StartServicesAsync();
+            }
+
+            mainWindow ??= new MainWindow();
+            mainWindow.ShowOnboarding();
+            mainWindow.Activate();
+        }
+        else if (!TermsAccepted)
+        {
+            // Onboarding was finished before D113, or the terms changed since the user agreed.
+            mainWindow ??= new MainWindow();
+            mainWindow.Activate();
+            if (!await mainWindow.AskTermsAsync())
+            {
+                ExitApp();
+                return;
+            }
+
+            settings.Update(s => s.AcceptedTermsVersion = TermsOfUse.CurrentVersion);
+            await StartServicesAsync();
+            ShowMainWindow(typeof(HomePage));
+        }
+        else
+        {
+            await StartServicesAsync();
+            bool startedWithWindows = current.GetActivatedEventArgs().Kind == ExtendedActivationKind.StartupTask;
+            if (!startedWithWindows && !NotificationActivation.StartedByNotification)
+            {
+                ShowMainWindow(typeof(HomePage));
+            }
+        }
+    }
+
+    // Capture, the hotkey, the tray icon, reminders and notification clicks: only once the terms are agreed to.
+    private static async Task StartServicesAsync()
+    {
+        if (servicesStarted)
+        {
+            return;
+        }
+
+        servicesStarted = true;
         Services.GetRequiredService<TrayIconHost>().Create();
         await Services.GetRequiredService<DueCount>().RefreshAsync();
         Services.GetRequiredService<PopupCoordinator>().Start();
@@ -72,21 +150,6 @@ public partial class App : Application
         ReviewNotifications notifications = Services.GetRequiredService<ReviewNotifications>();
         NotificationActivation.Connect(click => dispatcher.TryEnqueue(() => notifications.HandleAsync(click).Forget()));
         Services.GetRequiredService<ReminderHost>().Start(dispatcher);
-
-        AppInstance current = AppInstance.GetCurrent();
-        current.Activated += (_, _) => dispatcher.TryEnqueue(() => ShowMainWindow(typeof(HomePage)));
-
-        bool startedWithWindows = current.GetActivatedEventArgs().Kind == ExtendedActivationKind.StartupTask;
-        if (!Services.GetRequiredService<SettingsStore>().Current.OnboardingCompleted)
-        {
-            mainWindow ??= new MainWindow();
-            mainWindow.ShowOnboarding();
-            mainWindow.Activate();
-        }
-        else if (!startedWithWindows && !NotificationActivation.StartedByNotification)
-        {
-            ShowMainWindow(typeof(HomePage));
-        }
     }
 
     private static ServiceProvider ConfigureServices()

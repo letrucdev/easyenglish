@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="EasyEnglish.App.Controls.TermsAgreement"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- D113: the main points, a link to the full terms on GitHub (D112) and the box that agrees to them. -->
+    <StackPanel Spacing="12">
+        <StackPanel Spacing="8">
+            <TextBlock x:Uid="TermsSummaryWarranty" TextWrapping="Wrap" />
+            <TextBlock x:Uid="TermsSummaryAccuracy" TextWrapping="Wrap" />
+            <TextBlock x:Uid="TermsSummaryProviders" TextWrapping="Wrap" />
+            <TextBlock x:Uid="TermsSummaryData" TextWrapping="Wrap" />
+        </StackPanel>
+        <HyperlinkButton x:Uid="TermsFullLink" AutomationProperties.AutomationId="TermsFullLink" Padding="0" />
+        <CheckBox x:Uid="TermsAcceptBox" AutomationProperties.AutomationId="TermsAcceptBox" IsChecked="{x:Bind IsAccepted, Mode=TwoWay}" />
+    </StackPanel>
+</UserControl>
