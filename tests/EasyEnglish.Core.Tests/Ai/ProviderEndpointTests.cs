@@ -42,4 +42,46 @@ public sealed class ProviderEndpointTests
         Assert.AreEqual(EndpointCheck.Invalid, ProviderEndpoint.Parse(text, out Uri? endpoint));
         Assert.IsNull(endpoint);
     }
+
+    [TestMethod]
+    [DataRow("http://api.groq.com/openai/v1")]
+    [DataRow("api.groq.com/openai/v1")]
+    public void TryGetUsable_EndpointThatFailsTheCheck_IsFalse(string text)
+    {
+        Assert.IsFalse(ProviderEndpoint.TryGetUsable(text, out Uri? endpoint));
+        Assert.IsNull(endpoint);
+    }
+
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("https://api.groq.com/openai/v1")]
+    public void TryGetUsable_NoneOrValid_IsTrue(string? text)
+    {
+        Assert.IsTrue(ProviderEndpoint.TryGetUsable(text, out _));
+    }
+
+    [TestMethod]
+    public void TryCreate_RowWithEndpointNeedingHttps_IsLeftOut()
+    {
+        Assert.IsNull(ProviderConfig.TryCreate("row", AiProvider.OpenAiCompatible, "llama-3.3-70b", "http://api.groq.com/openai/v1"));
+    }
+
+    [TestMethod]
+    [DataRow(null, "gpt-5-mini")]
+    [DataRow("row", "")]
+    [DataRow("row", "   ")]
+    public void TryCreate_RowWithoutIdOrModel_IsLeftOut(string? id, string model)
+    {
+        Assert.IsNull(ProviderConfig.TryCreate(id, AiProvider.OpenAiCompatible, model, null));
+    }
+
+    [TestMethod]
+    public void TryCreate_ValidRow_KeepsEndpointAndTrimsModel()
+    {
+        ProviderConfig? config = ProviderConfig.TryCreate("row", AiProvider.OpenAiCompatible, " gpt-5-mini ", "https://api.openai.com/v1");
+
+        Assert.IsNotNull(config);
+        Assert.AreEqual("gpt-5-mini", config.Model);
+        Assert.AreEqual(new Uri("https://api.openai.com/v1"), config.Endpoint);
+    }
 }

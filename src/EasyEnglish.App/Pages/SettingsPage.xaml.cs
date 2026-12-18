@@ -2,6 +2,7 @@ using EasyEnglish.App.Controls;
 using EasyEnglish.App.Infrastructure;
 using EasyEnglish.App.Settings;
 using EasyEnglish.App.ViewModels;
+using EasyEnglish.Core.Capture;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
@@ -13,7 +14,7 @@ namespace EasyEnglish.App.Pages;
 
 public sealed partial class SettingsPage : ResponsivePage
 {
-    private const string ExeFilter = AppRules.ExeSuffix;
+    private const string ExeFilter = ProcessRules.ExeSuffix;
     private const string JsonFilter = ".json";
 
     public SettingsPage()

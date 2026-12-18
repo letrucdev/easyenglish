@@ -106,7 +106,7 @@ public sealed partial class SelectionCaptureService(
         await Task.Delay(settle, token);
         nint window = ForegroundApp.Window();
         string? process = ForegroundApp.ProcessName(window);
-        if (process is not null && AppRules.IsExcluded(process, settings.Current))
+        if (process is not null && ProcessRules.IsExcluded(process, settings.Current.ExcludedApps))
         {
             return;
         }

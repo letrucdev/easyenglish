@@ -117,6 +117,7 @@ public partial class App : Application
 
         services.AddSingleton<NativeInputThread>();
         services.AddSingleton<UiaSelectionReader>();
+        services.AddSingleton<ClipboardSelectionReader>();
         services.AddSingleton<SelectionCaptureService>();
         services.AddSingleton<SpeechService>();
         services.AddSingleton<PopupCoordinator>();

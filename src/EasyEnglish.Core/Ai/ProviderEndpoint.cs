@@ -32,4 +32,7 @@ public static class ProviderEndpoint
         endpoint = parsed;
         return EndpointCheck.Valid;
     }
+
+    // A key goes out only with an endpoint that passed the check: without one, the SDK sends it to its default host.
+    public static bool TryGetUsable(string? text, out Uri? endpoint) => Parse(text, out endpoint) is EndpointCheck.None or EndpointCheck.Valid;
 }

@@ -14,11 +14,17 @@ public sealed class SettingsStore
 
     public SettingsStore(DpapiKeyStore keys, ILogger<SettingsStore> logger)
     {
-        current = JsonFile.Load(AppPaths.SettingsFile, SettingsJsonContext.Default.AppSettings, logger);
+        current = JsonFile.Load(AppPaths.SettingsFile, SettingsJsonContext.Default.AppSettings, logger, out bool fromFile);
         if (current.AssignMissingProviderIds().Count > 0)
         {
             keys.MoveLegacyKeys(current.Providers);
             JsonFile.Save(AppPaths.SettingsFile, current, SettingsJsonContext.Default.AppSettings);
+        }
+
+        // Only a settings file that was read lists every row; defaults standing in for it must not delete keys.
+        if (fromFile)
+        {
+            keys.RemoveOrphans(current.Providers.Select(p => p.Id!));
         }
     }
 

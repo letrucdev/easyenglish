@@ -8,6 +8,7 @@ using EasyEnglish.App.Settings;
 using EasyEnglish.App.Speech;
 using EasyEnglish.Core.Ai;
 using EasyEnglish.Core.Ai.Analysis;
+using EasyEnglish.Core.Capture;
 using EasyEnglish.Core.Notebook;
 using EasyEnglish.Core.Review;
 
@@ -241,7 +242,7 @@ public sealed partial class NotebookViewModel(
                 detail.Term,
                 SavedMeaning,
                 string.IsNullOrWhiteSpace(MemoryHook) ? null : MemoryHook,
-                new AnalysisOptions(ExplanationDepth.Standard, PrivateSource: false));
+                new AnalysisOptions(ExplanationDepth.Standard, PrivateSource: ProcessRules.AnyFromPrivateApp(detail.Contexts.Select(c => c.SourceApp), settings.Current.PrivateApps)));
             if (result is { Status: AnalysisStatus.Success, Value: { } hook })
             {
                 await notebook.SaveMemoryHookAsync(id, hook);

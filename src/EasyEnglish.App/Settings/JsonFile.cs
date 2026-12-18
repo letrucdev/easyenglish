@@ -11,8 +11,13 @@ internal static partial class JsonFile
     private const string TemporarySuffix = ".tmp";
 
     public static T Load<T>(string path, JsonTypeInfo<T> type, ILogger logger)
+        where T : new() => Load(path, type, logger, out _);
+
+    // fromFile is false when defaults stand in for a missing or unreadable file.
+    public static T Load<T>(string path, JsonTypeInfo<T> type, ILogger logger, out bool fromFile)
         where T : new()
     {
+        fromFile = false;
         if (!File.Exists(path))
         {
             return new T();
@@ -20,7 +25,9 @@ internal static partial class JsonFile
 
         try
         {
-            return JsonSerializer.Deserialize(File.ReadAllText(path), type) ?? new T();
+            T? value = JsonSerializer.Deserialize(File.ReadAllText(path), type);
+            fromFile = value is not null;
+            return value ?? new T();
         }
         catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException)
         {

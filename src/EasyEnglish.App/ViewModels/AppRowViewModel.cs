@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 using EasyEnglish.App.Infrastructure;
 using EasyEnglish.App.Settings;
+using EasyEnglish.Core.Capture;
 
 using Microsoft.UI.Xaml.Media;
 
@@ -10,7 +11,7 @@ namespace EasyEnglish.App.ViewModels;
 // One app in a privacy list or in the running-apps picker.
 public sealed partial class AppRowViewModel : ObservableObject
 {
-    private const string ExeExtension = AppRules.ExeSuffix;
+    private const string ExeExtension = ProcessRules.ExeSuffix;
 
     public AppRowViewModel(AppIdentity app)
     {

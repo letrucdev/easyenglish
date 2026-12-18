@@ -139,6 +139,9 @@ public sealed partial class ProviderRowViewModel : ObservableObject
         _ => string.Empty,
     };
 
+    // Raised after the row's key was saved, replaced or removed.
+    public event EventHandler? KeyChanged;
+
     public ProviderSetting ToSetting() => new()
     {
         Id = id,
@@ -159,6 +162,7 @@ public sealed partial class ProviderRowViewModel : ObservableObject
             NewKey = string.Empty;
             IsChangingKey = false;
             RefreshKeyState();
+            KeyChanged?.Invoke(this, EventArgs.Empty);
             if (CanRefreshModels)
             {
                 LoadModelsAsync().Forget();
@@ -183,6 +187,7 @@ public sealed partial class ProviderRowViewModel : ObservableObject
         NewKey = string.Empty;
         IsChangingKey = false;
         RefreshKeyState();
+        KeyChanged?.Invoke(this, EventArgs.Empty);
     }
 
     [RelayCommand]
@@ -208,10 +213,16 @@ public sealed partial class ProviderRowViewModel : ObservableObject
             return;
         }
 
+        // The endpoint box already shows the error; no key leaves for an address that failed the check (D85).
+        if (!ProviderEndpoint.TryGetUsable(Endpoint, out Uri? endpoint))
+        {
+            FillModels([]);
+            return;
+        }
+
         IsLoadingModels = true;
         try
         {
-            _ = ProviderEndpoint.Parse(Endpoint, out Uri? endpoint);
             IReadOnlyList<ModelOption> models = await catalog.ListAsync(provider, key, endpoint, CancellationToken.None);
             if (loadNumber == modelsLoadNumber)
             {

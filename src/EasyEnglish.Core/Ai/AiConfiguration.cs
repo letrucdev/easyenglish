@@ -7,6 +7,12 @@ public sealed record ProviderConfig(string Id, AiProvider Provider, string Model
     private const string CloudTag = "cloud";
     private const string CloudTagSuffix = "-cloud";
 
+    // A row without a model or with a bad endpoint is left out rather than sent, with its key, to the SDK's default host.
+    public static ProviderConfig? TryCreate(string? id, AiProvider provider, string? model, string? endpointText) =>
+        id is not null && !string.IsNullOrWhiteSpace(model) && ProviderEndpoint.TryGetUsable(endpointText, out Uri? endpoint)
+            ? new ProviderConfig(id, provider, model.Trim(), endpoint)
+            : null;
+
     // D71: private text may only reach an Ollama server on this machine running a model on this machine.
     public bool KeepsTextOnDevice =>
         Provider.IsSelfHosted() && (Endpoint is null || Endpoint.IsLoopback) && !IsOllamaCloudModel(Model);

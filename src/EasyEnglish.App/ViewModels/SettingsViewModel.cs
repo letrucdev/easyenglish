@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using EasyEnglish.App.Infrastructure;
 using EasyEnglish.App.Settings;
 using EasyEnglish.Core.Ai;
+using EasyEnglish.Core.Capture;
 using EasyEnglish.Core.Dictionary;
 using EasyEnglish.Core.Notebook;
 using EasyEnglish.Core.Review;
@@ -263,6 +264,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private void RemoveProvider(ProviderRowViewModel row)
     {
         row.PropertyChanged -= OnProviderRowChanged;
+        row.KeyChanged -= OnProviderKeyChanged;
         row.ForgetKeys();
         Providers.Remove(row);
         PersistProviders();
@@ -284,7 +286,14 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
     }
 
-    private void Track(ProviderRowViewModel row) => row.PropertyChanged += OnProviderRowChanged;
+    private void Track(ProviderRowViewModel row)
+    {
+        row.PropertyChanged += OnProviderRowChanged;
+        row.KeyChanged += OnProviderKeyChanged;
+    }
+
+    // Cached clients hold the old key, so a changed or removed key takes effect at once.
+    private void OnProviderKeyChanged(object? sender, EventArgs e) => clients.Reset();
 
     // Provider, model and endpoint save as soon as they change, like Windows Settings; keys save with their own button.
     private void OnProviderRowChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -307,7 +316,8 @@ public sealed partial class SettingsViewModel : ObservableObject
             return;
         }
 
-        List<ProviderSetting> saved = Providers.Where(p => !string.IsNullOrWhiteSpace(p.Model)).Select(p => p.ToSetting()).ToList();
+        // Rows without a model yet are kept too, so a key saved for them still has a row that can remove it (D70).
+        List<ProviderSetting> saved = Providers.Select(p => p.ToSetting()).ToList();
         settings.Update(s => s.Providers = saved);
         clients.Reset();
         OnPropertyChanged(nameof(UsesGemini));
@@ -419,7 +429,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         foreach (AppIdentity app in apps)
         {
-            string name = AppRules.Normalize(app.ProcessName);
+            string name = ProcessRules.Normalize(app.ProcessName);
             if (name.Length == 0 || list.Any(row => string.Equals(row.ProcessName, name, StringComparison.OrdinalIgnoreCase)))
             {
                 continue;

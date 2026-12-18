@@ -8,7 +8,6 @@ namespace EasyEnglish.App.Settings;
 // API keys encrypted with DPAPI for the current Windows user (decision D17 revised), one file per provider row and vendor (D70).
 public sealed class DpapiKeyStore(string folder) : IApiKeyStore
 {
-    private const string KeyFileExtension = ".bin";
     private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("EasyEnglish.ApiKeys.v1");
 
     public string? GetKey(string providerId, AiProvider provider)
@@ -59,10 +58,10 @@ public sealed class DpapiKeyStore(string folder) : IApiKeyStore
     public void MoveLegacyKeys(IEnumerable<ProviderSetting> rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
-        foreach (IGrouping<AiProvider, ProviderSetting> group in rows.GroupBy(r => r.Provider))
+        foreach ((string from, string to) in ApiKeyFiles.LegacyMoves(rows.Select(r => (r.Id!, r.Provider))))
         {
-            string legacy = Path.Combine(folder, group.Key + KeyFileExtension);
-            string target = KeyFile(group.First().Id!, group.Key);
+            string legacy = Path.Combine(folder, from);
+            string target = Path.Combine(folder, to);
             if (File.Exists(legacy) && !File.Exists(target))
             {
                 File.Copy(legacy, target);
@@ -71,6 +70,20 @@ public sealed class DpapiKeyStore(string folder) : IApiKeyStore
         }
     }
 
-    // The provider is part of the name, so switching a row to another vendor never sends it the previous vendor's key.
-    private string KeyFile(string providerId, AiProvider provider) => Path.Combine(folder, $"{providerId}-{provider}{KeyFileExtension}");
+    // Keys of rows that are gone (D70): settings written before every removal deleted its keys left some behind.
+    public void RemoveOrphans(IEnumerable<string> rowIds)
+    {
+        if (!Directory.Exists(folder))
+        {
+            return;
+        }
+
+        IEnumerable<string> names = Directory.EnumerateFiles(folder).Select(Path.GetFileName).OfType<string>();
+        foreach (string orphan in ApiKeyFiles.Orphans(names, rowIds))
+        {
+            File.Delete(Path.Combine(folder, orphan));
+        }
+    }
+
+    private string KeyFile(string providerId, AiProvider provider) => Path.Combine(folder, ApiKeyFiles.For(providerId, provider));
 }

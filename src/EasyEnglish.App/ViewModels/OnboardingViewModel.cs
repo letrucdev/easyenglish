@@ -131,7 +131,8 @@ public sealed partial class OnboardingViewModel(SettingsStore settings, Analysis
         ProviderSetting setting = Provider.ToSetting();
         settings.Update(s =>
         {
-            s.Providers.RemoveAll(p => p.Provider == setting.Provider);
+            // Only this row is replaced: other rows keep their keys, which only a confirmed removal deletes (D50, D70).
+            s.Providers.RemoveAll(p => p.Id == setting.Id);
             s.Providers.Insert(0, setting);
         });
         clients.Reset();

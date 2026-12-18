@@ -13,6 +13,7 @@ public sealed class PopupCoordinator(
     SelectionCaptureService capture,
     SettingsStore settings,
     SpeechService speech,
+    ClipboardSelectionReader clipboard,
     IServiceProvider services)
 {
     private SelectionButtonWindow? button;
@@ -99,7 +100,7 @@ public sealed class PopupCoordinator(
         string? context = classified.Kind is SelectionKind.Word or SelectionKind.Phrase
             ? ContextFinder.SentenceContaining(selection.Paragraph, classified.Text)
             : null;
-        bool privateSource = AppRules.IsPrivate(selection.ProcessName, settings.Current);
+        bool privateSource = ProcessRules.IsPrivate(selection.ProcessName, settings.Current.PrivateApps);
         PopupRequest request = new(classified.Text, context, selection.Point, selection.ProcessName, privateSource, autoSave);
         await popup.ShowAsync(request, classified);
     }
@@ -113,7 +114,7 @@ public sealed class PopupCoordinator(
         }
 
         button?.ShowBusy(selection.Point);
-        return await ClipboardSelectionReader.CopySelectionAsync(selection, settings.Current, CancellationToken.None);
+        return await clipboard.CopySelectionAsync(selection, settings.Current, CancellationToken.None);
     }
 
     private async Task SpeakAsync(CapturedSelection selection)
