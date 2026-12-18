@@ -191,7 +191,7 @@ public static partial class Texts
 
     public static string WidgetEmptyNotebook => Get(nameof(WidgetEmptyNotebook));
 
-    public static string WidgetNothingDue => Get(nameof(WidgetNothingDue));
+    public static string WidgetNothingToShow => Get(nameof(WidgetNothingToShow));
 
     public static string WidgetOpenApp => Get(nameof(WidgetOpenApp));
 

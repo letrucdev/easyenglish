@@ -91,10 +91,9 @@ public sealed partial class WordOfTheDayProvider(
     public void OnActionInvoked(WidgetActionInvokedArgs actionInvokedArgs)
     {
         string widgetId = actionInvokedArgs.WidgetContext.Id;
-        if (actionInvokedArgs.Verb == RevealVerb && widgets.TryGetValue(widgetId, out WidgetState? state))
+        if (actionInvokedArgs.Verb == RevealVerb)
         {
-            state.Revealed = true;
-            UpdateAsync(widgetId).Forget();
+            UpdateAsync(widgetId, reveal: true).Forget();
         }
         else if (actionInvokedArgs.Verb == OpenVerb)
         {
@@ -116,9 +115,12 @@ public sealed partial class WordOfTheDayProvider(
 
     public void Dispose() => updating.Dispose();
 
-    private void ReportActiveCount() => ActiveCountChanged?.Invoke(this, widgets.Values.Count(w => w.IsActive));
+    public int ActiveCount => widgets.Values.Count(w => w.IsActive);
 
-    private async Task UpdateAsync(string widgetId)
+    private void ReportActiveCount() => ActiveCountChanged?.Invoke(this, ActiveCount);
+
+    // One update at a time, so a reveal and a change of item never interleave.
+    private async Task UpdateAsync(string widgetId, bool reveal = false)
     {
         await updating.WaitAsync();
         try
@@ -128,6 +130,7 @@ public sealed partial class WordOfTheDayProvider(
                 return;
             }
 
+            state.Revealed |= reveal;
             JsonObject data = await BuildDataAsync(state);
             WidgetUpdateRequestOptions options = new(widgetId)
             {
@@ -162,7 +165,7 @@ public sealed partial class WordOfTheDayProvider(
         if (pick.Item is not { } item)
         {
             state.Shown = null;
-            return Message(pick.Status == WordOfTheDayStatus.EmptyNotebook ? Texts.WidgetEmptyNotebook : Texts.WidgetNothingDue);
+            return Message(pick.Status == WordOfTheDayStatus.EmptyNotebook ? Texts.WidgetEmptyNotebook : Texts.WidgetNothingToShow);
         }
 
         if (state.Shown?.ItemId != item.ItemId)
@@ -170,7 +173,7 @@ public sealed partial class WordOfTheDayProvider(
             state.Revealed = false;
         }
 
-        state.Shown = new ShownItem(item.ItemId, pick.ShownAt);
+        state.Shown = new ShownItem(item.ItemId, pick.ShownAt, pick.Status);
         int due = (await review.GetCountsAsync()).Total;
         return new JsonObject
         {
@@ -219,7 +222,7 @@ public sealed partial class WordOfTheDayProvider(
                     ? new WidgetState()
                     : new WidgetState
                     {
-                        Shown = stored.ItemId is long id ? new ShownItem(id, DateTimeOffset.FromUnixTimeMilliseconds(stored.ShownAt)) : null,
+                        Shown = stored.ItemId is long id ? new ShownItem(id, DateTimeOffset.FromUnixTimeMilliseconds(stored.ShownAt), stored.Status) : null,
                         Revealed = stored.Revealed,
                     };
             }
@@ -230,13 +233,14 @@ public sealed partial class WordOfTheDayProvider(
         }
 
         public string Write() => JsonSerializer.Serialize(
-            new StoredState(Shown?.ItemId, Shown?.ShownAt.ToUnixTimeMilliseconds() ?? 0, Revealed),
+            new StoredState(Shown?.ItemId, Shown?.ShownAt.ToUnixTimeMilliseconds() ?? 0, Shown?.Status ?? WordOfTheDayStatus.Due, Revealed),
             WidgetJsonContext.Default.StoredState);
     }
 }
 
-// What a widget keeps between runs: the item shown, since when (Unix milliseconds, D31) and whether it was turned over.
-internal sealed record StoredState(long? ItemId, long ShownAt, bool Revealed);
+// What a widget keeps between runs: the item shown, since when (Unix milliseconds, D31), why, and whether it was turned over.
+internal sealed record StoredState(long? ItemId, long ShownAt, WordOfTheDayStatus Status, bool Revealed);
 
+[System.Text.Json.Serialization.JsonSourceGenerationOptions(UseStringEnumConverter = true)]
 [System.Text.Json.Serialization.JsonSerializable(typeof(StoredState))]
 internal sealed partial class WidgetJsonContext : System.Text.Json.Serialization.JsonSerializerContext;

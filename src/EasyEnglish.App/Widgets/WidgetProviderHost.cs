@@ -38,36 +38,41 @@ public sealed partial class WidgetProviderHost(WordOfTheDayProvider provider, Du
             // From a thread-pool (MTA) thread, so the board's calls never wait for the UI thread.
             Task.Run(RegisterClassObject).Wait();
         }
-        catch (AggregateException exception) when (exception.InnerException is COMException inner)
+        catch (AggregateException exception)
         {
-            LogRegistrationFailed(inner);
+            // Any failure leaves the widget empty but must not stop the app from starting.
+            LogRegistrationFailed(exception.InnerException ?? exception);
         }
     }
 
-    // D124: called in the widget-only process; the timer runs while no widget is shown.
+    // D124: called in the widget-only process before Register, so no Activate from the board is missed; the timer runs
+    // while no widget is shown.
     public void ExitWhenIdle(DispatcherQueue dispatcher, Action exit)
     {
         idleTimer = dispatcher.CreateTimer();
         idleTimer.Interval = IdleExit;
         idleTimer.IsRepeating = false;
         idleTimer.Tick += (_, _) => exit();
-        provider.ActiveCountChanged += (_, active) => dispatcher.TryEnqueue(() =>
-        {
-            if (idleTimer is null)
-            {
-                return;
-            }
+        provider.ActiveCountChanged += (_, _) => dispatcher.TryEnqueue(UpdateIdleTimer);
+        UpdateIdleTimer();
+    }
 
-            if (active == 0)
-            {
-                idleTimer.Start();
-            }
-            else
-            {
-                idleTimer.Stop();
-            }
-        });
-        idleTimer.Start();
+    // Reads the count when it runs, as queued changes may arrive out of order.
+    private void UpdateIdleTimer()
+    {
+        if (idleTimer is null)
+        {
+            return;
+        }
+
+        if (provider.ActiveCount == 0)
+        {
+            idleTimer.Start();
+        }
+        else
+        {
+            idleTimer.Stop();
+        }
     }
 
     // The app is now running in full: it no longer ends when the widgets are hidden.

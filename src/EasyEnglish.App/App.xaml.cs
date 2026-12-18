@@ -109,12 +109,17 @@ public partial class App : Application
 
         // Registered in every run, so the board reaches a running app instead of starting another process (D121).
         WidgetProviderHost widgets = Services.GetRequiredService<WidgetProviderHost>();
-        widgets.Register((_, _) => dispatcher.TryEnqueue(() => OpenFromWidgetAsync().Forget()));
         if (WidgetProviderHost.StartedForWidgets)
         {
             // D124: started by the Widgets board only: no window, tray, capture or reminders until the user opens it.
             widgetOnly = true;
             widgets.ExitWhenIdle(dispatcher, ExitApp);
+            NotificationActivation.Connect(click => dispatcher.TryEnqueue(() => OpenFromNotificationAsync(click).Forget()));
+        }
+
+        widgets.Register((_, _) => dispatcher.TryEnqueue(() => OpenFromWidgetAsync().Forget()));
+        if (widgetOnly)
+        {
             return;
         }
 
@@ -166,6 +171,14 @@ public partial class App : Application
     // Another launch was redirected here (start menu, Windows startup, a second copy).
     private static void OnActivatedAgain(AppActivationArguments arguments)
     {
+        // A copy the Widgets board started before this process registered its provider: the board reaches this
+        // process's provider on its next call, and the app must not open for it (D124).
+        if (arguments.Data is Windows.ApplicationModel.Activation.ILaunchActivatedEventArgs launch
+            && launch.Arguments.Contains(WidgetProviderHost.ComServerArgument, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
         bool startedWithWindows = arguments.Kind == ExtendedActivationKind.StartupTask;
         if (LeaveWidgetOnlyMode())
         {
@@ -194,6 +207,21 @@ public partial class App : Application
         else if (!started)
         {
             ShowMainWindow(typeof(HomePage));
+        }
+    }
+
+    // A notification clicked while the app ran only for its widget: it starts in full, then handles the click as a
+    // launch by that notification would.
+    private static async Task OpenFromNotificationAsync(NotificationClick click)
+    {
+        if (LeaveWidgetOnlyMode())
+        {
+            await StartAsync(showWindow: false);
+        }
+
+        if (servicesStarted)
+        {
+            await Services.GetRequiredService<ReviewNotifications>().HandleAsync(click);
         }
     }
 

@@ -25,10 +25,12 @@ public sealed record WordOfTheDayItem(long ItemId, string Term, ItemKind Kind, s
 // ShownAt: when Item was first shown, kept by the widget so the item changes after RotationInterval.
 public sealed record WordOfTheDay(WordOfTheDayStatus Status, WordOfTheDayItem? Item, DateTimeOffset ShownAt);
 
-public sealed record ShownItem(long ItemId, DateTimeOffset ShownAt);
+// The item a widget shows, since when, and whether it was shown as due or as a learned item.
+public sealed record ShownItem(long ItemId, DateTimeOffset ShownAt, WordOfTheDayStatus Status);
 
-// The item on the word-of-the-day widget (D27, D121): the word or phrase overdue the longest, kept until it is reviewed
-// or for RotationInterval; a learned one when nothing is due. Never an item that met a private app (D87, D122).
+// The item on the word-of-the-day widget (D27, D123): the word or phrase overdue the longest, kept until it is reviewed
+// or for RotationInterval, then the next one in order; a learned one when nothing is due. Never an item that met a
+// private app (D87, D122).
 public sealed class WordOfTheDayService(IDbContextFactory<EasyEnglishDbContext> contextFactory, TimeProvider clock)
 {
     public static readonly TimeSpan RotationInterval = TimeSpan.FromHours(3);
@@ -46,53 +48,57 @@ public sealed class WordOfTheDayService(IDbContextFactory<EasyEnglishDbContext> 
             return new WordOfTheDay(WordOfTheDayStatus.EmptyNotebook, null, now);
         }
 
-        bool rotate = shown is not null && now - shown.ShownAt >= RotationInterval;
-        long? skipped = rotate ? shown!.ItemId : null;
         IQueryable<NotebookItem> learned = db.Items.Where(i => (i.Kind == ItemKind.Word || i.Kind == ItemKind.Phrase) && i.Card!.State != CardState.New);
-
-        Candidate? due = await FirstShowableAsync(learned.Where(i => i.Card!.Due <= now), privateApps, cancellationToken);
-        if (due is not null)
+        IQueryable<NotebookItem> due = learned.Where(i => i.Card!.Due <= now);
+        Choice? choice = await ChooseAsync(due, WordOfTheDayStatus.Due, shown, now, privateApps, cancellationToken)
+            ?? await ChooseAsync(learned, WordOfTheDayStatus.Learned, shown, now, privateApps, cancellationToken);
+        if (choice is null)
         {
-            return Show(WordOfTheDayStatus.Due, await KeepOrNextAsync(due, learned.Where(i => i.Card!.Due <= now), shown, skipped, privateApps, cancellationToken), shown, now);
+            return new WordOfTheDay(WordOfTheDayStatus.NothingToShow, null, now);
         }
 
-        Candidate? next = await FirstShowableAsync(learned, privateApps, cancellationToken);
-        return next is null
-            ? new WordOfTheDay(WordOfTheDayStatus.NothingToShow, null, now)
-            : Show(WordOfTheDayStatus.Learned, await KeepOrNextAsync(next, learned, shown, skipped, privateApps, cancellationToken), shown, now);
+        WordOfTheDayItem item = new(choice.Item.Id, choice.Item.Term, choice.Item.Kind, choice.Item.Meaning);
+        return new WordOfTheDay(choice.Status, item, choice.Kept ? shown!.ShownAt : now);
     }
 
-    private static WordOfTheDay Show(WordOfTheDayStatus status, Candidate candidate, ShownItem? shown, DateTimeOffset now)
-    {
-        DateTimeOffset shownAt = shown?.ItemId == candidate.Id && now - shown.ShownAt < RotationInterval ? shown.ShownAt : now;
-        return new WordOfTheDay(status, new WordOfTheDayItem(candidate.Id, candidate.Term, candidate.Kind, candidate.Meaning), shownAt);
-    }
-
-    // The item already shown stays while it still qualifies and its time is not up; after that the next one in order
-    // is shown, or the same one again when it is the only one.
-    private static async Task<Candidate> KeepOrNextAsync(
-        Candidate first,
+    // The item shown stays while it is still shown for the same reason (still due, or still a learned item shown while
+    // nothing is due) and its time is not up. When its time is up, the next one after it in order is shown, from the
+    // start again after the last. Otherwise the first in order.
+    private static async Task<Choice?> ChooseAsync(
         IQueryable<NotebookItem> query,
+        WordOfTheDayStatus status,
         ShownItem? shown,
-        long? skipped,
+        DateTimeOffset now,
         IReadOnlyCollection<string> privateApps,
         CancellationToken cancellationToken)
     {
-        if (shown is not null && skipped is null)
+        Candidate? first = await FirstShowableAsync(query, privateApps, cancellationToken);
+        if (first is null)
+        {
+            return null;
+        }
+
+        if (shown is null || shown.Status != status)
+        {
+            return new Choice(first, status, Kept: false);
+        }
+
+        DateTimeOffset? shownDue = await query.Where(i => i.Id == shown.ItemId).Select(i => (DateTimeOffset?)i.Card!.Due).FirstOrDefaultAsync(cancellationToken);
+        if (shownDue is not DateTimeOffset after)
+        {
+            // Reviewed, deleted or no longer showable for this reason.
+            return new Choice(first, status, Kept: false);
+        }
+
+        if (now - shown.ShownAt < RotationInterval)
         {
             Candidate? kept = await FirstShowableAsync(query.Where(i => i.Id == shown.ItemId), privateApps, cancellationToken);
-            if (kept is not null)
-            {
-                return kept;
-            }
+            return new Choice(kept ?? first, status, Kept: kept is not null);
         }
 
-        if (skipped is long id && first.Id == id)
-        {
-            return await FirstShowableAsync(query.Where(i => i.Id != id), privateApps, cancellationToken) ?? first;
-        }
-
-        return first;
+        long id = shown.ItemId;
+        Candidate? next = await FirstShowableAsync(query.Where(i => i.Card!.Due > after || (i.Card.Due == after && i.Id > id)), privateApps, cancellationToken);
+        return new Choice(next ?? first, status, Kept: false);
     }
 
     private static async Task<Candidate?> FirstShowableAsync(IQueryable<NotebookItem> query, IReadOnlyCollection<string> privateApps, CancellationToken cancellationToken)
@@ -113,4 +119,6 @@ public sealed class WordOfTheDayService(IDbContextFactory<EasyEnglishDbContext> 
     }
 
     private sealed record Candidate(long Id, string Term, ItemKind Kind, string Meaning, List<string?> SourceApps);
+
+    private sealed record Choice(Candidate Item, WordOfTheDayStatus Status, bool Kept);
 }

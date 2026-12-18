@@ -580,7 +580,7 @@
   <data name="LicenceLink.NavigateUri"><value>https://github.com/letrucdev/easyenglish/blob/main/LICENSE</value></data>
   <data name="WidgetStartApp"><value>Mở EasyEnglish và đồng ý Điều khoản sử dụng để bắt đầu.</value></data>
   <data name="WidgetEmptyNotebook"><value>Sổ tay còn trống. Lưu từ đầu tiên khi bạn đọc tiếng Anh.</value></data>
-  <data name="WidgetNothingDue"><value>Chưa có mục đến hạn.</value></data>
+  <data name="WidgetNothingToShow"><value>Chưa có từ nào để hiện. Ôn các mục mới trong EasyEnglish để bắt đầu.</value></data>
   <data name="WidgetReveal"><value>Hiện nghĩa</value></data>
   <data name="WidgetOpenApp"><value>Mở EasyEnglish</value></data>
   <data name="WidgetReviewNow"><value>Ôn ngay ({0})</value></data>

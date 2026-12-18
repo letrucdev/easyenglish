@@ -1,6 +1,6 @@
 # Assessment: phase 4b (AI memory hooks for every item, word-of-the-day widget)
 
-Status: decided with the owner in the interview of 2026-12-18 (every recommended option taken); decisions D119-D125.
+Status: decided with the owner in the interview of 2026-12-18 (every recommended option taken); decisions D119-D124.
 Written before the code.
 
 ## Problem
@@ -81,7 +81,7 @@ Option 1, as the owner chose: smallest change that reuses the composition, the d
   `App`; manifest extensions and provider assets.
 - Tests: style and kind in the prompt, hooks bypass the cache, widget pick (oldest due, rotation after 3 hours,
   learned item when nothing is due, private items skipped, empty notebook).
-- Docs: D119-D125, README, this file.
+- Docs: D119-D124, README, this file.
 
 ## Checked
 

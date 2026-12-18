@@ -26,6 +26,9 @@ public sealed partial class MemoryHookViewModel(AnalysisService analysis, Notebo
     // Bumped whenever another item is shown, so an answer that arrives late is dropped.
     private int version;
 
+    // The hook the learner kept for an item, so a page that built the item earlier shows it the next time.
+    public event EventHandler<SavedHook>? HookSaved;
+
     public ObservableCollection<HookExample> Examples { get; } = [];
 
     public ObservableCollection<HookExample> CandidateExamples { get; } = [];
@@ -89,7 +92,8 @@ public sealed partial class MemoryHookViewModel(AnalysisService analysis, Notebo
     }
 
     // The split button's own click asks in the style chosen last; picking a style in its menu asks in that style.
-    [RelayCommand(CanExecute = nameof(CanGenerate))]
+    // Concurrent runs are allowed: another item may be shown while an answer is on its way, and the version check drops it.
+    [RelayCommand(CanExecute = nameof(CanGenerate), AllowConcurrentExecutions = true)]
     private async Task GenerateAsync(HookStyle? style)
     {
         if (itemId == 0)
@@ -163,6 +167,7 @@ public sealed partial class MemoryHookViewModel(AnalysisService analysis, Notebo
     {
         int saving = version;
         await notebook.SaveMemoryHookAsync(id, hook);
+        HookSaved?.Invoke(this, new SavedHook(id, hook.Hook));
         if (saving == version)
         {
             ClearCandidate();
@@ -193,3 +198,4 @@ public sealed partial class MemoryHookViewModel(AnalysisService analysis, Notebo
         }
     }
 }
+public sealed record SavedHook(long ItemId, string Hook);

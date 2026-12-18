@@ -37,6 +37,9 @@ public sealed partial class ReviewViewModel(
 {
     private readonly List<ReviewQuestion> queue = [];
     private readonly HashSet<long> reviewedItems = [];
+
+    // Hooks kept during this session (D120): an item asked again was built before the hook was saved.
+    private readonly Dictionary<long, string> keptHooks = [];
     private readonly Dictionary<ReviewRating, int> ratings = Enum.GetValues<ReviewRating>().ToDictionary(r => r, _ => 0);
     private int position;
     private ReviewQuestion? current;
@@ -208,6 +211,9 @@ public sealed partial class ReviewViewModel(
     public async Task StartAsync()
     {
         Mode = ReviewMode.Loading;
+        Hook.HookSaved -= OnHookSaved;
+        Hook.HookSaved += OnHookSaved;
+        keptHooks.Clear();
         queue.Clear();
         reviewedItems.Clear();
         foreach (ReviewRating rating in ratings.Keys)
@@ -301,6 +307,8 @@ public sealed partial class ReviewViewModel(
         HeardText = spoken is null ? Texts.ListenProblem(result.Status) : Texts.Heard(spoken.Heard, result.Confident);
         NeedsMicrophoneSettings = result.Status == ListenStatus.MicrophoneDenied;
     }
+
+    private void OnHookSaved(object? sender, SavedHook saved) => keptHooks[saved.ItemId] = saved.Hook;
 
     private bool CanListen() => !IsListening;
 
@@ -413,7 +421,7 @@ public sealed partial class ReviewViewModel(
         AnswerTerm = current.Term;
         AnswerMeaning = current.Meaning;
         AnswerSentence = current.Type == QuestionType.Meaning ? string.Empty : current.Sentence ?? string.Empty;
-        Hook.Show(current.ItemId, current.Kind, current.Term, current.Meaning, current.MemoryHook, []);
+        Hook.Show(current.ItemId, current.Kind, current.Term, current.Meaning, keptHooks.GetValueOrDefault(current.ItemId, current.MemoryHook ?? string.Empty), []);
         CanSpeak = current.Kind.CanBeReadAloud();
         Verdict = string.Empty;
         DiffSegments = [];

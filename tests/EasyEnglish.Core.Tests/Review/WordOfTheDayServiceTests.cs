@@ -61,7 +61,7 @@ public sealed class WordOfTheDayServiceTests : IDisposable
         await LearnedAsync("take off", TimeSpan.FromDays(-3), ItemKind.Phrase);
         DateTimeOffset shownAt = Start.AddHours(-2);
 
-        WordOfTheDay result = await service.PickAsync(new ShownItem(shown, shownAt), NoPrivateApps);
+        WordOfTheDay result = await service.PickAsync(new ShownItem(shown, shownAt, WordOfTheDayStatus.Due), NoPrivateApps);
 
         Assert.AreEqual(shown, result.Item!.ItemId);
         Assert.AreEqual(shownAt, result.ShownAt);
@@ -73,7 +73,7 @@ public sealed class WordOfTheDayServiceTests : IDisposable
         long shown = await LearnedAsync("take off", TimeSpan.FromDays(-3), ItemKind.Phrase);
         long other = await LearnedAsync("resilient", TimeSpan.FromDays(-1));
 
-        WordOfTheDay result = await service.PickAsync(new ShownItem(shown, Start - WordOfTheDayService.RotationInterval), NoPrivateApps);
+        WordOfTheDay result = await service.PickAsync(new ShownItem(shown, Start - WordOfTheDayService.RotationInterval, WordOfTheDayStatus.Due), NoPrivateApps);
 
         Assert.AreEqual(other, result.Item!.ItemId);
         Assert.AreEqual(Start, result.ShownAt);
@@ -84,7 +84,7 @@ public sealed class WordOfTheDayServiceTests : IDisposable
     {
         long shown = await LearnedAsync("resilient", TimeSpan.FromDays(-1));
 
-        WordOfTheDay result = await service.PickAsync(new ShownItem(shown, Start.AddHours(-4)), NoPrivateApps);
+        WordOfTheDay result = await service.PickAsync(new ShownItem(shown, Start.AddHours(-4), WordOfTheDayStatus.Due), NoPrivateApps);
 
         Assert.AreEqual(shown, result.Item!.ItemId);
         Assert.AreEqual(Start, result.ShownAt);
@@ -96,7 +96,7 @@ public sealed class WordOfTheDayServiceTests : IDisposable
         long reviewed = await LearnedAsync("take off", TimeSpan.FromDays(4), ItemKind.Phrase);
         long next = await LearnedAsync("resilient", TimeSpan.FromDays(-1));
 
-        WordOfTheDay result = await service.PickAsync(new ShownItem(reviewed, Start.AddMinutes(-5)), NoPrivateApps);
+        WordOfTheDay result = await service.PickAsync(new ShownItem(reviewed, Start.AddMinutes(-5), WordOfTheDayStatus.Due), NoPrivateApps);
 
         Assert.AreEqual(next, result.Item!.ItemId);
     }
@@ -111,6 +111,39 @@ public sealed class WordOfTheDayServiceTests : IDisposable
 
         Assert.AreEqual(WordOfTheDayStatus.Learned, result.Status);
         Assert.AreEqual(soonest, result.Item!.ItemId);
+    }
+
+    [TestMethod]
+    public async Task PickAsync_OnlyDueItemReviewed_ShowsTheLearnedWordDueSoonestInstead()
+    {
+        long reviewed = await LearnedAsync("take off", TimeSpan.FromDays(9), ItemKind.Phrase);
+        long soonest = await LearnedAsync("resilient", TimeSpan.FromDays(2));
+
+        WordOfTheDay result = await service.PickAsync(new ShownItem(reviewed, Start.AddMinutes(-5), WordOfTheDayStatus.Due), NoPrivateApps);
+
+        Assert.AreEqual(WordOfTheDayStatus.Learned, result.Status);
+        Assert.AreEqual(soonest, result.Item!.ItemId);
+        Assert.AreEqual(Start, result.ShownAt);
+    }
+
+    [TestMethod]
+    public async Task PickAsync_EveryThreeHours_GoesThroughEveryDueItemInOrder()
+    {
+        long a = await LearnedAsync("abandon", TimeSpan.FromDays(-3));
+        long b = await LearnedAsync("brisk", TimeSpan.FromDays(-2));
+        long c = await LearnedAsync("candid", TimeSpan.FromDays(-1));
+        List<long> shownIds = [];
+        ShownItem? shown = null;
+
+        for (int turn = 0; turn < 4; turn++)
+        {
+            WordOfTheDay result = await service.PickAsync(shown, NoPrivateApps);
+            shownIds.Add(result.Item!.ItemId);
+            shown = new ShownItem(result.Item.ItemId, result.ShownAt, result.Status);
+            clock.Advance(WordOfTheDayService.RotationInterval);
+        }
+
+        CollectionAssert.AreEqual(new[] { a, b, c, a }, shownIds);
     }
 
     [TestMethod]
