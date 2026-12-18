@@ -17,12 +17,12 @@
 </p>
 
 <p align="center">
-  <a href="#-cách-dùng">Cách dùng</a> ·
-  <a href="#-tính-năng">Tính năng</a> ·
-  <a href="#-cài-đặt">Cài đặt</a> ·
-  <a href="#-dữ-liệu-và-quyền-riêng-tư">Quyền riêng tư</a> ·
-  <a href="#-câu-hỏi-thường-gặp">Hỏi đáp</a> ·
-  <a href="#-dành-cho-lập-trình-viên">Lập trình viên</a>
+  <a href="#cách-dùng">Cách dùng</a> ·
+  <a href="#tính-năng">Tính năng</a> ·
+  <a href="#cài-đặt">Cài đặt</a> ·
+  <a href="#dữ-liệu-và-quyền-riêng-tư">Quyền riêng tư</a> ·
+  <a href="#câu-hỏi-thường-gặp">Hỏi đáp</a> ·
+  <a href="#dành-cho-lập-trình-viên">Lập trình viên</a>
 </p>
 
 <table>
@@ -36,7 +36,7 @@
   </tr>
 </table>
 
-## 🚀 Cách dùng
+## Cách dùng
 
 1. Bôi đen một từ, cụm từ, câu hoặc đoạn văn tiếng Anh ở bất kỳ đâu: trình duyệt, PDF, Word, email, chat.
 2. Mở popup dịch theo cách bạn chọn trong Cài đặt:
@@ -52,21 +52,64 @@
 EasyEnglish chạy ẩn ở khay hệ thống (góc dưới bên phải màn hình). Từ khay có thể mở ứng dụng, vào ôn tập, hoặc tạm
 dừng bắt văn bản khi đang làm việc khác.
 
-## ✨ Tính năng
+## Tính năng
 
-- 🔍 **Dịch theo ngữ cảnh**: từ và cụm từ tra ngay bằng từ điển offline (khoảng 110.000 mục), không cần mạng. Bấm nút
-  AI để có nghĩa đúng với câu đang đọc và một mẹo nhớ.
-- 🧩 **Phân tích câu và đoạn**: bản dịch, nghĩa từng từ, cấu trúc câu, điểm ngữ pháp và thì. Với đoạn văn: dịch cả
-  đoạn rồi phân tích từng câu khi cần.
-- 🎯 **Vừa với trình độ**: lời giải thích viết theo trình độ A1 đến C1 và mục tiêu học của bạn; mỗi popup có nút
-  "Đơn giản hơn" và "Chi tiết hơn".
-- 🔊 **Phát âm**: giọng Mỹ và Anh cho mọi từ, đọc to cả câu.
-- 📒 **Sổ tay**: lưu từ, cụm từ, câu, cấu trúc và điểm ngữ pháp, kèm câu bạn đã gặp chúng.
-- 🧠 **Ôn tập lặp lại ngắt quãng** bằng thuật toán FSRS, ba dạng câu hỏi.
-- 🔔 **Nhắc ôn** bằng thông báo Windows, trả lời ngay trong thông báo, báo cáo tuần.
-- 🤖 **Chọn dịch vụ AI**: Claude, OpenAI và dịch vụ tương thích, Gemini, hoặc Ollama chạy trên máy. Có hạn mức chi
-  tiêu hằng tháng.
-- 🔒 **Riêng tư**: dữ liệu chỉ ở trên máy bạn; không bao giờ đọc ô mật khẩu.
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="docs/icons/translate.svg" width="28" alt=""><br>
+      <b>Dịch theo ngữ cảnh</b><br>
+      Từ và cụm từ tra ngay bằng từ điển offline (khoảng 110.000 mục), không cần mạng. Nút AI cho nghĩa đúng với câu
+      đang đọc và một mẹo nhớ.
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/icons/text-description.svg" width="28" alt=""><br>
+      <b>Phân tích câu và đoạn</b><br>
+      Bản dịch, nghĩa từng từ, cấu trúc câu, điểm ngữ pháp và thì. Đoạn văn được dịch cả đoạn, rồi phân tích từng câu
+      khi cần.
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/icons/hat-graduation.svg" width="28" alt=""><br>
+      <b>Vừa với trình độ</b><br>
+      Lời giải thích viết theo trình độ A1 đến C1 và mục tiêu học của bạn; mỗi popup có nút "Đơn giản hơn" và "Chi tiết
+      hơn".
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="docs/icons/speaker-2.svg" width="28" alt=""><br>
+      <b>Phát âm</b><br>
+      Giọng Mỹ và Anh cho mọi từ, đọc to cả câu.
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/icons/notebook.svg" width="28" alt=""><br>
+      <b>Sổ tay</b><br>
+      Lưu từ, cụm từ, câu, cấu trúc và điểm ngữ pháp, kèm câu bạn đã gặp chúng.
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/icons/arrow-repeat-all.svg" width="28" alt=""><br>
+      <b>Ôn tập lặp lại ngắt quãng</b><br>
+      Lịch ôn tính bằng thuật toán FSRS, ba dạng câu hỏi.
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="docs/icons/alert.svg" width="28" alt=""><br>
+      <b>Nhắc ôn</b><br>
+      Thông báo Windows, trả lời ngay trong thông báo, báo cáo tuần.
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/icons/sparkle.svg" width="28" alt=""><br>
+      <b>Chọn dịch vụ AI</b><br>
+      Claude, OpenAI và dịch vụ tương thích, Gemini, hoặc Ollama chạy trên máy. Có hạn mức chi tiêu hằng tháng.
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/icons/lock-closed.svg" width="28" alt=""><br>
+      <b>Riêng tư</b><br>
+      Dữ liệu chỉ ở trên máy bạn; không bao giờ đọc ô mật khẩu.
+    </td>
+  </tr>
+</table>
 
 ### Sổ tay
 
@@ -117,10 +160,10 @@ dừng, còn từ điển offline và Ollama vẫn dùng được.
 
 <img src="docs/screenshots/ai-providers.png" alt="Cài đặt mục Nhà cung cấp AI: dịch vụ Claude mặc định với model claude-haiku-5-5 và khóa API đã lưu, hạn mức chi tiêu 7 USD mỗi tháng, đã dùng 0,02 USD" width="760">
 
-## 📦 Cài đặt
+## Cài đặt
 
 > [!NOTE]
-> Hiện chưa có bộ cài sẵn. Ứng dụng được build và chạy từ mã nguồn, xem [Dành cho lập trình viên](#-dành-cho-lập-trình-viên).
+> Hiện chưa có bộ cài sẵn. Ứng dụng được build và chạy từ mã nguồn, xem [Dành cho lập trình viên](#dành-cho-lập-trình-viên).
 
 **Yêu cầu:**
 
@@ -137,7 +180,7 @@ trong Cài đặt để ứng dụng luôn sẵn sàng dịch và gửi nhắc �
 <img src="docs/screenshots/settings.png" alt="Cài đặt: cách mở popup dịch, tự động phát âm, trình độ, mục tiêu học và giọng mặc định" width="760">
 </details>
 
-## 🔒 Dữ liệu và quyền riêng tư
+## Dữ liệu và quyền riêng tư
 
 - Mọi dữ liệu nằm trên máy của bạn, trong thư mục của ứng dụng (`%LOCALAPPDATA%\Packages\<package>\LocalState`):
   `easyenglish.db` (sổ tay, bộ nhớ đệm AI, chi phí), `settings.json`, `reminder-state.json` (lần nhắc và báo cáo
@@ -150,7 +193,7 @@ trong Cài đặt để ứng dụng luôn sẵn sàng dịch và gửi nhắc �
 - Cài đặt > Dữ liệu cho phép xuất sổ tay, lịch ôn và lịch sử ôn ra file JSON, và nhập lại. Khi nhập, mục đã có giữ
   nguyên lịch ôn và chỉ được thêm các câu còn thiếu.
 
-## ❓ Câu hỏi thường gặp
+## Câu hỏi thường gặp
 
 <details>
 <summary><b>Không có khóa API thì dùng được không?</b></summary>
@@ -182,7 +225,7 @@ Tùy dịch vụ và model. Model đầu danh sách của mỗi dịch vụ là 
 tra lại cùng một câu không tốn thêm. Đặt hạn mức chi tiêu hằng tháng trong Cài đặt để không vượt ngân sách.
 </details>
 
-## 🙏 Cảm ơn
+## Cảm ơn
 
 - [Wiktionary tiếng Việt](https://vi.wiktionary.org), qua bản trích xuất của [kaikki.org](https://kaikki.org/viwiktionary/)
   (CC BY-SA 4.0), là nguồn của từ điển offline.
@@ -191,12 +234,13 @@ tra lại cùng một câu không tốn thêm. Đặt hạn mức chi tiêu hằ
   lịch ôn tập.
 - [Windows Community Toolkit](https://github.com/CommunityToolkit/Windows) và
   [H.NotifyIcon](https://github.com/HavenDV/H.NotifyIcon) cho giao diện và biểu tượng khay.
+- [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) (MIT) cho các icon trong README.
 
 Chi tiết giấy phép dữ liệu xem [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ---
 
-## 🛠️ Dành cho lập trình viên
+## Dành cho lập trình viên
 
 Product decisions are recorded in [docs/decisions.md](docs/decisions.md), code conventions in
 [docs/conventions.md](docs/conventions.md) and page layout rules in [docs/ui-layout.md](docs/ui-layout.md). The
