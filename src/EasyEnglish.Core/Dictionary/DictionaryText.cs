@@ -11,6 +11,11 @@ public static class DictionaryText
     private const string PluralEs = "es";
     private const string PluralS = "s";
     private const string DoubleS = "ss";
+    private const string StemY = "y";
+    private const string StemE = "e";
+    // Suffixes after which a "y" stem comes back (cried, happier, happiest), and the regular ones (walking, walked).
+    private static readonly string[] YSuffixes = ["ied", "ier", "iest"];
+    private static readonly string[] RegularSuffixes = ["ing", "ed", "er", "est"];
 
     // Very common function words: their dictionary senses add noise to a sentence's word list.
     private static readonly HashSet<string> FunctionWords = new(StringComparer.Ordinal)
@@ -55,7 +60,7 @@ public static class DictionaryText
 
         if (word.EndsWith(PluralIes, StringComparison.Ordinal))
         {
-            Add(word[..^PluralIes.Length], "y");
+            Add(word[..^PluralIes.Length], StemY);
         }
 
         if (word.EndsWith(PluralEs, StringComparison.Ordinal))
@@ -68,15 +73,15 @@ public static class DictionaryText
             Add(word[..^PluralS.Length]);
         }
 
-        foreach (string suffix in (string[])["ied", "ier", "iest"])
+        foreach (string suffix in YSuffixes)
         {
             if (word.EndsWith(suffix, StringComparison.Ordinal))
             {
-                Add(word[..^suffix.Length], "y");
+                Add(word[..^suffix.Length], StemY);
             }
         }
 
-        foreach (string suffix in (string[])["ing", "ed", "er", "est"])
+        foreach (string suffix in RegularSuffixes)
         {
             if (!word.EndsWith(suffix, StringComparison.Ordinal))
             {
@@ -85,7 +90,7 @@ public static class DictionaryText
 
             string stem = word[..^suffix.Length];
             Add(stem);
-            Add(stem, "e");
+            Add(stem, StemE);
             if (stem.Length > MinStemLength && stem[^1] == stem[^2])
             {
                 Add(stem[..^1]);

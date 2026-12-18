@@ -152,7 +152,6 @@ public sealed class WindowFade
         done?.Invoke();
     }
 
-
     private void SetAlpha(byte value)
     {
         alpha = value;

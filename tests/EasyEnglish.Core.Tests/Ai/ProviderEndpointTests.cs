@@ -84,4 +84,13 @@ public sealed class ProviderEndpointTests
         Assert.AreEqual("gpt-5-mini", config.Model);
         Assert.AreEqual(new Uri("https://api.openai.com/v1"), config.Endpoint);
     }
+
+    [TestMethod]
+    public void TryCreate_EndpointLeftFromAnotherVendor_IsIgnoredWhereTheVendorTakesNone()
+    {
+        ProviderConfig? config = ProviderConfig.TryCreate("row", AiProvider.Anthropic, "claude-haiku-5-5", "http://api.groq.com/openai/v1");
+
+        Assert.IsNotNull(config);
+        Assert.IsNull(config.Endpoint);
+    }
 }

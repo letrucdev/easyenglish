@@ -236,10 +236,7 @@ public sealed partial class WordPopupViewModel(
             bool saved = await saveSlot.SaveAsync([item]);
             if (!saved)
             {
-                // D10: nothing was saved, so the box goes back to unticked without starting an undo.
-                unticking = true;
-                SaveItem = false;
-                unticking = false;
+                await UntickAfterFailureAsync();
             }
 
             ShowSaveResult(saved);
@@ -251,8 +248,29 @@ public sealed partial class WordPopupViewModel(
     {
         if (CurrentEntry() is NotebookEntry item)
         {
-            ShowSaveResult(await saveSlot.ReplaceAsync([item]));
+            bool saved = await saveSlot.ReplaceAsync([item]);
+            if (!saved)
+            {
+                await UntickAfterFailureAsync();
+            }
+
+            ShowSaveResult(saved);
         }
+    }
+
+    // D10: the box and the notebook agree after a failed write. Whatever this slot still holds is undone (queued after
+    // any save started meanwhile), then the box goes back to unticked without starting a second undo; if even the undo
+    // fails, the box stays ticked over what is still saved, so unticking can try again.
+    private async Task UntickAfterFailureAsync()
+    {
+        if (!await saveSlot.UndoAsync())
+        {
+            return;
+        }
+
+        unticking = true;
+        SaveItem = false;
+        unticking = false;
     }
 
     private NotebookEntry? CurrentEntry()

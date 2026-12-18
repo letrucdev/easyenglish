@@ -233,7 +233,7 @@ public sealed partial class ProviderRowViewModel : ObservableObject
         }
 
         // The endpoint box already shows the error; no key leaves for an address that failed the check (D85).
-        if (!ProviderEndpoint.TryGetUsable(Endpoint, out Uri? endpoint))
+        if (!ProviderEndpoint.TryGetUsable(AcceptsEndpoint ? Endpoint : null, out Uri? endpoint))
         {
             FillModels([]);
             return;
@@ -306,7 +306,7 @@ public sealed partial class ProviderRowViewModel : ObservableObject
             }
             else
             {
-                s.CustomPrices[model] = Pricing.FromUsdPerMillion(ToUsd(input), ToUsd(output));
+                s.CustomPrices[model] = Pricing.FromUsdPerMillion(Pricing.FromEntry(input), Pricing.FromEntry(output));
             }
         });
         OnPropertyChanged(nameof(InputPriceUsd));
@@ -315,8 +315,6 @@ public sealed partial class ProviderRowViewModel : ObservableObject
 
     // An empty box stands for no price; the number box writes NaN back for it, which must not count as a change.
     private static bool SamePrice(double a, double b) => (double.IsNaN(a) && double.IsNaN(b)) || a.Equals(b);
-
-    private static decimal ToUsd(double value) => double.IsNaN(value) || value < 0 ? 0 : (decimal)value;
 
     private void RefreshKeyState()
     {

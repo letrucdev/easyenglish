@@ -8,6 +8,9 @@ public sealed record UsageCounts(long InputTokens, long CachedInputTokens, long 
 public static class Pricing
 {
     public const long MicroUsdPerUsd = 1_000_000;
+
+    // The most a limit or a price per million tokens can be: far above any real one, and well inside a long of micro-USD.
+    public const decimal MaxUsd = 1_000_000m;
     public const decimal LimitWarningShare = 0.8m;
     private const decimal TokensPerPriceUnit = 1_000_000m;
 
@@ -36,7 +39,10 @@ public static class Pricing
 
     public static decimal ToUsd(long microUsd) => microUsd / (decimal)MicroUsdPerUsd;
 
-    public static long ToMicroUsd(decimal usd) => (long)Math.Round(usd * MicroUsdPerUsd, MidpointRounding.AwayFromZero);
+    public static long ToMicroUsd(decimal usd) => (long)Math.Round(Math.Clamp(usd, 0, MaxUsd) * MicroUsdPerUsd, MidpointRounding.AwayFromZero);
+
+    // A number typed in a box becomes an amount here, never an overflow.
+    public static decimal FromEntry(double usd) => double.IsNaN(usd) || usd <= 0 ? 0 : usd >= (double)MaxUsd ? MaxUsd : (decimal)usd;
 
     // D93: the user enters input and output prices only; cached input is priced as input, so the limit errs on the safe side.
     public static ModelPrice FromUsdPerMillion(decimal input, decimal output)

@@ -32,7 +32,6 @@ public sealed class SdkChatClientFactory(IApiKeyStore keys) : IChatClientFactory
     // Anthropic's guidance for current models: let the server answer a refused request with a fallback model.
     private const string ServerSideFallbackBeta = "server-side-fallback-2026-07-01";
 
-
     private readonly ConcurrentDictionary<ProviderConfig, ProviderClient> clients = new();
 
     public ProviderClient Create(ProviderConfig config)

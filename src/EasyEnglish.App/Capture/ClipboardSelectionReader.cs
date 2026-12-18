@@ -67,14 +67,18 @@ public sealed partial class ClipboardSelectionReader(ILogger<ClipboardSelectionR
             }
             else
             {
-                RestoreLateCopyAsync(sequence, previousText, wasEmpty).Forget();
+                RestoreLateCopyAsync(sequence, ForegroundApp.ProcessId(selection.Window), previousText, wasEmpty).Forget();
             }
         }
     }
 
-    private static async Task RestoreLateCopyAsync(uint sequence, string? previousText, bool wasEmpty)
+    // Only the target app's late copy is undone; a copy the user makes meanwhile (the natural reaction to a failed
+    // capture) is left alone.
+    private static async Task RestoreLateCopyAsync(uint sequence, uint targetProcessId, string? previousText, bool wasEmpty)
     {
-        if (await WaitForChangeAsync(sequence, LateCopyWait, CancellationToken.None))
+        if (await WaitForChangeAsync(sequence, LateCopyWait, CancellationToken.None)
+            && targetProcessId != 0
+            && ForegroundApp.ProcessId(PInvoke.GetClipboardOwner()) == targetProcessId)
         {
             Restore(previousText, wasEmpty);
         }

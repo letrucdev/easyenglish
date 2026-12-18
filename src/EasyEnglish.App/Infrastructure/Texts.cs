@@ -211,7 +211,7 @@ public static partial class Texts
 
     public static string WeekDays(int days) => Format("WeekDaysValue", days, LocalCalendar.DaysPerWeek);
 
-    // The week as Culture calendars show it (Monday first), with the culture's day labels ("T2" ... "CN").
+    // The week as the app culture's calendar shows it (Monday first for vi-VN), with its day labels ("T2" ... "CN").
     public static IReadOnlyList<DayOfWeek> WeekInOrder { get; } = Enumerable.Range(0, LocalCalendar.DaysPerWeek)
         .Select(offset => (DayOfWeek)(((int)Culture.DateTimeFormat.FirstDayOfWeek + offset) % LocalCalendar.DaysPerWeek))
         .ToList();

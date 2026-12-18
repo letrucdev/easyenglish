@@ -51,10 +51,11 @@ public static class ProcessRules
         && !IsExcluded(processName, excludedApps)
         && !IsPrivate(processName, privateApps);
 
-    // D87: a saved item is private when any of its sentences came from an app that is private now.
+    // D87, D71: a saved item is private when any of its sentences came from an app that is private now, or from an app
+    // whose name could not be read.
     public static bool AnyFromPrivateApp(IEnumerable<string?> sourceApps, IEnumerable<string> privateApps)
     {
         List<string> listed = privateApps.ToList();
-        return sourceApps.Any(app => app is not null && Matches(listed, app));
+        return sourceApps.Any(app => IsPrivate(app, listed));
     }
 }

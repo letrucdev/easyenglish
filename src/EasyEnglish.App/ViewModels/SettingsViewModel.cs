@@ -88,6 +88,9 @@ public sealed partial class SettingsViewModel : ObservableObject
         loading = false;
     }
 
+    // The number boxes for money stop where Pricing stops.
+    public static double MaxUsd => (double)Pricing.MaxUsd;
+
     public static IReadOnlyList<ChoiceItem> Levels => OnboardingViewModel.Levels;
 
     public static IReadOnlyList<ChoiceItem> Triggers { get; } =
@@ -376,7 +379,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     partial void OnMonthlyLimitUsdChanged(double value) =>
-        Save(s => s.MonthlyLimitMicroUsd = double.IsNaN(value) || value < 0 ? null : Pricing.ToMicroUsd((decimal)value));
+        Save(s => s.MonthlyLimitMicroUsd = double.IsNaN(value) || value < 0 ? null : Pricing.ToMicroUsd(Pricing.FromEntry(value)));
 
     partial void OnStartWithWindowsChanged(bool value)
     {

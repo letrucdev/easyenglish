@@ -192,9 +192,9 @@ public sealed partial class SentencePopupViewModel(
         }
 
         bool done = save ? await slot.SaveAsync(entries()) : await slot.UndoAsync();
-        if (save && !done)
+        // If even the undo fails, the box stays ticked over what is still saved, so unticking can try again.
+        if (save && !done && await slot.UndoAsync())
         {
-            await slot.UndoAsync();
             unticking = true;
             untick();
             unticking = false;

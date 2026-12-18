@@ -57,7 +57,7 @@ public sealed class WeeklyReportServiceTests : IDisposable
         Assert.AreEqual(1.0 / 3, report.Retention!.Value, 1e-9);
         Assert.AreEqual(3, report.DaysStudied);
         CollectionAssert.AreEqual(ForgottenMostFirst, report.MostForgotten.ToArray());
-        Assert.IsTrue(report.HasActivity);
+        Assert.IsTrue(await Service().HasActivityAsync(Week));
     }
 
     [TestMethod]
@@ -69,7 +69,7 @@ public sealed class WeeklyReportServiceTests : IDisposable
 
         Assert.AreEqual(new WeeklyReport(Week, 0, 0, null, 0, report.MostForgotten), report);
         Assert.IsEmpty(report.MostForgotten);
-        Assert.IsFalse(report.HasActivity);
+        Assert.IsFalse(await Service().HasActivityAsync(Week));
     }
 
     [TestMethod]

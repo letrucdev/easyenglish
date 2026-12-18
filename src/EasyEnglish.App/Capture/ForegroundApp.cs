@@ -12,17 +12,23 @@ public static class ForegroundApp
 
     public static bool IsInFront(nint window) => window != 0 && PInvoke.GetForegroundWindow() == (HWND)window;
 
-    public static unsafe string? ProcessName(nint window)
+    public static string? ProcessName(nint window)
     {
-        if (window == 0)
-        {
-            return null;
-        }
-
-        uint processId;
-        _ = PInvoke.GetWindowThreadProcessId((HWND)window, &processId);
+        uint processId = ProcessId(window);
         string? path = processId == 0 ? null : ImagePath(processId);
         return path is null ? null : Path.GetFileNameWithoutExtension(path);
+    }
+
+    // The process that owns a window; 0 when the window is gone.
+    public static unsafe uint ProcessId(nint window)
+    {
+        uint processId = 0;
+        if (window != 0)
+        {
+            _ = PInvoke.GetWindowThreadProcessId((HWND)window, &processId);
+        }
+
+        return processId;
     }
 
     // QueryFullProcessImageName with limited query rights also works for elevated processes.

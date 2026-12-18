@@ -18,6 +18,7 @@ GetDoubleClickTime
 GetAsyncKeyState
 GetForegroundWindow
 GetWindowThreadProcessId
+GetClipboardOwner
 OpenProcess
 QueryFullProcessImageName
 SendInput

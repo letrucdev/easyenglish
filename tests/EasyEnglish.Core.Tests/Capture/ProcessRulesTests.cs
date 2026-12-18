@@ -42,9 +42,10 @@ public sealed class ProcessRulesTests
     }
 
     [TestMethod]
-    public void AnyFromPrivateApp_OneSentenceFromAPrivateApp_IsTrue()
+    public void AnyFromPrivateApp_OneSentenceFromAPrivateOrUnknownApp_IsTrue()
     {
         Assert.IsTrue(ProcessRules.AnyFromPrivateApp(["msedge", null, "outlook.exe"], PrivateApps));
-        Assert.IsFalse(ProcessRules.AnyFromPrivateApp(["msedge", null], PrivateApps));
+        Assert.IsFalse(ProcessRules.AnyFromPrivateApp(["msedge", "winword"], PrivateApps));
+        Assert.IsTrue(ProcessRules.AnyFromPrivateApp(["msedge", null], PrivateApps));
     }
 }

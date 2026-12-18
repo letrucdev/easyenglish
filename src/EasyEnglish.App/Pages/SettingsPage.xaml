@@ -163,10 +163,10 @@
                                     <controls:EndpointField Row="{x:Bind}" />
                                 </toolkit:SettingsCard>
                                 <toolkit:SettingsCard x:Uid="InputPriceCard" Visibility="{x:Bind infra:Ui.Show(TakesPrices), Mode=OneWay}">
-                                    <NumberBox x:Uid="InputPriceBox" Width="{StaticResource SettingsValueWidth}" Value="{x:Bind InputPriceUsd, Mode=TwoWay}" Minimum="0" SpinButtonPlacementMode="Hidden" />
+                                    <NumberBox x:Uid="InputPriceBox" Width="{StaticResource SettingsValueWidth}" Value="{x:Bind InputPriceUsd, Mode=TwoWay}" Minimum="0" Maximum="{x:Bind vm:SettingsViewModel.MaxUsd}" SpinButtonPlacementMode="Hidden" />
                                 </toolkit:SettingsCard>
                                 <toolkit:SettingsCard x:Uid="OutputPriceCard" Visibility="{x:Bind infra:Ui.Show(TakesPrices), Mode=OneWay}">
-                                    <NumberBox x:Uid="OutputPriceBox" Width="{StaticResource SettingsValueWidth}" Value="{x:Bind OutputPriceUsd, Mode=TwoWay}" Minimum="0" SpinButtonPlacementMode="Hidden" />
+                                    <NumberBox x:Uid="OutputPriceBox" Width="{StaticResource SettingsValueWidth}" Value="{x:Bind OutputPriceUsd, Mode=TwoWay}" Minimum="0" Maximum="{x:Bind vm:SettingsViewModel.MaxUsd}" SpinButtonPlacementMode="Hidden" />
                                 </toolkit:SettingsCard>
                             </toolkit:SettingsExpander.Items>
                         </toolkit:SettingsExpander>
@@ -189,7 +189,7 @@
                         </StackPanel>
                     </StackPanel>
                 </toolkit:SettingsCard.Description>
-                <NumberBox x:Uid="LimitBox" Width="{StaticResource SettingsValueWidth}" Value="{x:Bind ViewModel.MonthlyLimitUsd, Mode=TwoWay}" Minimum="0" SmallChange="1" SpinButtonPlacementMode="Compact" />
+                <NumberBox x:Uid="LimitBox" Width="{StaticResource SettingsValueWidth}" Value="{x:Bind ViewModel.MonthlyLimitUsd, Mode=TwoWay}" Minimum="0" Maximum="{x:Bind vm:SettingsViewModel.MaxUsd}" SmallChange="1" SpinButtonPlacementMode="Compact" />
             </toolkit:SettingsCard>
             <InfoBar Severity="Warning" IsClosable="False" IsOpen="{x:Bind infra:Ui.HasText(ViewModel.LimitWarning), Mode=OneWay}" Message="{x:Bind ViewModel.LimitWarning, Mode=OneWay}" />
             <toolkit:SettingsCard x:Uid="ClearCacheCard">

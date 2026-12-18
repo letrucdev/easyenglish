@@ -77,4 +77,17 @@ public sealed class PricingTests
     {
         Assert.IsFalse(new MonthlySpend(1_000_000, IncludesUnknownPrices: false).IsNearLimit(null));
     }
+
+    [TestMethod]
+    [DataRow(double.NaN, 0)]
+    [DataRow(-5.0, 0)]
+    [DataRow(99_999_999_999_999.0, 1_000_000)]
+    [DataRow(1e300, 1_000_000)]
+    public void FromEntry_AnyTypedNumber_BecomesAnAmountWithoutOverflow(double typed, int expectedUsd)
+    {
+        decimal usd = Pricing.FromEntry(typed);
+
+        Assert.AreEqual((decimal)expectedUsd, usd);
+        Assert.AreEqual(expectedUsd * Pricing.MicroUsdPerUsd, Pricing.ToMicroUsd(usd));
+    }
 }

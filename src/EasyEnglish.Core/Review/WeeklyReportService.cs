@@ -12,10 +12,7 @@ public sealed record WeeklyReport(
     int Reviews,
     double? Retention,
     int DaysStudied,
-    IReadOnlyList<string> MostForgotten)
-{
-    public bool HasActivity => Reviews > 0;
-}
+    IReadOnlyList<string> MostForgotten);
 
 // The numbers of one ISO week, Monday to Sunday in local time (D67).
 public sealed class WeeklyReportService(IDbContextFactory<EasyEnglishDbContext> contextFactory, TimeProvider clock)
