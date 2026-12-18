@@ -37,7 +37,7 @@ public sealed partial class RemindersViewModel : ObservableObject
             Times.Add(Track(new ReminderTimeRow(time)));
         }
 
-        Days = Texts.WeekInOrder.Select(d => Track(new WeekdayToggle(d, Texts.Weekday(d), plan.Days.Contains(d)))).ToList();
+        Days = Texts.WeekInOrder.Select(d => Track(new WeekdayToggle(d, Texts.Weekday(d), Texts.WeekdayName(d), plan.Days.Contains(d)))).ToList();
         Times.CollectionChanged += (_, _) => OnTimesChanged();
         loading = false;
         NextReminderText = Texts.NextReminder(host.NextReminder());
@@ -159,11 +159,14 @@ public sealed partial class ReminderTimeRow(TimeOnly time) : ObservableObject
     public TimeOnly Value => TimeOnly.FromTimeSpan(Time);
 }
 
-public sealed partial class WeekdayToggle(DayOfWeek day, string label, bool isOn) : ObservableObject
+// Label is the short day name on the button; Name is the full one screen readers announce.
+public sealed partial class WeekdayToggle(DayOfWeek day, string label, string name, bool isOn) : ObservableObject
 {
     public DayOfWeek Day { get; } = day;
 
     public string Label { get; } = label;
+
+    public string Name { get; } = name;
 
     [ObservableProperty]
     public partial bool IsOn { get; set; } = isOn;

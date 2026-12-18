@@ -4,6 +4,6 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <TextBox x:Uid="EndpointInput" Width="320" Text="{x:Bind Row.Endpoint, Mode=TwoWay, FallbackValue=''}"
+    <TextBox x:Uid="EndpointInput" Width="{StaticResource SettingsWideValueWidth}" Text="{x:Bind Row.Endpoint, Mode=TwoWay, FallbackValue=''}"
              Description="{x:Bind Row.EndpointError, Mode=OneWay, FallbackValue=''}" />
 </UserControl>

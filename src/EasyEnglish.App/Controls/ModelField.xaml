@@ -12,7 +12,7 @@
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
-        <ComboBox x:Uid="ModelPicker" Width="320" ItemsSource="{x:Bind Row.Models, FallbackValue={x:Null}}" SelectedIndex="{x:Bind Row.SelectedModelIndex, Mode=TwoWay, FallbackValue=-1}"
+        <ComboBox x:Uid="ModelPicker" Width="{StaticResource SettingsWideValueWidth}" ItemsSource="{x:Bind Row.Models, FallbackValue={x:Null}}" SelectedIndex="{x:Bind Row.SelectedModelIndex, Mode=TwoWay, FallbackValue=-1}"
                   IsEnabled="{x:Bind Row.CanPickModel, FallbackValue=True}" Visibility="{x:Bind infra:Ui.Show(Row.PicksModel), FallbackValue=Collapsed}">
             <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:ModelChoice" x:DefaultBindMode="OneTime">
@@ -29,7 +29,7 @@
                 </DataTemplate>
             </ComboBox.ItemTemplate>
         </ComboBox>
-        <TextBox x:Uid="OllamaModelBox" Width="320" Text="{x:Bind Row.Model, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}"
+        <TextBox x:Uid="OllamaModelBox" Width="{StaticResource SettingsWideValueWidth}" Text="{x:Bind Row.Model, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}"
                  Visibility="{x:Bind infra:Ui.Show(Row.TypesModel), FallbackValue=Collapsed}" />
         <ProgressRing Grid.Column="1" Margin="8,0,4,0" IsActive="{x:Bind Row.IsLoadingModels, FallbackValue=False}" Visibility="{x:Bind infra:Ui.Show(Row.IsLoadingModels), FallbackValue=Collapsed}" Width="16" Height="16" />
         <Button x:Uid="RefreshModelsButton" Grid.Column="1" Margin="4,0,0,0" Style="{StaticResource PopupIconButtonStyle}" Command="{x:Bind Row.RefreshModelsCommand, FallbackValue={x:Null}}"

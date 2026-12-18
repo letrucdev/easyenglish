@@ -195,7 +195,7 @@ public sealed partial class ReviewViewModel(
             EmptyTitle = IsNotebookEmpty ? Texts.ReviewEmptyNotebook : Texts.ReviewNothingDue;
             NextReviewText = await NextReviewTextAsync();
             // One sentence a line, so the centred text never leaves a lone word on its last line.
-            EmptyDescription = IsNotebookEmpty ? Texts.ReviewEmptyNotebookHint : $"{Texts.ReviewNothingDueHint}\n{NextReviewText}".TrimEnd();
+            EmptyDescription = IsNotebookEmpty ? Texts.ReviewEmptyNotebookHint : Texts.Lines(Texts.ReviewNothingDueHint, NextReviewText);
             Mode = ReviewMode.Empty;
             return;
         }

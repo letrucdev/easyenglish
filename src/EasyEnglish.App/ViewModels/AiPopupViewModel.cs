@@ -77,7 +77,7 @@ public abstract partial class AiPopupViewModel(SpeechService speech, SettingsSto
             return null;
         }
 
-        Footnote = Texts.Pair(
+        Footnote = Texts.Sentences(
             Texts.LevelNote(settings.Current.Level),
             response.FromCache ? Texts.FromCacheNote : Texts.ProviderNote(Texts.ProviderAndModel(response.Provider!)));
         LimitWarning = response.NearMonthlyLimit ? Texts.NearLimitWarning : string.Empty;

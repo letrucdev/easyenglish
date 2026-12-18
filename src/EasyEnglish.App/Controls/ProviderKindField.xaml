@@ -6,6 +6,6 @@
     xmlns:vm="using:EasyEnglish.App.ViewModels">
 
     <!-- 320 px like the model picker (D79): provider and model names are long. -->
-    <ComboBox Width="320" ItemsSource="{x:Bind vm:ProviderRowViewModel.Options, Mode=OneTime}"
+    <ComboBox Width="{StaticResource SettingsWideValueWidth}" ItemsSource="{x:Bind vm:ProviderRowViewModel.Options, Mode=OneTime}"
               SelectedIndex="{x:Bind Row.ProviderIndex, Mode=TwoWay, FallbackValue=0}" />
 </UserControl>

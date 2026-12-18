@@ -19,7 +19,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="{x:Bind ViewModel.Lemma}" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" VerticalAlignment="Center" IsTextSelectionEnabled="True" />
+                <TextBlock Text="{x:Bind ViewModel.Lemma}" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" TextWrapping="Wrap" VerticalAlignment="Center" IsTextSelectionEnabled="True" />
                 <popup:PopupWindowButtons x:Name="WindowButtons" Grid.Column="1" />
             </Grid>
             <Border Style="{StaticResource PillBorderStyle}" HorizontalAlignment="Left" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.PartOfSpeech)}">
@@ -32,16 +32,16 @@
             <StackPanel Orientation="Horizontal" Spacing="4" Margin="-8,0,0,0">
                 <Button x:Uid="SpeakUsButton" Style="{StaticResource PopupIconButtonStyle}" Width="Auto" Padding="8,0" Command="{x:Bind ViewModel.SpeakAmericanCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE767;" Style="{StaticResource SmallIconStyle}" />
-                        <TextBlock x:Uid="AccentUsLabel" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <TextBlock Text="{x:Bind ViewModel.IpaUs}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                        <FontIcon Glyph="{StaticResource GlyphSpeak}" Style="{StaticResource SmallIconStyle}" />
+                        <TextBlock x:Uid="AccentUsLabel" Style="{StaticResource CaptionStrongTextStyle}" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Bind ViewModel.IpaUs}" Style="{StaticResource SecondaryCaptionTextStyle}" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
                 <Button x:Uid="SpeakUkButton" Style="{StaticResource PopupIconButtonStyle}" Width="Auto" Padding="8,0" Command="{x:Bind ViewModel.SpeakBritishCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE767;" Style="{StaticResource SmallIconStyle}" />
-                        <TextBlock x:Uid="AccentUkLabel" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <TextBlock Text="{x:Bind ViewModel.IpaUk}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                        <FontIcon Glyph="{StaticResource GlyphSpeak}" Style="{StaticResource SmallIconStyle}" />
+                        <TextBlock x:Uid="AccentUkLabel" Style="{StaticResource CaptionStrongTextStyle}" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Bind ViewModel.IpaUk}" Style="{StaticResource SecondaryCaptionTextStyle}" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
             </StackPanel>
@@ -75,7 +75,7 @@
 
         <Button x:Uid="AskAiButton" HorizontalAlignment="Left" Command="{x:Bind ViewModel.AskAiCommand}" Visibility="{x:Bind infra:Ui.Show(ViewModel.CanAskAi), Mode=OneWay}">
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <FontIcon Glyph="&#xE945;" Style="{StaticResource SmallIconStyle}" />
+                <FontIcon Glyph="{StaticResource GlyphAskAi}" Style="{StaticResource SmallIconStyle}" />
                 <TextBlock x:Uid="AskAiWordText" />
             </StackPanel>
         </Button>
@@ -90,7 +90,7 @@
                 <Border Style="{StaticResource QuoteBorderStyle}">
                     <StackPanel Spacing="4">
                         <TextBlock Text="{x:Bind ViewModel.ContextSentence, Mode=OneWay}" TextWrapping="Wrap" IsTextSelectionEnabled="True" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.ContextSentence), Mode=OneWay}" />
-                        <TextBlock Text="{x:Bind ViewModel.MeaningInContext, Mode=OneWay}" TextWrapping="Wrap" FontWeight="SemiBold" IsTextSelectionEnabled="True" />
+                        <TextBlock Text="{x:Bind ViewModel.MeaningInContext, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                         <TextBlock Text="{x:Bind ViewModel.SentenceTranslation, Mode=OneWay}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" IsTextSelectionEnabled="True"
                                    Visibility="{x:Bind infra:Ui.ShowText(ViewModel.SentenceTranslation), Mode=OneWay}" />
                     </StackPanel>
@@ -110,13 +110,13 @@
 
         <InfoBar Severity="Informational" IsClosable="False" IsOpen="{x:Bind infra:Ui.HasText(ViewModel.ExistingNotice), Mode=OneWay}" Message="{x:Bind ViewModel.ExistingNotice, Mode=OneWay}" />
 
-        <StackPanel Spacing="4" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0" Visibility="{x:Bind infra:Ui.Show(ViewModel.CanSave), Mode=OneWay}">
+        <StackPanel Spacing="4" Style="{StaticResource PopupSectionStackStyle}" Visibility="{x:Bind infra:Ui.Show(ViewModel.CanSave), Mode=OneWay}">
             <CheckBox x:Uid="SaveItemCheck" AutomationProperties.AutomationId="SaveItemCheck" IsChecked="{x:Bind ViewModel.SaveItem, Mode=TwoWay}" />
             <CheckBox x:Uid="SaveContextCheck" IsChecked="{x:Bind ViewModel.SaveContext, Mode=TwoWay}" Margin="28,0,0,0"
                       Visibility="{x:Bind infra:Ui.ShowText(ViewModel.ContextSentence), Mode=OneWay}" />
             <TextBlock Text="{x:Bind ViewModel.SaveStatus, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource SystemFillColorSuccessBrush}"
                        Visibility="{x:Bind infra:Ui.ShowText(ViewModel.SaveStatus), Mode=OneWay}" />
-            <TextBlock Text="{x:Bind ViewModel.Footnote, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+            <TextBlock Text="{x:Bind ViewModel.Footnote, Mode=OneWay}" Style="{StaticResource SecondaryCaptionTextStyle}" TextWrapping="Wrap" />
         </StackPanel>
     </StackPanel>
 </UserControl>

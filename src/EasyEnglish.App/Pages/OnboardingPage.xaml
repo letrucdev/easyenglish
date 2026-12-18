@@ -22,22 +22,22 @@
         </VisualStateManager.VisualStateGroups>
 
         <!-- layout-exception: onboarding has no navigation pane, so its column is centred (MaxWidth on a stretched grid). -->
-        <Grid x:Name="ContentPanel" MaxWidth="760" Padding="{StaticResource PagePadding}" RowSpacing="24">
+        <Grid x:Name="ContentPanel" MaxWidth="{StaticResource OnboardingContentWidth}" Padding="{StaticResource PagePadding}" RowSpacing="24">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <ScrollViewer>
-                <StackPanel Spacing="20">
-                    <StackPanel Spacing="20" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsLevelStep), Mode=OneWay}">
-                        <StackPanel Spacing="6">
-                            <TextBlock x:Uid="OnboardingLevelTitle" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
+                <StackPanel Spacing="24">
+                    <StackPanel Spacing="24" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsLevelStep), Mode=OneWay}">
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Uid="OnboardingLevelTitle" Style="{StaticResource PageTitleTextStyle}" />
                             <TextBlock x:Uid="OnboardingLevelHint" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                         <RadioButtons ItemsSource="{x:Bind vm:OnboardingViewModel.Levels}" SelectedIndex="{x:Bind ViewModel.LevelIndex, Mode=TwoWay}" />
                         <StackPanel Spacing="8">
-                            <TextBlock x:Uid="OnboardingGoalsTitle" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Uid="OnboardingGoalsTitle" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
                             <CheckBox x:Uid="GoalConversation" IsChecked="{x:Bind ViewModel.Conversation, Mode=TwoWay}" />
                             <CheckBox x:Uid="GoalWorkReading" IsChecked="{x:Bind ViewModel.WorkReading, Mode=TwoWay}" />
                             <CheckBox x:Uid="GoalExams" IsChecked="{x:Bind ViewModel.Exams, Mode=TwoWay}" />
@@ -46,8 +46,8 @@
                     </StackPanel>
 
                     <StackPanel Spacing="16" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsAiStep), Mode=OneWay}">
-                        <StackPanel Spacing="6">
-                            <TextBlock x:Uid="OnboardingAiTitle" Style="{StaticResource TitleTextBlockStyle}" />
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Uid="OnboardingAiTitle" Style="{StaticResource PageTitleTextStyle}" />
                             <TextBlock x:Uid="OnboardingAiHint" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                         <StackPanel Spacing="4">
@@ -73,7 +73,7 @@
                     </StackPanel>
 
                     <StackPanel Spacing="8" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsDoneStep), Mode=OneWay}">
-                        <TextBlock x:Uid="OnboardingDoneTitle" Style="{StaticResource TitleTextBlockStyle}" />
+                        <TextBlock x:Uid="OnboardingDoneTitle" Style="{StaticResource PageTitleTextStyle}" />
                         <TextBlock x:Uid="OnboardingDoneHint" TextWrapping="Wrap" />
                     </StackPanel>
                 </StackPanel>

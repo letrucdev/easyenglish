@@ -50,7 +50,7 @@
                 </NavigationViewItem>
                 <NavigationViewItem x:Name="NotebookItem" AutomationProperties.AutomationId="NotebookItem" x:Uid="NavNotebook">
                     <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8F1;" />
+                        <FontIcon Glyph="{StaticResource GlyphNotebook}" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>

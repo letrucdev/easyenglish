@@ -157,7 +157,7 @@ public sealed partial class ReviewNotifications(
         {
             string typed = click.UserInput.GetValueOrDefault(AnswerInput) ?? string.Empty;
             AnswerCheck check = AnswerChecker.Check(question.ExpectedAnswer, typed);
-            builder.AddText(Texts.Pair(Texts.Verdict(check), answer));
+            builder.AddText(Texts.Sentences(Texts.Verdict(check), answer));
             detail = check.IsExact ? question.Sentence : Texts.NotifyYouTyped(typed);
         }
         else

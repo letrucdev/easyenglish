@@ -12,7 +12,7 @@
     <StackPanel MaxWidth="400" Spacing="8" Padding="8,24">
         <FontIcon Glyph="{x:Bind Glyph, Mode=OneWay}" Style="{StaticResource HeroIconStyle}" HorizontalAlignment="Center" Margin="0,0,0,8"
                   Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-        <TextBlock Text="{x:Bind Title, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" TextAlignment="Center" TextWrapping="Wrap"
+        <TextBlock Text="{x:Bind Title, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" TextAlignment="Center" TextWrapping="Wrap"
                    Visibility="{x:Bind infra:Ui.ShowText(Title), Mode=OneWay}" />
         <TextBlock Text="{x:Bind Description, Mode=OneWay}" TextAlignment="Center" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                    Visibility="{x:Bind infra:Ui.ShowText(Description), Mode=OneWay}" />

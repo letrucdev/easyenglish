@@ -44,7 +44,7 @@ public sealed partial class RunningAppsPanel : UserControl
         VisibleApps.Clear();
         foreach (AppRowViewModel app in allApps.Where(a => filter.Length == 0
             || a.DisplayName.Contains(filter, StringComparison.CurrentCultureIgnoreCase)
-            || a.FileName.Contains(filter, StringComparison.OrdinalIgnoreCase)))
+            || a.ProcessName.Contains(filter, StringComparison.OrdinalIgnoreCase)))
         {
             VisibleApps.Add(app);
         }

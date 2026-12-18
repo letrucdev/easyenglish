@@ -88,7 +88,7 @@ public sealed partial class TrayIconHost(SelectionCaptureService capture, Remind
         }
 
         string due = dueItems > 0 ? Texts.TrayToolTipDue(dueItems) : Texts.TrayToolTip;
-        icon.ToolTipText = reminders.NextReminder() is DateTimeOffset next ? Texts.Pair(due, Texts.TrayNextReminder(next)) : due;
+        icon.ToolTipText = reminders.NextReminder() is DateTimeOffset next ? Texts.Sentences(due, Texts.TrayNextReminder(next)) : due;
     }
 
     private async void OnMenuOpening(object? sender, object e)

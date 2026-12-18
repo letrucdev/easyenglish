@@ -57,18 +57,18 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBlock x:Uid="ReviewTitle" Style="{StaticResource PageTitleTextStyle}" />
-                        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.ProgressText}" VerticalAlignment="Bottom" Margin="0,0,0,5"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsQuestion)}" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.ProgressText}" Style="{StaticResource TitleSideTextStyle}"
+                                   Visibility="{x:Bind infra:Ui.Show(ViewModel.IsQuestion)}" />
                     </Grid>
                     <ProgressBar Value="{x:Bind ViewModel.ProgressValue}" Maximum="{x:Bind ViewModel.ProgressMaximum}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsQuestion)}" />
 
                     <Border x:Name="QuestionCard" Style="{StaticResource ReviewCardBorderStyle}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsQuestion)}">
-                        <StackPanel Spacing="14">
+                        <StackPanel Spacing="16">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Border Style="{StaticResource PillBorderStyle}" VerticalAlignment="Center">
                                     <TextBlock Text="{x:Bind ViewModel.KindText}" Style="{StaticResource CaptionTextBlockStyle}" />
                                 </Border>
-                                <TextBlock Text="{x:Bind ViewModel.QuestionTypeText}" VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Text="{x:Bind ViewModel.QuestionTypeText}" VerticalAlignment="Center" Style="{StaticResource SecondaryCaptionTextStyle}" />
                                 <Border Style="{StaticResource LeechPillStyle}" VerticalAlignment="Center" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsLeech)}">
                                     <TextBlock x:Uid="LeechTag" Style="{StaticResource LeechTextStyle}" />
                                 </Border>
@@ -85,32 +85,36 @@
                                      IsSpellCheckEnabled="False" IsReadOnly="{x:Bind ViewModel.IsRevealed}" KeyDown="OnAnswerKeyDown"
                                      Visibility="{x:Bind infra:Ui.Show(ViewModel.NeedsTypedAnswer)}" />
 
-                            <Button x:Name="RevealButton" AutomationProperties.AutomationId="RevealButton" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Left" Command="{x:Bind ViewModel.RevealCommand}"
+                            <Button x:Name="RevealButton" AutomationProperties.AutomationId="RevealButton" AutomationProperties.Name="{x:Bind ViewModel.RevealText}" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Left" Command="{x:Bind ViewModel.RevealCommand}"
                                     Visibility="{x:Bind infra:Ui.Show(ViewModel.IsAsking)}">
                                 <TextBlock Text="{x:Bind ViewModel.RevealText}" />
                             </Button>
 
                             <StackPanel Spacing="12" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsRevealed)}">
-                                <MenuFlyoutSeparator Margin="-4,0" />
+                                <Border Style="{StaticResource DividerLineStyle}" />
                                 <StackPanel Spacing="4" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.Verdict)}">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xE73E;" Style="{StaticResource SmallIconStyle}" Foreground="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsVerdictGood)}" />
-                                        <FontIcon Glyph="&#xE7BA;" Style="{StaticResource SmallIconStyle}" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind infra:Ui.Hide(ViewModel.IsVerdictGood)}" />
+                                        <FontIcon Glyph="{StaticResource GlyphCheck}" Style="{StaticResource SmallIconStyle}" Foreground="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsVerdictGood)}" />
+                                        <FontIcon Glyph="{StaticResource GlyphWarning}" Style="{StaticResource SmallIconStyle}" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind infra:Ui.Hide(ViewModel.IsVerdictGood)}" />
                                         <TextBlock Text="{x:Bind ViewModel.Verdict}" Style="{StaticResource BodyStrongTextBlockStyle}" />
                                     </StackPanel>
-                                    <ItemsControl ItemsSource="{x:Bind ViewModel.DiffSegments}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <StackPanel Orientation="Horizontal" />
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="review:DiffSegment">
-                                                <TextBlock Text="{x:Bind Text, Mode=OneTime}" Style="{x:Bind infra:Ui.DiffTextStyle(Kind), Mode=OneTime}" />
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                    <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                                    <!-- A typed answer is one word or phrase (D53); a long one scrolls sideways instead of being cut
+                                         off on a narrow window or with large text. -->
+                                    <ScrollViewer HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+                                        <ItemsControl ItemsSource="{x:Bind ViewModel.DiffSegments}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="review:DiffSegment">
+                                                    <TextBlock Text="{x:Bind Text, Mode=OneTime}" Style="{x:Bind infra:Ui.DiffTextStyle(Kind), Mode=OneTime}" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                    <TextBlock Style="{StaticResource SecondaryCaptionTextStyle}">
                                         <Run x:Uid="ExpectedAnswerLabel" />
                                         <Run Text="{x:Bind ViewModel.ExpectedAnswer}" FontWeight="SemiBold" />
                                     </TextBlock>
@@ -127,7 +131,7 @@
                                     </StackPanel>
                                     <Button x:Uid="SpeakButton" Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource PopupIconButtonStyle}"
                                             Command="{x:Bind ViewModel.SpeakCommand}" Visibility="{x:Bind infra:Ui.Show(ViewModel.CanSpeak)}">
-                                        <FontIcon Glyph="&#xE767;" Style="{StaticResource IconStyle}" />
+                                        <FontIcon Glyph="{StaticResource GlyphSpeak}" Style="{StaticResource IconStyle}" />
                                     </Button>
                                 </Grid>
                                 <Border Style="{StaticResource QuoteBorderStyle}" Visibility="{x:Bind infra:Ui.ShowText(ViewModel.AnswerSentence)}">
@@ -138,7 +142,7 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <FontIcon Glyph="&#xEA80;" Style="{StaticResource SmallIconStyle}" VerticalAlignment="Top" Margin="0,3,0,0" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                    <FontIcon Glyph="{StaticResource GlyphHint}" Style="{StaticResource SmallIconStyle}" VerticalAlignment="Top" Margin="0,4,0,0" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                     <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.MemoryHook}" TextWrapping="Wrap" />
                                 </Grid>
 
@@ -155,7 +159,7 @@
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
                                     <Button x:Name="AgainButton" Style="{StaticResource RatingButtonStyle}" Command="{x:Bind ViewModel.RateCommand}" CommandParameter="{x:Bind review:ReviewRating.Again, Mode=OneTime}"
-                                            AutomationProperties.Name="{x:Bind infra:Texts.RatingAgain, Mode=OneTime}" AutomationProperties.AutomationId="RateAgainButton" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsSaving)}">
+                                            AutomationProperties.Name="{x:Bind infra:Texts.RatingAgain, Mode=OneTime}" AutomationProperties.HelpText="{x:Bind ViewModel.AgainInterval}" AutomationProperties.AutomationId="RateAgainButton" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsSaving)}">
                                         <Button.KeyboardAccelerators>
                                             <KeyboardAccelerator Key="Number1" />
                                             <KeyboardAccelerator Key="NumberPad1" />
@@ -166,7 +170,7 @@
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="HardButton" Grid.Column="1" Style="{StaticResource RatingButtonStyle}" Command="{x:Bind ViewModel.RateCommand}" CommandParameter="{x:Bind review:ReviewRating.Hard, Mode=OneTime}"
-                                            AutomationProperties.Name="{x:Bind infra:Texts.RatingHard, Mode=OneTime}" AutomationProperties.AutomationId="RateHardButton" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsSaving)}">
+                                            AutomationProperties.Name="{x:Bind infra:Texts.RatingHard, Mode=OneTime}" AutomationProperties.HelpText="{x:Bind ViewModel.HardInterval}" AutomationProperties.AutomationId="RateHardButton" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsSaving)}">
                                         <Button.KeyboardAccelerators>
                                             <KeyboardAccelerator Key="Number2" />
                                             <KeyboardAccelerator Key="NumberPad2" />
@@ -177,7 +181,7 @@
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="GoodButton" Grid.Column="2" Style="{StaticResource RatingButtonStyle}" Command="{x:Bind ViewModel.RateCommand}" CommandParameter="{x:Bind review:ReviewRating.Good, Mode=OneTime}"
-                                            AutomationProperties.Name="{x:Bind infra:Texts.RatingGood, Mode=OneTime}" AutomationProperties.AutomationId="RateGoodButton" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsSaving)}">
+                                            AutomationProperties.Name="{x:Bind infra:Texts.RatingGood, Mode=OneTime}" AutomationProperties.HelpText="{x:Bind ViewModel.GoodInterval}" AutomationProperties.AutomationId="RateGoodButton" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsSaving)}">
                                         <Button.KeyboardAccelerators>
                                             <KeyboardAccelerator Key="Number3" />
                                             <KeyboardAccelerator Key="NumberPad3" />
@@ -188,7 +192,7 @@
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="EasyButton" Grid.Column="3" Style="{StaticResource RatingButtonStyle}" Command="{x:Bind ViewModel.RateCommand}" CommandParameter="{x:Bind review:ReviewRating.Easy, Mode=OneTime}"
-                                            AutomationProperties.Name="{x:Bind infra:Texts.RatingEasy, Mode=OneTime}" AutomationProperties.AutomationId="RateEasyButton" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsSaving)}">
+                                            AutomationProperties.Name="{x:Bind infra:Texts.RatingEasy, Mode=OneTime}" AutomationProperties.HelpText="{x:Bind ViewModel.EasyInterval}" AutomationProperties.AutomationId="RateEasyButton" IsEnabled="{x:Bind infra:Ui.Not(ViewModel.IsSaving)}">
                                         <Button.KeyboardAccelerators>
                                             <KeyboardAccelerator Key="Number4" />
                                             <KeyboardAccelerator Key="NumberPad4" />
@@ -209,7 +213,7 @@
                     <Border Style="{StaticResource ReviewCardBorderStyle}" Visibility="{x:Bind infra:Ui.Show(ViewModel.IsDone)}">
                         <StackPanel Spacing="16">
                             <StackPanel Spacing="4">
-                                <TextBlock x:Uid="ReviewDoneTitle" Style="{StaticResource SubtitleTextBlockStyle}" />
+                                <TextBlock x:Uid="ReviewDoneTitle" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
                                 <TextBlock Text="{x:Bind ViewModel.SummaryText}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
                             <Grid ColumnSpacing="8">
@@ -256,9 +260,9 @@
                              Title="{x:Bind ViewModel.EmptyTitle}" Description="{x:Bind ViewModel.EmptyDescription}"
                              Visibility="{x:Bind infra:Ui.Show(ViewModel.IsEmpty)}">
             <controls:EmptyState.Action>
-                <Button Click="OnOpenNotebookClick">
+                <Button x:Uid="OpenNotebookButton" Click="OnOpenNotebookClick">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE8F1;" Style="{StaticResource SmallIconStyle}" />
+                        <FontIcon Glyph="{StaticResource GlyphNotebook}" Style="{StaticResource SmallIconStyle}" />
                         <TextBlock x:Uid="OpenNotebookText" />
                     </StackPanel>
                 </Button>

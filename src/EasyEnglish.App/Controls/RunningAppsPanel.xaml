@@ -9,12 +9,11 @@
     xmlns:vm="using:EasyEnglish.App.ViewModels">
 
     <UserControl.Resources>
-        <!-- The size of the picker dialog's content: room for about eight apps with their names. -->
-        <x:Double x:Key="PickerWidth">440</x:Double>
+        <!-- The height of the picker: room for about eight apps; the dialog decides the width, so it fits a narrow window. -->
         <x:Double x:Key="PickerHeight">400</x:Double>
     </UserControl.Resources>
 
-    <Grid Width="{StaticResource PickerWidth}" Height="{StaticResource PickerHeight}" RowSpacing="12">
+    <Grid Height="{StaticResource PickerHeight}" RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -23,18 +22,7 @@
         <ListView x:Name="AppsList" Grid.Row="1" SelectionMode="Multiple" ItemsSource="{x:Bind VisibleApps}" SelectionChanged="OnSelectionChanged">
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="vm:AppRowViewModel">
-                    <Grid ColumnSpacing="12" Padding="0,6">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="24" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE7C4;" Style="{StaticResource LargeIconStyle}" Visibility="{x:Bind infra:Ui.Hide(HasIcon), Mode=OneWay}" />
-                        <Image Width="24" Height="24" VerticalAlignment="Center" Source="{x:Bind Icon, Mode=OneWay}" />
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Bind DisplayName, Mode=OneTime}" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{x:Bind FileName, Mode=OneTime}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                    </Grid>
+                    <controls:AppIdentityView App="{x:Bind App, Mode=OneTime}" Padding="0,8" />
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>
@@ -42,6 +30,6 @@
             <ProgressRing IsActive="True" Width="32" Height="32" />
             <TextBlock x:Uid="FindingAppsText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
-        <controls:EmptyState x:Name="Empty" Grid.Row="1" Glyph="&#xE721;" Title="{x:Bind infra:Texts.NoAppsFound, Mode=OneTime}" Visibility="Collapsed" />
+        <controls:EmptyState x:Name="Empty" Grid.Row="1" Glyph="{StaticResource GlyphSearch}" Title="{x:Bind infra:Texts.NoAppsFound, Mode=OneTime}" Visibility="Collapsed" />
     </Grid>
 </UserControl>

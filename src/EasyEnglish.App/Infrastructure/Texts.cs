@@ -63,13 +63,13 @@ public static partial class Texts
     public static string StoredKeyHint(string? key)
     {
         const int VisibleChars = 4;
-        return key is null || key.Length <= VisibleChars * 2 ? Get("StoredKeyUnreadable") : Format("StoredKeyHint", $"••••{key[^VisibleChars..]}");
+        return key is null || key.Length <= VisibleChars * 2 ? Get("StoredKeyUnreadable") : Format("StoredKeyHint", key[^VisibleChars..]);
     }
 
     public static string ProviderAndModel(ProviderConfig provider)
     {
         ArgumentNullException.ThrowIfNull(provider);
-        return $"{Provider(provider.Provider)} · {provider.Model}";
+        return Format(nameof(ProviderAndModel), Provider(provider.Provider), provider.Model);
     }
 
     public static string Role(SegmentRole role) => role switch
@@ -165,6 +165,12 @@ public static partial class Texts
     // Two parts of one line, such as "Exact · take off: cất cánh".
     public static string Pair(string first, string second) => Format("Pair", first, second);
 
+    // Two statements one after the other, such as a footnote's level and source.
+    public static string Sentences(string first, string second) => Format(nameof(Sentences), first, second);
+
+    // One statement a line; empty ones are left out.
+    public static string Lines(params string[] lines) => string.Join(Environment.NewLine, lines.Where(l => l.Length > 0));
+
     public static string JoinPairs(IEnumerable<string> parts) => parts.DefaultIfEmpty(string.Empty).Aggregate(Pair);
 
     // "1. ..." on one line each, for a list of senses.
@@ -197,6 +203,12 @@ public static partial class Texts
 
     public static string NearLimitWarning => Format(nameof(NearLimitWarning), Percent((double)Pricing.LimitWarningShare));
 
+    public static string RemoveAppName(string app) => Format(nameof(RemoveAppName), app);
+
+    public static string SavedCardName(string count) => Format(nameof(SavedCardName), count);
+
+    public static string NotebookRowName(string term, string kind, bool isLeech) => Format(isLeech ? "NotebookRowLeechName" : "NotebookRowName", term, kind);
+
     public static string WeekDays(int days) => Format("WeekDaysValue", days, LocalCalendar.DaysPerWeek);
 
     // The week as Culture calendars show it (Monday first), with the culture's day labels ("T2" ... "CN").
@@ -205,6 +217,10 @@ public static partial class Texts
         .ToList();
 
     public static string Weekday(DayOfWeek day) => Culture.DateTimeFormat.GetShortestDayName(day);
+
+    public static string WeekdayName(DayOfWeek day) => Culture.DateTimeFormat.GetDayName(day);
+
+    public static string RemoveReminderTimeName(TimeSpan time) => Format(nameof(RemoveReminderTimeName), TimeOnly.FromTimeSpan(time).ToString(TimeFormat, Culture));
 
     public static string ConnectionOk(string translation) => Format(nameof(ConnectionOk), translation);
 

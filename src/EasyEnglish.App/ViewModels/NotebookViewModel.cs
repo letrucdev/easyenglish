@@ -28,7 +28,7 @@ public sealed partial class NotebookRowViewModel(NotebookRow row) : ObservableOb
     public partial string Meaning { get; set; } = row.Meaning;
 
     // ListView reads this as the row's accessible name; the type name would be read otherwise.
-    public override string ToString() => $"{Term}, {KindText}";
+    public override string ToString() => Texts.NotebookRowName(Term, KindText, IsLeech);
 }
 
 public sealed record ContextRow(string Sentence, string Source);
